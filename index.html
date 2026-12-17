@@ -689,7 +689,7 @@ const DOC_CSS=`
 .k-aacc h1{${f('hm',22,1)};letter-spacing:.1em}
 .k-aacc .hd{${f('hm',13,1)};letter-spacing:-.03em}.k-aacc .agree{${f('hm',13)};margin-top:18px}
 .k-aacc .al{padding-left:20px}.k-aacc .note{${f('hm',12)}}
-.doc .asig3{margin:10px 0 0 22%;line-height:2;${f('hm',12)}}.doc .asig3 .ind{display:inline-block;width:2em}
+.doc .asig3{margin:10px 0 0 22%;line-height:2;${f('hm',12)}}.doc .asig3 .ind{display:inline-block;width:2em}.asig3 .r{display:flex;padding-left:2em}.asig3 .r .k{flex:none;width:7.2em;text-align:left!important;white-space:nowrap}.asig3 .r .cn{flex:none;margin:0 .4em}.asig3 .r .v{flex:1;min-width:0;text-align:left!important}.asig3>div{text-align:left!important}.asig2>div{padding-left:6.6em;text-indent:-6.6em}.asig2 .lb{text-indent:0}.asig>div{padding-left:5.2em;text-indent:-5.2em}
 .k-acon,.k-acon td,.k-acon th,.k-acon p{${f('gc',12)}}
 .k-acon h1{${f('hm',15)};letter-spacing:.5em;font-size:20pt}
 .k-acon th{background:#fff;white-space:nowrap;letter-spacing:.15em}.k-acon .stmt{${f('gc',13)};letter-spacing:-.06em}
@@ -985,7 +985,7 @@ const aTJ=c=>fv(c.o.toJ||'국립순천대학교 산단회계 분임재무관');
 const aSignDot=c=>`<div class="asig"><div>· 상호명 : ${blank(c.vName,14)}</div><div>· 사업자등록번호 : ${blank(c.vBiz,12)}</div><div>· 주 &nbsp;소 : ${blank(c.vAddr,20)}</div><div>· 대표자 : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
 const aSignBiz=c=>`<div class="asig2"><div><span class="lb">상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호</span> : ${blank(c.vName,14)}</div><div><span class="lb">사업자번호</span> : ${blank(c.vBiz,12)}</div><div><span class="lb">주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소</span> : ${blank(c.vAddr,20)}</div><div><span class="lb">대 &nbsp;표 &nbsp;자</span> : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
 const aSignOrg=c=>`<div class="asig2"><div><span class="lb">기 관 명</span> : ${blank(c.vName,14)}</div><div><span class="lb">주 &nbsp;&nbsp;&nbsp; 소</span> : ${blank(c.vAddr,20)}</div><div><span class="lb">대 표 자</span> : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
-const aAccSign=c=>`<div class="asig3">1. &nbsp;계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}<br>2. &nbsp;계 약 상 대 자<br><span class="ind"></span>상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호 : ${blank(c.vName,14)}<br><span class="ind"></span>성 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 명 : ${blank(c.vRep,8)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)<br><span class="ind"></span>사업자등록번호 : ${blank(c.vBiz,12)}<br><span class="ind"></span>주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소 : ${blank(c.vAddr,20)}<br><span class="ind"></span>계 &nbsp;좌 &nbsp;번 &nbsp;호 : ${fv([c.vBank,c.vAcct].filter(Boolean).join(' '))}</div>`;
+const aAccSign=c=>{const R=(k,v,x='')=>`<div class="r"><span class="k">${k}</span><span class="cn">:</span><span class="v">${v}${x}</span></div>`;return `<div class="asig3"><div>1. &nbsp;계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}</div><div>2. &nbsp;계 약 상 대 자</div>${R('상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호',blank(c.vName,14))}${R('성 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 명',blank(c.vRep,8),' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)')}${R('사업자등록번호',blank(c.vBiz,12))}${R('주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소',blank(c.vAddr,20))}${R('계 &nbsp;좌 &nbsp;번 &nbsp;호',fv([c.vBank,c.vAcct].filter(Boolean).join(' ')))}</div>`};
 const aHead4=(c,extra='')=>`<p>1. 용 역 명 : ${fv(c.cName)}<br>2. 계약기간 : ${hD(c.cStart,false)} ~ ${hD(c.cEnd,false)}<br>3. 계약금액 : ${aW(c.amt)}<br>4. 선금신청액 : ${aW(c.adv)}, 계약금액의 ${fv(c.advRate)}%${extra}</p>`;
 const ADOCS={
 contract:[
@@ -1810,7 +1810,7 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.26.0',APP_DATE='2026.12.17';
+const APP_VER='1.26.1',APP_DATE='2026.12.17';
 const APP_LOG=['1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 $('appVer').textContent=`v${APP_VER}`;$('appVer').title=`앱 버전 ${APP_VER} (${APP_DATE})`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
