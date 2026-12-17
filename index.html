@@ -44,6 +44,8 @@ body::before,body::after{display:none}
 .menu .acc button:first-child{border-radius:3px 0 0 3px}.menu .acc button:last-child{border-radius:0 3px 3px 0;border-left:0}
 .menu .acc button[aria-pressed=true]{background:#e8f0fe;border-color:#1b5fd1;color:#1b5fd1;font-weight:600}
 .menu .unit{display:flex;align-items:center;gap:4px;margin-left:4px;color:#999}
+.menu .acc{margin-left:6px}
+.menu .msep{width:1px;background:#dcdcdc;margin:7px 8px 7px 10px;flex:none}
 .menu .unit select{height:24px;border:1px solid #cfd4dc;border-radius:3px;font-size:12px;padding:0 4px;background:#fff;color:#333}
 .menu #installBtn{margin:5px 0 5px 8px;border:1px solid #1b5fd1;background:#1b5fd1;color:#fff;font-size:12px;border-radius:3px;padding:0 10px;cursor:pointer}
 .ribbon{display:flex;align-items:stretch;min-height:78px;padding:4px 6px;background:#fff;border-bottom:1px solid #dcdcdc;overflow-x:auto;flex:none}
@@ -154,6 +156,11 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 </style>
 <nav class="menu" aria-label="메뉴">
   <span class="logo"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2f6bff"/><rect x="7" y="6" width="10" height="12" rx="1.5" fill="#fff"/><path d="M9 9.5h6M9 12h6M9 14.5h4" stroke="#2f6bff" stroke-width="1.4" stroke-linecap="round"/></svg>계약서류</span>
+  <span class="acc" role="group" aria-label="회계 구분">
+    <button id="accSanhak" type="button" data-acc="sanhak" aria-pressed="true">산학협력단 회계</button><button id="accUniv" type="button" data-acc="univ" aria-pressed="false">대학회계</button>
+  </span>
+  <span class="unit">›<select id="unit" aria-label="사업단"></select>›<select id="modeSel" aria-label="계약 방식"><option value="승낙사항">승낙사항</option><option value="중앙구매">중앙구매(표준계약)</option></select></span>
+  <span class="msep"></span>
   <button type="button" data-tab="file">파일</button>
   <button type="button" data-stage="contract" aria-pressed="true">계약체결</button>
   <button type="button" data-stage="advance" aria-pressed="false">선금지급</button>
@@ -161,10 +168,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   <button type="button" data-tab="batch">일괄 생성</button>
   <button type="button" data-tab="org">기관 설정</button>
   <span class="sp"></span>
-  <span class="acc" role="group" aria-label="회계 구분">
-    <button id="accSanhak" type="button" data-acc="sanhak" aria-pressed="true">산학협력단 회계</button><button id="accUniv" type="button" data-acc="univ" aria-pressed="false">대학회계</button>
-  </span>
-  <span class="unit">›<select id="unit" aria-label="사업단"></select>›<select id="modeSel" aria-label="계약 방식"><option value="승낙사항">승낙사항</option><option value="중앙구매">중앙구매(표준계약)</option></select></span>
+
   <button id="installBtn" type="button" hidden>앱 설치</button>
 </nav>
 
