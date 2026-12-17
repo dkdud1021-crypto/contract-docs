@@ -122,6 +122,8 @@ body.resizing .pv{pointer-events:none}
 .ruler{height:20px;flex:none;background:#f7f7f7 repeating-linear-gradient(90deg,#b5b5b5 0 1px,transparent 1px 37.8px) bottom/100% 6px no-repeat;border-bottom:1px solid #d6d6d6}
 .pv{flex:1;overflow:auto;padding:16px 12px;background:#e9e9e9;max-height:none!important;border-radius:0}
 .pvw{transform-origin:top left;margin:0 auto}
+.zb{width:22px;height:22px;border:1px solid #c8c8c8;background:#fff;border-radius:2px;cursor:pointer;font-size:14px;line-height:1;padding:0;color:#333}.zb:hover{background:#eef3fc}
+#pvw.multi{display:grid;grid-template-columns:repeat(var(--cols),794px);gap:16px;align-items:start}#pvw.multi .pg{margin:0}
 .pg{width:794px;min-height:1123px;background:#fff;color:#000;margin:0 auto 16px;padding:64px 68px;box-shadow:0 0 0 1px #cfcfcf,0 2px 6px rgba(0,0,0,.12);position:relative}
 .hl .pv .fv{background:#fff3b8;box-shadow:inset 0 -1px 0 #e8c64a}
 .hl .pv .fv.flash{animation:fvf 1.2s ease}
@@ -274,7 +276,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 <div class="tool">
   <span>쪽 이동</span><select id="jump" aria-label="서류로 이동"></select>
   <span class="sep"></span>
-  <span>보기</span><select id="zoom" aria-label="배율"><option value="fit">쪽 맞춤</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option></select>
+  <span>보기</span><button class="zb" type="button" id="zOut" title="축소 (Ctrl+마우스 휠)" aria-label="축소">−</button><select id="zoom" aria-label="배율"><option value="fit">폭 맞춤</option><option value="page">쪽 맞춤</option><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.75">75%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button class="zb" type="button" id="zIn" title="확대 (Ctrl+마우스 휠)" aria-label="확대">+</button><select id="cols" aria-label="쪽 배열" title="쪽 배열"><option value="1">한 쪽씩</option><option value="2">두 쪽 나란히</option><option value="auto">여러 쪽</option></select>
   <span class="sep"></span>
   <label class="tb" style="display:inline-flex;font-size:12px;color:#333"><input type="checkbox" id="hlOn" checked style="margin:0">입력값 강조</label>
   <span class="sep"></span>
@@ -1454,11 +1456,19 @@ function render(){
 }
 const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{render();flashVal()},180)};
 let ZS=1;
-function fit(){const w=$('pv').clientWidth-24;const z=$('zoom').value;const s=z==='fit'?Math.min(1,w/794):+z;ZS=s;const v=$('pvw');v.style.transform=`scale(${s})`;v.style.width='794px';v.style.marginLeft=`${Math.max(0,(w-794*s)/2)}px`;v.style.marginRight=`${-794*(1-s)}px`;v.style.marginBottom=`${-(v.scrollHeight*(1-s))}px`;trackPage()}
+function fit(){const w=$('pv').clientWidth-24,h=$('pv').clientHeight-24;const z=$('zoom').value,cv=$('cols').value,G=16,P=794,PH=1123;
+  let n=cv==='auto'?(z==='fit'||z==='page'?(w>=1500?3:w>=1000?2:1):Math.max(1,Math.floor((w+G*+z)/((P+G)*+z)))):+cv;
+  const W=n*P+(n-1)*G;let s=z==='fit'?Math.min(2,w/W):z==='page'?Math.min(2,w/W,h/(PH+16)):+z;ZS=s;const v=$('pvw');
+  v.classList.toggle('multi',n>1);v.style.setProperty('--cols',n);v.style.transform=`scale(${s})`;v.style.width=W+'px';v.style.marginLeft=`${Math.max(0,(w-W*s)/2)}px`;v.style.marginRight=`${-W*(1-s)}px`;v.style.marginBottom=`${-(v.scrollHeight*(1-s))}px`;trackPage()}
 function markMenu(){const tab=document.body.dataset.tab||'stage';document.querySelectorAll('.menu>button').forEach(b=>b.classList.toggle('on',tab==='stage'?b.dataset.stage===S.stage:b.dataset.tab===tab))}
 function trackPage(){const pgs=[...document.querySelectorAll('#pvw .pg')];if(!pgs.length){$('stPage').textContent='0쪽';return}const t=$('pv').scrollTop+60;let i=0;pgs.forEach((g,k)=>{if(g.offsetTop*ZS<=t)i=k});$('stPage').textContent=`${i+1}/${pgs.length}쪽`;if($('jump').value!==String(i))$('jump').value=String(i)}
 $('pv').addEventListener('scroll',trackPage,{passive:true});
-$('zoom').addEventListener('change',fit);
+$('zoom').addEventListener('change',()=>{try{localStorage.setItem('contractDocsApp.view',JSON.stringify({z:$('zoom').value,c:$('cols').value}))}catch(e){}fit()});
+$('cols').addEventListener('change',()=>{$('zoom').dispatchEvent(new Event('change'))});
+const zStep=d=>{const o=[...$('zoom').options].map(x=>x.value).filter(v=>!isNaN(+v)).map(Number);let i=o.findIndex(v=>v>=ZS-0.001);if(i<0)i=o.length-1;if(d>0)i=o.findIndex(v=>v>ZS+0.001);else{i=-1;o.forEach((v,k)=>{if(v<ZS-0.001)i=k})}if(i<0)return;$('zoom').value=String(o[i]);$('zoom').dispatchEvent(new Event('change'))};
+$('zIn').addEventListener('click',()=>zStep(1));$('zOut').addEventListener('click',()=>zStep(-1));
+$('pv').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zStep(e.deltaY<0?1:-1)},{passive:false});
+try{const vw=JSON.parse(localStorage.getItem('contractDocsApp.view')||'null');if(vw){if([...$('zoom').options].some(o=>o.value===vw.z))$('zoom').value=vw.z;if(['1','2','auto'].includes(vw.c))$('cols').value=vw.c}}catch(e){}
 $('unit').addEventListener('change',e=>{S.unit=e.target.value;S.sel={};fillForm();render()});
 const MODE_NAME={'승낙사항':'승낙사항','자체계약':'자체계약(용역계약서)','중앙구매':'중앙구매(표준계약)'};
 function modeWarn(c){const m=c.cMode||'중앙구매';if(!c.amt)return '';
@@ -1810,8 +1820,8 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.26.1',APP_DATE='2026.12.17';
-const APP_LOG=['1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+const APP_VER='1.27.0',APP_DATE='2026.12.17';
+const APP_LOG=['1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 $('appVer').textContent=`v${APP_VER}`;$('appVer').title=`앱 버전 ${APP_VER} (${APP_DATE})`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
