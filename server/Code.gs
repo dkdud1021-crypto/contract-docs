@@ -5,6 +5,7 @@
  * 여러 명을 미리 넣을 때는 '담당자' 시트에 이름과 '처음 비밀번호'(숫자 4자리)만 적으면 됩니다.
  * 로그인하지 않아도 앱의 모든 작업은 됩니다. 로그인은 본인 계약서를 저장·불러오기 위한 것입니다.
  * 공급자(용역사) 목록은 '공급자' 시트에 저장되며 로그인 없이 모두 함께 씁니다.
+ * 수정요청: 앱의 [수정요청] 메뉴로 화면 캡처와 메모를 남기면 '수정요청' 시트와 내 드라이브 '계약서류 수정요청 캡처' 폴더에 저장됩니다.
  * 이메일 보내기: 앱에서 [보내기]를 누르면(로그인 없이도 가능) 이 웹앱을 배포한 계정의 Gmail로 발송되고, 회신은 기관 설정의 담당자 이메일로 갑니다. '메일 기록' 시트에 남습니다.
  * 배포: 배포 > 새 배포 > 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한: 모든 사용자
  */
@@ -118,8 +119,37 @@ function mail_(q, who) {
       return { ok: true, quota: MailApp.getRemainingDailyQuota() };
 }
 
+/* 수정요청: 화면 캡처 + 메모. 원본 이미지는 내 드라이브 '계약서류 수정요청 캡처' 폴더, 목록은 '수정요청' 시트 */
+const F_HEAD = ['번호', '접수일', '요청자', '화면', '버전', '요청 내용', '상태', '처리 메모', '원본 이미지', '미리보기(자동)'];
+function fbFolder_() {
+  const p = PropertiesService.getScriptProperties(); let id = p.getProperty('FB_FOLDER'), f = null;
+  if (id) { try { f = DriveApp.getFolderById(id); } catch (e) { f = null; } }
+  if (!f) { f = DriveApp.createFolder('계약서류 수정요청 캡처'); p.setProperty('FB_FOLDER', f.getId()); }
+  return f;
+}
+function feedback_(q) {
+  const s = sheet_('수정요청', F_HEAD);
+  if (q.action === 'fbList') {
+    const v = s.getDataRange().getValues().slice(1).filter(r => r[0]);
+    return { ok: true, items: v.reverse().slice(0, 150).map(r => ({ no: r[0], at: r[1] instanceof Date ? r[1].getTime() : 0, by: r[2], page: r[3], ver: r[4], memo: r[5], status: r[6] || '접수', reply: r[7], url: r[8], thumb: r[9] })) };
+  }
+  if (q.action === 'fbSave') {
+    const memo = String(q.memo || '').trim(); if (!memo && !q.img) throw new Error('요청 내용을 적어 주세요');
+    const lock = LockService.getScriptLock(); lock.waitLock(10000);
+    try {
+      const v = s.getDataRange().getValues(); const no = v.slice(1).reduce((a, r) => Math.max(a, +r[0] || 0), 0) + 1;
+      let url = '';
+      if (q.img) { const b = Utilities.newBlob(Utilities.base64Decode(q.img), 'image/jpeg', '수정요청_' + no + '.jpg'); url = fbFolder_().createFile(b).getUrl(); }
+      const th = String(q.thumb || ''); 
+      s.appendRow([no, new Date(), String(q.by || '(이름 없음)').slice(0, 40), String(q.page || '').slice(0, 200), String(q.ver || ''), memo.slice(0, 5000), '접수', '', url, th.length < 49000 ? th : '']);
+      return { ok: true, no };
+    } finally { lock.releaseLock(); }
+  }
+}
+
 function route_(q) {
   if (/^sup/.test(q.action || '')) return supplier_(q);
+  if (q.action === 'fbList' || q.action === 'fbSave') return feedback_(q);
   if (q.action === 'mailLog') { sheet_('메일 기록', M_HEAD).appendRow([new Date(), String(q.sender || '(로그인 안 함)') + ' · ' + String(q.via || '학교 계정'), [].concat(q.to || []).join(', '), [].concat(q.cc || []).join(', '), String(q.subject || ''), +q.n || 0]); return { ok: true }; }
   if (q.action === 'mail') { let who = String(q.sender || '(로그인 안 함)'); if (q.token) { try { who = auth_(q).name; } catch (e) { } } return mail_(q, who); }
   if (q.action === 'register') return { ok: true, user: register_(q) };
@@ -205,6 +235,16 @@ function route_(q) {
         if (q.action === 'addUser' && !add.length) throw new Error('이미 등록된 이름이거나 처음 비밀번호(숫자 4자리)가 올바르지 않습니다');
         return { ok: true, added: add.length, skipped: skip };
       } finally { lock.releaseLock(); }
+    }
+
+    case 'fbSet': {
+      if (!admin) throw new Error('총괄관리자만 상태를 바꿀 수 있습니다');
+      const fs = sheet_('수정요청', F_HEAD), v = fs.getDataRange().getValues();
+      const i = v.findIndex((r, n) => n && +r[0] === +q.no); if (i < 0) throw new Error('요청을 찾을 수 없습니다');
+      if (q.status) fs.getRange(i + 1, 7).setValue(String(q.status));
+      if (q.reply != null) fs.getRange(i + 1, 8).setValue(String(q.reply));
+      if (q.del) fs.deleteRow(i + 1);
+      return { ok: true };
     }
 
     case 'setUser': {
