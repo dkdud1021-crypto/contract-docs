@@ -743,6 +743,8 @@ const DOC_CSS=`
 .k-bd .note{${f('hsm',11)}}
 /* 수의계약 요청 사유서 별지16 */
 .k-sole h1{${f('hg',19,1)}}
+.k-nd th{${f('hb',12,1)}}.k-nd td{${f('hb',11)}}.k-nd td.c11{${f('hb',11)};text-align:center}.k-nd .lead{${f('hb',11,1)}}.k-nd .ck{${f('hb',10)};line-height:2}.k-nd .ck span{float:right}.k-nd .nt{${f('hb',10)}}.k-nd .fin p,.k-nd .fin .date{${f('hm',13)};text-align:center}.k-nd .fin .sign{${f('hm',13,1)};text-align:right;margin-right:8%}.k-nd .to{${f('hg',16,1)}}.k-nd h1{${f('hg',19,1)}}.k-nd .formno,.k-ep .formno{${f('dt',12)}}
+.k-ep h1{${f('hg',19,1)}}.k-ep th,.k-ep td{${f('hb',11)};text-align:center}.k-ep th{font-weight:700}.k-ep td.l{text-align:left}.k-ep .pl{${f('hm',12)};text-align:left;vertical-align:top;line-height:1.9;padding:10px 14px}.k-ep .pl .o{font-size:14pt}.k-ep .nt{${f('hsm',11)};text-align:left;border:0}.k-ep .dt{${f('hm',12)};text-align:center;border:0}.k-ep .sg{${f('hm',12)};text-align:right;border:0}.k-ep th.h{${f('hm',12,1)}}
 .k-sole th{${f('hb',13,1)}}
 .k-sole td{${f('hb',12)}}
 .k-sole .lead{${f('hb',11,1)}}
@@ -1011,6 +1013,32 @@ contract:[
  <tr><th>수의계약<br>사유</th><td colspan="5"><p class="lead">국가계약법 시행령 제26조(수의계약에 의할 수 있는 경우) 해당사유에 체크(☑)하여 주시기 바랍니다.</p>${opts.map((x,i)=>`<div class="chk">${String(i+1)===String(c.ssType)?'☑':'□'} ${x}</div>`).join('')}</td></tr>
  <tr><th>요청사유</th><td colspan="5" style="height:200px;vertical-align:top">${c.ssText?fv(c.ssText).replace(/\n/g,'<br>'):'<span class="chk">※ 연구 수행상 해당 제조사 제품만이 제공하는 고유 기능·성능 및 타사 대체 제품 사용이 불가한 사유를 구체적으로 기재하시기 바랍니다.</span>'}</td></tr></table>
  <table class="frm" style="margin-top:-7px"><tr><td class="frm" style="padding:18px 22px 22px"><p class="c" style="margin-top:4px">위와 같이 사유서를 제출하오니 허락하여 주시기 바랍니다</p><div class="date">${hK(c.rqDate||c.cDate)}</div><div class="sign" style="margin-top:14px">신청인 : ${blank(c.rqPI,8)} &nbsp;&nbsp;&nbsp;&nbsp;(인)</div><div class="to" style="margin-top:22px">${fv(c.o.to)} 귀하</div></td></tr></table>`}},
+ {id:'nproc',st:'k-nd',mode:'중앙구매',t:'비조달 구매 사유서',on:c=>c.cType==='물품'&&c.cMode!=='승낙사항',def:false,r:c=>{const n=Math.max(c.items.length,1),its=c.items.length?c.items:[{}];
+ const Q=t=>`<div>${t}<span>예□ &nbsp;아니오□</span></div>`;
+ return `${head(c)}<p class="formno">[별지 제17호서식] 비조달구매사유서(필요 시) <span class="fsx">&lt;신설 2026. &nbsp;. &nbsp;.&gt;</span></p><h1>비조달 구매 사유서</h1>
+ <table style="table-layout:fixed;margin-bottom:0"><colgroup><col style="width:14.7%"><col style="width:18.7%"><col style="width:16.1%"><col style="width:8.9%"><col style="width:17.7%"><col style="width:23.9%"></colgroup>
+ <tr style="height:39px"><th>과제명<div style="font-weight:400">(과제번호)</div></th><td colspan="5">${fv(c.rqTask||c.rqBiz)}<br>(${fv(c.rqTaskNo)})</td></tr>
+ <tr style="height:39px"><th>과제기간</th><td colspan="5">${hD(c.rqCurS,false)} ~ ${hD(c.rqCurE,false)}</td></tr>
+ <tr style="height:39px"><th>연구책임자</th><td colspan="5">${fv(c.rqPI)}</td></tr>
+ <tr style="height:24px"><th rowspan="${n+1}">구입물품</th><td class="c11">품명</td><td class="c11">규격</td><td class="c11">수량</td><td class="c11">금액(원)</td><td class="c11">설치장소</td></tr>
+ ${its.map(it=>`<tr style="height:46px"><td>${fv(it.n||'')}</td><td class="c">${fv(it.s||'')}</td><td class="c">${fv(it.q||'')}</td><td class="r">${it.p?hN(num(it.q||1)*num(it.p)):''}</td><td>${fv(c.cPlace)}</td></tr>`).join('')}
+ <tr style="height:160px"><th>비조달구매<br>체크리스트</th><td colspan="5" style="vertical-align:top"><p class="lead">아래 항목을 검토 후 체크(☑)하여 주시기 바랍니다. (모든 항목 검토)</p><div class="ck">${Q('1) 나라장터 종합쇼핑몰에 동일 또는 동등 이상의 사양제품이 등록되어 있습니까?')}${Q('2) 나라장터 종합쇼핑몰 등록 제품보다 가격이 저렴한 것을 확인하였습니까?')}${Q('3) 나라장터 종합쇼핑몰 등록 제품으로는 연구 수행이 어려울 것으로 예상됩니까?')}${Q('4) 비조달 구매의 이유가 특정 브랜드 선호, 디자인, 사용 편의성의 사유입니까?')}${Q('5) 해당 제품을 사용하지 않을 경우 연구수행에 실질적인 제한이 발생합니까?')}</div></td></tr>
+ <tr style="height:215px"><th>비조달구매<br>사유</th><td colspan="5" style="vertical-align:top"><p class="nt">※ 노트북, 데스크톱 PC 등 범용성 물품을 비조달(나라장터 종합쇼핑몰 미이용)로 구매 요청시, 연구계획과 연계한 구매 필요성 및 비조달 사유를 구체적으로 기재하시기 바랍니다.</p></td></tr>
+ <tr><td colspan="6" class="fin" style="padding:22px 22px 24px"><p>위와 같이 사유서를 제출하오니 허락하여 주시기 바랍니다</p><div class="date">${hK(c.rqDate||c.cDate)}</div><div class="sign">신청인 : ${blank(c.rqPI,8)} &nbsp;&nbsp;&nbsp;&nbsp;(인)</div><div class="to" style="margin-top:22px">${fv(c.o.to)} 귀하</div></td></tr></table>`}},
+ {id:'eplan',st:'k-ep',t:'기자재 활용 계획서',on:c=>c.cType==='물품'&&c.cMode!=='승낙사항',def:c=>c.rqGoods==='기자재',r:c=>{const it=c.items[0]||{},q=c.items.reduce((a,x)=>a+num(x.q||0),0)||'',up=num(it.p),tot=c.amt;
+ const K=v=>v?`${hN(Math.round(v/1000))}천 원`:'&nbsp;&nbsp;&nbsp;천 원';
+ return `${head(c)}<p class="formno">[별지 제18호서식] 기자재 활용 계획서 (해당 시) <span class="fsx">&lt;신설 2026. &nbsp;. &nbsp;.&gt;</span></p><h1>기자재 활용 계획서</h1>
+ <table style="table-layout:fixed"><colgroup><col style="width:12.1%"><col style="width:12.9%"><col style="width:32.1%"><col style="width:19.1%"><col style="width:23.8%"></colgroup>
+ <tr style="height:35px"><th colspan="2">(과제번호) 과제명</th><td colspan="3" class="l">&nbsp;(${fv(c.rqTaskNo)}) ${fv(c.rqTask||c.rqBiz)}</td></tr>
+ <tr style="height:32px"><th rowspan="2">구매내역</th><th>품 명</th><td colspan="3" class="l">&nbsp;${fv(it.n||c.cName)}</td></tr>
+ <tr style="height:32px"><th>규 격</th><td colspan="3" class="l">&nbsp;${fv(it.s||'')}</td></tr>
+ <tr style="height:30px"><th rowspan="2">금액</th><td>추정단가</td><td>${K(up)}</td><td>수 &nbsp;량</td><td>${fv(String(q))} ${fv(it.u&&it.u!=='식'?it.u:'EA')}</td></tr>
+ <tr style="height:30px"><td>합계</td><td colspan="3">${K(tot)} 이내</td></tr>
+ <tr style="height:37px"><th colspan="5" class="h">기자재 활용 계획</th></tr>
+ <tr style="height:466px"><td colspan="5" class="pl">1. 기자재 구입 목적 :<br>&nbsp;<span class="o">⚬</span><br><br>2. 설치 장소 : ${fv(c.cPlace)}<br><br>3. 기자재 활용 계획 (연구와의 연계성을 고려하여 작성)<br>&nbsp;<span class="o">⚬</span><br>&nbsp;<span class="o">⚬</span><br><br>4. 활용 기대효과 (연구성과와의 연계성을 고려하여 작성)<br>&nbsp;<span class="o">⚬</span></td></tr>
+ <tr><td colspan="5" class="nt">※ &nbsp;별도 구매계획서가 없는 경우 작성 / 활용 계획은 연구 용도에 맞게 작성</td></tr>
+ <tr style="height:37px"><td colspan="5" class="dt">${hD(c.rqDate||c.cDate,false)}</td></tr>
+ <tr style="height:37px"><td colspan="5" class="sg">기자재 구입 신청자 : &nbsp;소속 ${blank(c.rqMajor||c.rqCollege,8)} &nbsp;&nbsp;직위 ${blank(c.rqRank,5)} &nbsp;&nbsp;성명 ${blank(c.rqPI,5)} &nbsp;&nbsp;(서명)</td></tr></table>`}},
  {id:'seal',frame:1,st:'k-bd',t:'사용인감계',r:c=>`${head(c)}<h1>사 용 인 감 계</h1>
  <table><tr><th>상호</th><td>${fv(c.vName)}</td><th>대표자</th><td>${fv(c.vRep)}</td></tr><tr><th>사업자등록번호</th><td>${fv(c.vBiz)}</td><th>전화번호</th><td>${fv(c.vTel)}</td></tr><tr><th>주소</th><td colspan="3">${fv(c.vAddr)}</td></tr></table>
  <table><tr><th style="width:50%">사용인감</th><th>${c.vKind==='법인'?'법인인감':'인감'}</th></tr><tr><td class="c" style="height:150px"><span class="stamp">날인</span></td><td class="c"><span class="stamp">날인</span></td></tr></table>
@@ -2257,8 +2285,8 @@ async function pdfBuild(ps){await hxLoad('https://cdnjs.cloudflare.com/ajax/libs
   return pdf.output('blob')}
 
 /* ===== 버전 ===== */
-const APP_VER='1.39.0',APP_DATE='2026.12.18';
-const APP_LOG=['1.39 한글(HWPX)·PDF 파일 저장, 앱에서 이메일 보내기(Gmail 쓰기 창·서버 발송), 산학 서식 원본 대조(별지8 공사도급 계약서 등), 미리보기 떨림 수정','1.38 새 버전 알림 배너(지금 업데이트)','1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+const APP_VER='1.39.1',APP_DATE='2026.12.18';
+const APP_LOG=['1.39.1 산학 [별지 17] 비조달 구매 사유서·[별지 18] 기자재 활용 계획서 추가','1.39 한글(HWPX)·PDF 파일 저장, 앱에서 이메일 보내기(Gmail 쓰기 창·서버 발송), 산학 서식 원본 대조(별지8 공사도급 계약서 등), 미리보기 떨림 수정','1.38 새 버전 알림 배너(지금 업데이트)','1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
