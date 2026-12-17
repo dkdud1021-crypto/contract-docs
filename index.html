@@ -529,7 +529,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   <form class="mbd lgf" id="lgForm">
    <label>이름<input id="lgName" autocomplete="name" placeholder="예: 김아영"></label>
    <label>비밀번호 <small>(숫자 4자리 · 처음 등록할 때 직접 정함)</small><input id="lgExt" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="숫자 4자리"></label>
-   <details><summary>공용 보관함 주소(처음 한 번만)</summary><label>Apps Script 웹앱 URL<input id="lgUrl" placeholder="https://script.google.com/macros/s/…/exec"></label><p class="hint">총괄관리자에게 받은 주소를 넣으세요. 이 기기에 기억됩니다.</p></details>
+   <input id="lgUrl" type="hidden">
    <p class="hint">등록·로그인하지 않아도 서류 작성은 모두 할 수 있습니다. 로그인하면 본인이 만든 계약서를 공용 보관함에 저장하고 어느 PC에서나 불러올 수 있습니다. 처음 쓰는 분은 이름과 숫자 4자리 비밀번호를 정해 [사용자 등록]을 누르세요.</p>
    <p id="lgMsg" class="lgmsg"></p>
    <div class="lgbtn"><button type="button" class="btn" id="lgOut" hidden>로그아웃</button><button type="button" class="btn" id="lgReg">사용자 등록</button><button type="submit" class="btn pri2" id="lgGo">로그인</button></div>
@@ -1778,8 +1778,9 @@ $('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if
 $('lcont').addEventListener('scroll',()=>ltOn(),{passive:true});document.addEventListener('toggle',()=>setTimeout(ltOn,0),true);
 {const rt=$('rt1'),vb=$('viewBar');[...vb.childNodes].forEach(n=>{if(n.id==='docCount'||n.id==='checkMsg')return;if(n.nodeType===1&&n.classList.contains('sep')&&(n.nextElementSibling?.id==='checkMsg'||n.nextElementSibling?.id==='docCount'))return;rt.appendChild(n)});$('ribTools').appendChild($('fmt'))}
 /* ===== 공용 보관함(구글 시트) — 담당자 로그인 ===== */
-const SV={url:'',user:null,cur:'',all:false,items:[]};
-try{SV.url=localStorage.getItem('contractDocsApp.srvUrl')||'';SV.user=JSON.parse(localStorage.getItem('contractDocsApp.srvUser')||'null')}catch(e){}
+const SV_URL='https://script.google.com/macros/s/AKfycbynIobj1i9qmuZ-YcoK9Q9sENTwBiCcSIA3cbm4cI4bdGdg9qFGkmaf1igya5CiyTre/exec';
+const SV={url:SV_URL,user:null,cur:'',all:false,items:[]};
+try{SV.user=JSON.parse(localStorage.getItem('contractDocsApp.srvUser')||'null')}catch(e){}
 async function svCall(action,extra={}){if(!SV.url)throw new Error('공용 보관함 주소(웹앱 URL)가 설정되지 않았습니다');const u=extra._login||SV.user;if(!u)throw new Error('먼저 로그인해 주세요');const cred=extra._login?{name:u.name,pw:u.pw}:{name:u.name,token:u.token};
   let r;try{r=await fetch(SV.url,{method:'POST',body:JSON.stringify({action,...cred,...extra,_login:undefined})})}catch(e){throw new Error('서버에 연결하지 못했습니다(인터넷·주소 확인). Claude 화면에서는 막힐 수 있으니 설치한 앱에서 써 주세요')}
   let j;try{j=await r.json()}catch(e){throw new Error('서버 응답을 읽지 못했습니다. 웹앱 배포의 액세스 권한이 \'모든 사용자\'인지 확인해 주세요')}
@@ -1794,7 +1795,7 @@ $('loginBtn').addEventListener('click',svOpenLogin);$('lgClose').addEventListene
 $('loginDlg').addEventListener('click',e=>{if(e.target.id==='loginDlg')$('loginDlg').hidden=true});
 $('lgReg').addEventListener('click',()=>{LG.reg=true;$('lgForm').requestSubmit()});$('lgGo').addEventListener('click',()=>{LG.reg=false});const LG={reg:false};
 ['lgExt','pwOld','pwNew','pwNew2','adExt'].forEach(i=>$(i).addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)));
-$('lgForm').addEventListener('submit',async e=>{e.preventDefault();const reg=LG.reg;LG.reg=false;const url=$('lgUrl').value.trim(),name=$('lgName').value.trim(),pw=$('lgExt').value;
+$('lgForm').addEventListener('submit',async e=>{e.preventDefault();const reg=LG.reg;LG.reg=false;const url=SV_URL,name=$('lgName').value.trim(),pw=$('lgExt').value;
   if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){$('lgMsg').textContent='공용 보관함 주소는 https://script.google.com/…/exec 형식이어야 합니다';return}
   if(!name||!/^\d{4}$/.test(pw)){$('lgMsg').textContent='이름과 숫자 4자리 비밀번호를 입력해 주세요';return}
   SV.url=url;try{localStorage.setItem('contractDocsApp.srvUrl',url)}catch(_){}
@@ -2055,7 +2056,7 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.36.0',APP_DATE='2026.12.17';
+const APP_VER='1.36.1',APP_DATE='2026.12.17';
 const APP_LOG=['1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
