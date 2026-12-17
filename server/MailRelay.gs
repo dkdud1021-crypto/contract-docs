@@ -32,7 +32,7 @@ function me_() { return Session.getEffectiveUser().getEmail().toLowerCase(); }
 function addr_(s) { const m = String(s || '').match(/<([^>]+)>/); return (m ? m[1] : String(s || '')).trim().toLowerCase(); }
 
 function doGet() {
-  return out_({ ok: true, app: APP_ID, role: 'mail', ver: 2, from: me_(), quota: MailApp.getRemainingDailyQuota() });
+  return out_({ ok: true, app: APP_ID, role: 'mail', ver: 3, from: me_(), quota: MailApp.getRemainingDailyQuota() });
 }
 
 function doPost(e) {
@@ -69,17 +69,40 @@ function send_(q) {
   return { ok: true, from: me_(), quota: MailApp.getRemainingDailyQuota(), id };
 }
 
-/* 회신 확인: 앱에서 보낸 메일 대화마다 상대방이 보낸 메일을 모읍니다 */
+/* 회신 판단: 같은 대화이거나, 받는 사람이 보낸 메일 중 보낸 뒤에 온 것으로 제목에 계약명(또는 원래 제목)이 들어 있는 것 */
+function core_(r) { return String(r.contract || r.subject || '').replace(/^\s*\[[^\]]*\]\s*/, '').replace(/[「」『』"'\s]/g, '').slice(0, 24); }
+function isReply_(r, m, me) {
+  const from = addr_(m.getFrom());
+  if (from === me) return false;
+  if (m.getThread().getId() === r.id) return true;
+  if ((r.to || []).concat(r.cc || []).map(x => String(x).toLowerCase()).indexOf(from) < 0) return false;
+  if (m.getDate().getTime() < r.at - 60000) return false;
+  const c = core_(r), sj = String(m.getSubject() || '').replace(/[「」『』"'\s]/g, '');
+  return !c || sj.indexOf(c) >= 0 || sj.indexOf(core_({ subject: r.subject })) >= 0;
+}
+function replyMsgs_(r, me) {
+  const seen = {}, out = [];
+  let th = null; try { th = GmailApp.getThreadById(r.id); } catch (e) { }
+  if (th) th.getMessages().forEach(m => { if (isReply_(r, m, me)) { seen[m.getId()] = 1; out.push(m); } });
+  const to = (r.to || []).filter(String);
+  if (to.length) {
+    const d = Utilities.formatDate(new Date(r.at - 86400000), 'Asia/Seoul', 'yyyy/MM/dd');
+    try {
+      GmailApp.search('from:(' + to.join(' OR ') + ') after:' + d + ' -in:trash', 0, 30).forEach(t => t.getMessages().forEach(m => { if (!seen[m.getId()] && isReply_(r, m, me)) { seen[m.getId()] = 1; out.push(m); } }));
+    } catch (e) { }
+  }
+  return { th, msgs: out };
+}
+
+/* 회신 확인: 앱에서 보낸 메일마다 상대방이 보낸 회신을 모읍니다(같은 대화 + 받은편지함에서 제목이 맞는 메일) */
 function sent_(q) {
   const lim = Math.min(+q.limit || 60, 150), me = me_(), list = regAll_().slice(0, lim), out = [];
   list.forEach(r => {
-    let th = null;
-    try { th = GmailApp.getThreadById(r.id); } catch (e) { }
+    const got = replyMsgs_(r, me), th = got.th;
     const o = Object.assign({}, r, { replies: [], gone: !th, url: 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(me) + '#all/' + r.id });
-    if (th) {
-      th.getMessages().forEach(m => {
-        if (addr_(m.getFrom()) === me) return;
-        o.replies.push({
+    {
+      got.msgs.forEach(m => {
+        o.replies.push({ url: 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(me) + '#all/' + m.getThread().getId(),
           mid: m.getId(), from: m.getFrom(), at: m.getDate().getTime(), unread: m.isUnread(),
           text: String(m.getPlainBody() || '').replace(/\r/g, '').split(/\n\s*(?:-----Original Message-----|-----원본 메시지-----|On .+wrote:|.+님이 작성:|.+작성:\s*$)/m)[0].trim().slice(0, 600),
           atts: m.getAttachments({ includeInlineImages: false }).map((a, i) => ({ i, name: a.getName(), size: a.getSize() }))
@@ -95,7 +118,8 @@ function sent_(q) {
 function att_(q) {
   const m = GmailApp.getMessageById(String(q.mid || ''));
   if (!m) throw new Error('메일을 찾을 수 없습니다');
-  if (!P_().getProperty('m_' + m.getThread().getId())) throw new Error('이 앱에서 보낸 메일의 회신만 내려받을 수 있습니다');
+  const me = me_(), ok = P_().getProperty('m_' + m.getThread().getId()) || regAll_().some(r => isReply_(r, m, me));
+  if (!ok) throw new Error('이 앱에서 보낸 메일의 회신만 내려받을 수 있습니다');
   const a = m.getAttachments({ includeInlineImages: false })[+q.i || 0];
   if (!a) throw new Error('첨부파일이 없습니다');
   if (a.getSize() > 20 * 1024 * 1024) throw new Error('20MB가 넘는 파일은 Gmail에서 직접 내려받아 주세요');
