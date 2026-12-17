@@ -233,6 +233,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
     </div>
     <div class="grp" role="group" aria-label="계약 방식">
       <button class="big" type="button" data-mode="승낙사항" aria-pressed="false" title="직접구매 · 공급가액 2천만원 이하 시 계약서 대체"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 9h10M11 13h10M11 17h6" stroke="#999" stroke-width="1.5"/><circle cx="21" cy="23" r="5" fill="none" stroke="#d6402c" stroke-width="2"/><path d="M18.8 23l1.6 1.6 3-3" fill="none" stroke="#d6402c" stroke-width="1.8"/></svg>승낙사항<br>계약</button>
+      <button class="big" type="button" data-mode="자체계약" aria-pressed="false" hidden title="앵커사업 500만~1천만원 · 용역계약서[서식 37]"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 8h10M11 12h10M11 16h6" stroke="#2e9e5b" stroke-width="1.5"/><circle cx="21" cy="22" r="5" fill="#2e9e5b"/><path d="M19 22l1.5 1.5 3-3" stroke="#fff" stroke-width="1.6" fill="none"/></svg>자체계약<br>용역계약서</button>
       <button class="big" type="button" data-mode="중앙구매" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 8h10M11 12h10M11 16h10M11 20h6" stroke="#3b6fd8" stroke-width="1.5"/><path d="M19 27l7-7 2 2-7 7h-2z" fill="#3b6fd8"/></svg>중앙구매<br>표준계약서</button>
     </div>
     <div class="grp" style="flex-direction:column;justify-content:center;gap:4px"><button class="sbtn" type="button" data-selall="1">모두 선택</button><button class="sbtn" type="button" data-selall="0">모두 해제</button></div>
@@ -461,6 +462,8 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
       <label>계약담당 실무관<input data-o="officer" id="oOfficer"></label>
       <label class="full">서식 제출처(귀하)<input data-o="to" id="oTo"></label>
       <label class="full">착수계·완료계 제출처(귀하)<input data-o="toDept" id="oToDept"></label>
+      <label class="full">앵커 서식: 분임계약관 귀하<input data-o="toK" id="oToK" placeholder="국립순천대학교 산단회계 분임계약관"></label>
+      <label class="full">앵커 서식: 분임재무관 귀하<input data-o="toJ" id="oToJ" placeholder="국립순천대학교 산단회계 분임재무관"></label>
       <p class="hint full">계약관은 산학협력단장이며, 계약금액 500만원 미만인 연구비 등(대학회계·간접비 제외)은 연구산학협력과장을 계약관으로 할 수 있습니다. 분임계약관은 단장이 임명합니다.</p>
     </div>
   </details>
@@ -517,7 +520,7 @@ const F_DEF={twSub:'',twBiz:'',twFund:'',twSpec:'',twProc:'착수 협의 → 과
   i1Dept:'창업지원단',i1Name:'',i2Dept:'창업지원단',i2Name:'',i3Dept:'창업지원단',i3Name:''};
 const UNITS={sanhak:['창업지원단','앵커사업'],univ:['글로컬']};
 const ORG_U={'sanhak:창업지원단':{...ORG_DEF.sanhak},
- 'sanhak:앵커사업':{...ORG_DEF.sanhak,dept:'창업혁신허브센터(앵커사업)',toDept:'국립순천대학교 창업혁신허브센터장'},
+ 'sanhak:앵커사업':{...ORG_DEF.sanhak,dept:'앵커사업단',tel:'061-750-5580',party:'국립순천대학교 산단회계 분임계약관',toK:'국립순천대학교 산단회계 분임계약관',toJ:'국립순천대학교 산단회계 분임재무관',toDept:'국립순천대학교 산단회계 분임재무관'},
  'univ:글로컬':{...ORG_DEF.univ,dept:'글로컬대학사업단',toDept:'국립순천대학교 글로컬대학사업단장'}};
 const UK=()=>S.acc+':'+(UNITS[S.acc].includes(S.unit)?S.unit:UNITS[S.acc][0]);
 const ORG=()=>S.org[UK()];
@@ -558,7 +561,7 @@ function calc(f,org){
 }
 
 /* ===== 서식 공통 ===== */
-const FF={hm:"'휴먼명조','HumanMyeongjo','Nanum Myeongjo',serif",hg:"'휴먼고딕','HumanGothic','Nanum Gothic',sans-serif",hb:"'함초롬바탕','HCR Batang','Nanum Myeongjo',serif",dt:"'돋움','Dotum','Nanum Gothic',sans-serif",dtc:"'돋움체','DotumChe','Nanum Gothic Coding',monospace",gl:"'굴림','Gulim','Nanum Gothic',sans-serif",hyg:"'HY견고딕','HYGothic-Extra','한양견고딕','Nanum Gothic',sans-serif",hsm:"'한양신명조','HYSinMyeongJo-Medium','Nanum Myeongjo',serif",mg:"'맑은 고딕','Malgun Gothic','Nanum Gothic',sans-serif",hyh:"'HY헤드라인M','HYHeadLine-Medium','Nanum Gothic',sans-serif"};
+const FF={hm:"'휴먼명조','HumanMyeongjo','Nanum Myeongjo',serif",hg:"'휴먼고딕','HumanGothic','Nanum Gothic',sans-serif",hb:"'함초롬바탕','HCR Batang','Nanum Myeongjo',serif",dt:"'돋움','Dotum','Nanum Gothic',sans-serif",dtc:"'돋움체','DotumChe','Nanum Gothic Coding',monospace",gl:"'굴림','Gulim','Nanum Gothic',sans-serif",hyg:"'HY견고딕','HYGothic-Extra','한양견고딕','Nanum Gothic',sans-serif",hsm:"'한양신명조','HYSinMyeongJo-Medium','Nanum Myeongjo',serif",mg:"'맑은 고딕','Malgun Gothic','Nanum Gothic',sans-serif",hyh:"'HY헤드라인M','HYHeadLine-Medium','Nanum Gothic',sans-serif",gc:"'굴림체','GulimChe','Nanum Gothic Coding',monospace",bt:"'바탕체','BatangChe','Nanum Myeongjo',serif",mcs:"'문체부 돋음체','MCS Dotum','돋움','Nanum Gothic',sans-serif"};
 const f=(k,pt,b)=>`font-family:${FF[k]};font-size:${pt}pt;font-weight:${b?700:400}`;
 const DOC_CSS=`
 .doc{color:#000;line-height:1.6;${f('dt',11)}}
@@ -667,6 +670,32 @@ const DOC_CSS=`
 .k-tw .sub{${f('hyh',12)};text-align:center;margin:0 0 14px}
 .k-tw .sec{${f('hyh',12)};margin:14px 0 4px}
 .k-tw .foot{${f('mg',9)};margin-top:18px;border-top:1px solid #999;padding-top:6px}
+/* 앵커사업 서식 (매뉴얼 2026.11 [별첨 2]) */
+.k-aacc,.k-aacc p,.k-aacc li,.k-aacc .date{${f('hm',12)}}
+.k-aacc h1{${f('hm',22,1)};letter-spacing:.1em}
+.k-aacc .hd{${f('hm',13,1)};letter-spacing:-.03em}.k-aacc .agree{${f('hm',13)};margin-top:18px}
+.k-aacc .al{padding-left:20px}.k-aacc .note{${f('hm',12)}}
+.doc .asig3{margin:10px 0 0 22%;line-height:2;${f('hm',12)}}.doc .asig3 .ind{display:inline-block;width:2em}
+.k-acon,.k-acon td,.k-acon th,.k-acon p{${f('gc',12)}}
+.k-acon h1{${f('hm',15)};letter-spacing:.5em;font-size:20pt}
+.k-acon th{background:#fff;white-space:nowrap;letter-spacing:.15em}.k-acon .stmt{${f('gc',13)};letter-spacing:-.06em}
+.k-acon .who{${f('gc',12)};line-height:2.2;margin:6px 0 0 18%}
+.k-aint h1{${f('mcs',20,1)}}
+.k-aint .abody p{${f('hm',10)};letter-spacing:-.03em;margin:5px 0}
+.k-aint .date{${f('hm',11)}}
+.doc .asig{margin:12px 0 0 40%;line-height:1.9;${f('hm',12)}}.doc .asig .in,.doc .asig2 .in{margin-left:2em}
+.k-a1 .to,.k-aint .to,.k-abond .to,.k-atax .to,.k-aseal .to,.k-asd .to,.k-aadv .to{${f('hyh',15)};letter-spacing:-.1em;text-align:center}
+.k-abond h1{${f('hm',15,1)};font-size:20pt}.k-abond h1.mc{${f('mcs',20,1)}}
+.k-abond p,.k-abond .date{${f('hm',12)}}.k-abond .items{line-height:2;margin:24px 0}
+.k-atax h1{${f('hm',15,1)}}
+.k-atax p,.k-atax td,.k-atax th,.k-atax .date{${f('hb',12)};letter-spacing:-.1em}.k-atax .sm2{${f('hb',8)}}
+.k-aseal h1{${f('hyh',20,1)}}.k-aseal th,.k-aseal p{${f('hb',12)};letter-spacing:-.1em}.k-aseal .date{${f('hb',16)}}
+.doc .asig2{margin:12px 0 0 38%;line-height:1.9;${f('bt',14)}}.doc .asig2 .lb{display:inline-block;min-width:5.5em}
+.k-asd h1{${f('hyh',20,1)}}.k-asd .items{${f('bt',14)};line-height:2.2;margin:28px 0 28px 10%}.k-asd p,.k-asd .date{${f('bt',14)}}
+.k-aadv h1{${f('hyh',20)}}.k-aadv p,.k-aadv td,.k-aadv th,.k-aadv .date{${f('hm',13)}}.k-aadv .bank td{${f('hsm',12)}}
+.k-aadv .asig2{${f('hm',13)}}
+.k-ains h1{${f('gl',13)};font-size:20pt;font-weight:700}.k-ains td,.k-ains th{${f('mg',11)};letter-spacing:-.05em}
+.k-ains .note{${f('gl',13)}}.k-ains .who{${f('hm',12)};line-height:1.9;text-align:center;margin-top:14px}
 /* 검수ㆍ검사 조서 */
 .k-ins,.k-ins td,.k-ins p{${f('gl',11)}}
 .k-ins th{${f('gl',11,1)}}
@@ -907,6 +936,127 @@ balance:[
  <p class="sm">※ 세금계산서 발급은 지출서류 검토 후 담당자가 별도로 안내합니다.</p>`}
 ]};
 const STAGE_NAME={contract:'계약체결',advance:'선금지급',balance:'잔금지급'};
+/* ===== 앵커사업 전용 서식 (앵커사업비 집행 매뉴얼 2026.11 개정 [별첨 2]) ===== */
+const aW=n=>n?`<span class="fv">금${kor(n)}원정(￦${won(n)})</span>`:'금 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 원정(￦ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )';
+const aDate=v=>pd(v)?`<span class="fv">${dDot(v,false)}</span>`:'202&nbsp; .&nbsp;&nbsp;&nbsp; .&nbsp;&nbsp;&nbsp; .';
+const aTK=c=>fv(c.o.toK||'국립순천대학교 산단회계 분임계약관');
+const aTJ=c=>fv(c.o.toJ||'국립순천대학교 산단회계 분임재무관');
+const aSignDot=c=>`<div class="asig"><div>· 상호명 : ${blank(c.vName,14)}</div><div>· 사업자등록번호 : ${blank(c.vBiz,12)}</div><div>· 주 &nbsp;소 : ${blank(c.vAddr,20)}</div><div>· 대표자 : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
+const aSignBiz=c=>`<div class="asig2"><div><span class="lb">상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호</span> : ${blank(c.vName,14)}</div><div><span class="lb">사업자번호</span> : ${blank(c.vBiz,12)}</div><div><span class="lb">주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소</span> : ${blank(c.vAddr,20)}</div><div><span class="lb">대 &nbsp;표 &nbsp;자</span> : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
+const aSignOrg=c=>`<div class="asig2"><div><span class="lb">기 관 명</span> : ${blank(c.vName,14)}</div><div><span class="lb">주 &nbsp;&nbsp;&nbsp; 소</span> : ${blank(c.vAddr,20)}</div><div><span class="lb">대 표 자</span> : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
+const aAccSign=c=>`<div class="asig3">1. &nbsp;계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}<br>2. &nbsp;계 약 상 대 자<br><span class="ind"></span>상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호 : ${blank(c.vName,14)}<br><span class="ind"></span>성 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 명 : ${blank(c.vRep,8)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)<br><span class="ind"></span>사업자등록번호 : ${blank(c.vBiz,12)}<br><span class="ind"></span>주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소 : ${blank(c.vAddr,20)}<br><span class="ind"></span>계 &nbsp;좌 &nbsp;번 &nbsp;호 : ${fv([c.vBank,c.vAcct].filter(Boolean).join(' '))}</div>`;
+const aHead4=(c,extra='')=>`<p>1. 용 역 명 : ${fv(c.cName)}<br>2. 계약기간 : ${hD(c.cStart,false)} ~ ${hD(c.cEnd,false)}<br>3. 계약금액 : ${aW(c.amt)}<br>4. 선금신청액 : ${aW(c.adv)}, 계약금액의 ${fv(c.advRate)}%${extra}</p>`;
+const ADOCS={
+contract:[
+ {id:'a_accept',frame:1,st:'k-aacc',t:c=>c.cType==='물품'?'승낙사항(물품구매 및 수리용)':'승낙사항(공사 및 용역용)',r:c=>{
+  if(c.cType==='물품')return `${head(c)}<p class="formno">【서식 23】승낙사항(물품구매 및 수리용)</p><h1>승낙사항(물품구매 및 수리용)</h1>
+   <p>1.「${fv(c.cName)}」건에 대하여 첨부한 견적서의 내용대로 ${hK(c.cEnd)}까지 지정한 장소에 견적한 물품을 납품(수리) 및 설치하여야 하며, 납품된 물품 중 검사에 불합격한 물품이 있을 때에는 지정기일까지 교환하여야 한다.</p>
+   <p>2.「국가를 당사자로 하는 계약에 관한 법률」제11조에 의하여 계약서를 작성하지 아니하였을 경우의 계약서류로서 계약보증금, 위험부담, 지체상금 등 계약관련 일체의 사항은 「국가를 당사자로 하는 계약에 관한 법령」등 관련 법령이 정하는 바에 의한다.<br>&nbsp;&nbsp;① 납품 기한 내에 완납하지 못할 때에는 그 지연일수 1일에 대하여 납품되지 아니한 물품 대가의 1000의 (${fv(c.late)})에 해당하는 지체상금을 납부하여야 한다.<br>&nbsp;&nbsp;② 납품 기한 또는 교환기한 경과 후 10일까지 납품하지 못하는 때 또는 납품된 물품이 규격서· 견본 등과 다를 때에는 그 계약을 해제할 수 있다.<br>&nbsp;&nbsp;③ 제 2호에 의하여 계약을 해제한 때에는 손해배상으로서 계약이 해제된 물품 대가의 100분의 10에 해당하는 금액을 납부하여야 한다.<br>&nbsp;&nbsp;④ ①호 및 ③호에 의하여 납부하여야 할 금액은 물품 대금과 상계할 수 있다.</p>
+   <p class="agree c">물품을 공급하거나 수리함에 있어서 위의 사항을 승낙합니다.</p><div class="date">${hK(c.cDate)}</div>${aAccSign(c)}`;
+  return `${head(c)}<p class="formno">【서식 24】승낙사항(공사 및 용역용)</p><h1>승낙사항(공사 및 용역용)</h1>
+   <p class="hd"><b>계약명:</b> ${fv(c.cName)}<br><b>계약금액 :</b> ${aW(c.amt)}</p>
+   <ol class="al"><li>과업지시서, 규격서, 시방서 및 설계 도면에 따라 ${hK(c.cEnd)}까지 준공(개발을 완료)하여야 한다. (착공(수)일자 : ${hK(c.cStart)})</li>
+   <li>준공(납품)기한까지 공사(납품)를 완료하지 못하면 그 지연일수 1일에 대하여 계약금액의 1천분의 (${fv(c.late)})에 해당하는 지체상금을 납부하여야 한다.</li>
+   <li>이 공사는 정부입찰·계약 집행기준과 공사계약일반조건에 따라 국민연금, 건강보험료를 사후 정산한다.</li>
+   <li>준공(납품)기한 경과 후 정당한 사유 없이 30일까지 준공하지 못하거나 규격서, 시방서, 설계도면 등과 다르게 시공하거나 개발할 경우 그 계약을 해제할 수 있다.</li>
+   <li>제4호에 의하여 계약을 해제한 때에는 손해배상으로서 계약금액의 100분의 10에 해당하는 금액을 납부하여야 한다.</li>
+   <li>공사에 관한 일반적인 사항은 공사계약일반조건(기획재정부 회계예규)에 따른다.</li></ol>
+   <p class="agree c">위의 사항을 승낙합니다.</p><div class="date">${hK(c.cDate)}</div>${aAccSign(c)}
+   <p class="note">※ 제2호의 지체상금률 : 공사(1천분의 1), 용역 및 기타(1천분의 2.5)</p>`}},
+ {id:'a_contract',st:'k-acon',t:'용역계약서',r:c=>`${head(c)}<p class="formno">【서식 37】용역계약서</p><h1>용역계약서</h1>
+  <table style="margin-bottom:0"><tr><td>계약번호 ${fv(c.cNo)||'제 &nbsp;&nbsp; - &nbsp;&nbsp; 호'}</td><td>공고번호 ${c.cNotice&&c.cNotice!=='-'?fv(c.cNotice):'제 &nbsp;&nbsp; - &nbsp;&nbsp; 호'}</td></tr></table>
+  <table style="margin-top:-1px;table-layout:fixed"><colgroup><col style="width:6%"><col style="width:20%"><col style="width:40%"><col style="width:34%"></colgroup>
+  <tr><th rowspan="6" class="vt">계<br>약<br>자</th><th style="letter-spacing:0">발주처<br>(발주부서)</th><td>${fv(c.o.name)} ${fv(c.o.biz)}<br>(${fv(c.o.dept)})</td><td>☎ ${fv(c.o.tel)}<br>담당자: ${fv(c.o.mgr)}</td></tr>
+  <tr><th rowspan="5">계 &nbsp;약<br>상대자</th><th>상호또는법인명칭</th><td>${fv(c.vName)}</td></tr>
+  <tr><th>법인(사업자)<br>등록번호</th><td>${fv(c.vBiz)}</td></tr>
+  <tr><th>주소</th><td>${fv(c.vAddr)}</td></tr>
+  <tr><th>대표자</th><td>${fv(c.vRep)}</td></tr>
+  <tr><th>전화번호</th><td>${fv(c.vTel||c.vMobile)}</td></tr>
+  <tr><th rowspan="9" class="vt">계<br>약<br>내<br>용</th><th>용역명</th><td colspan="2">${fv(c.cName)}</td></tr>
+  <tr><th>계약금액</th><td colspan="2">${aW(c.amt)}(${c.cVat==='부가세포함'?'부가가치세 포함':'부가가치세 면세'})</td></tr>
+  <tr><th>총부기금액</th><td colspan="2">${aW(c.amt)}(${c.cVat==='부가세포함'?'부가가치세 포함':'부가가치세 면세'})</td></tr>
+  <tr><th>계약보증금</th><td colspan="2">${aW(c.bond)}(계약금액의 ${fv(c.bondRate)}%)</td></tr>
+  <tr><th>지체상금율</th><td colspan="2">${fv(c.late)}/1000</td></tr>
+  <tr><th>용역기간</th><td colspan="2">착수일로부터 ~ ${hD(c.cEnd,false)}</td></tr>
+  <tr><th>착수일</th><td colspan="2">${hD(c.cStart,false)}</td></tr>
+  <tr><th>위치</th><td colspan="2">${fv(c.cPlace)}</td></tr>
+  <tr><th>기타사항</th><td colspan="2">${fv(c.etc)}</td></tr></table>
+  <p class="stmt">&nbsp;중앙관서의 장(계약담당자)과 계약상대자는 상호 대등한 입장에서 용역계약 일반조건 및 용역계약특수조건을 준용하여 붙임의 계약문서에 의하여 위 용역에 대한 계약을 체결하고 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약하며, 이 계약의 증거로서 계약서를 작성하여 당사자가 기명날인한 후 각각 1통씩 보관한다.</p>
+  <div class="date">${aDate(c.cDate)}</div>
+  <p class="who"><b>계약담당자</b> &nbsp;${aTK(c)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)<br><b>계약상대자</b> &nbsp;${fv(c.vName)} ${fv(c.vRep)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)</p>`},
+ {id:'a_integrity',frame:1,st:'k-aint',t:'청렴계약이행서약서',on:c=>c.amt>=3000000,r:c=>`${head(c)}<p class="formno">【서식 42】청렴계약이행서약서</p><h1>청렴계약이행서약서</h1>
+  <div class="abody"><p>&nbsp;당사는 부패 없는 투명한 기업경영과 공정한 행정이 국가사회발전과 경쟁력에 중요한 관건이 된다는 점과, 국제적으로도 OECD뇌물방지 협약이 발효되고 부패기업 및 국가에 대한 제재가 강화되는 추세에 있음을 깊이 인식하여 청렴계약제 시행 취지에 적극 동의하여 귀 교에서 시행하는 (${fv(c.cName)})에 참여함에 있어 당사 및 하도급 업체의 임직원과 대리인은 다음의 사항을 이행하겠습니다.</p>
+  <p>1. 입찰가격의 유지나 특정인의 낙찰을 위한 담합을 하거나 다른 업체와 협정, 결의, 합의하여 입찰의 자유경쟁을 부당하게 저해하는 일체의 불공정한 행위를 않겠습니다.<br>&nbsp;이를 위반하여 경쟁입찰에 있어서 특정인의 낙찰을 위하여 담합을 주도한 것이 사실로 드러날 경우 귀 교가 발주하는 입찰에 입찰참가자격제한 처분을 받는 날로부터 2년 동안 참여하지 않겠으며 경쟁입찰에 있어서 입찰자간에 서로 상의하여 미리 입찰가격을 협정하거나 특정인의 낙찰을 위하여 담합을 한 사실이 드러날 경우 귀 교가 발주하는 입찰에 입찰참가자격제한 처분을 받는 날로부터 2년 동안 참여하지 않고 위와 같이 담합 등 불공정행위를 한 사실이 드러날 경우 독점규제 및 공정거래에 관한 법률에 따라 공정거래위원회에 발주관서가 고발하여 과징금 등을 부과토록 하는데 이의를 제기하지 않겠습니다.</p>
+  <p>2. 입찰, 계약체결 및 계약이행 과정에서 관계공무원에게 직․간접적으로 금품․향응 등의 뇌물이나 부당한 이익을 제공하지 않겠습니다.<br>&nbsp;이를 위반하여 입찰, 계약의 체결 또는 계약이행과 관련하여 관계공무원에게 뇌물을 제공함으로써 입찰에 유리하게 되어 계약이 체결되었거나 시공 중에 편의를 받아 부실하게 시공한 사실이 드러날 경우에는 귀 교가 발주하는 입찰에 입찰참가자격제한 처분을 받는 날로부터 2년 동안 참여하지 않겠으며, 입찰 및 계약조건이 입찰자 및 낙찰자에게 유리하게 되도록 하거나, 계약목적물의 이행을 부실하게 할 목적으로 관계공무원에게 뇌물을 제공한 사실이 드러날 경우에는 귀 교가 발주하는 입찰에 입찰참가자격제한 처분을 받는 날로부터 1년 동안 참여하지 않고 입찰, 계약체결 및 계약이행과 관련하여 관계공무원에게 뇌물을 제공한 사실이 드러날 경우에는 귀 교가 발주하는 입찰에 입찰참가자격제한 처분을 받는 날로부터 6개월 동안 참여하지 않겠습니다.</p>
+  <p>3. 입찰, 계약체결 및 계약이행과 관련하여 관계공무원에게 뇌물을 제공한 사실이 드러날 경우에는 계약체결 이전의 경우에는 낙찰자결정 취소, 공사착공전에는 계약취소, 공사 착공이후에는 발주처에서 전체 또는 일부계약을 해지하여도 감수하고 민․형사상 이의를 제기하지 않겠습니다.</p>
+  <p>4. 회사 임․직원이 관계 공무원에게 뇌물을 제공하거나 담합등 불공정 행위를 하지 않도록 하는 회사윤리강령과 내부비리 제보자에 대해서도 일체의 불이익처분을 하지 않는 사규를 제정토록 노력하겠습니다.</p>
+  <p>5. 본 건 입찰, 계약체결, 계약이행, 준공과 관련하여 귀 교에서 시행하는 청렴계약 옴부즈만이 요구하는 자료제출, 서류 열람, 현장확인 등 활동에 적극 협조하겠습니다.</p>
+  <p>&nbsp;위 청렴계약이행서약은 상호신뢰를 바탕으로 한 약속으로서 반드시 지킬 것이며, 낙찰자로 결정될시 본 서약내용을 그대로 계약특수조건으로 계약하여 이행하고, 입찰참가자격제한, 계약해지 등 귀 교의 조치와 관련하여 당사가 귀 교를 상대로 손해배상을 청구하거나 당사를 배제하는 입찰에 관하여 민․형사상 이의를 제기하지 않을 것을 서약합니다.</p></div>
+  <div class="date">${aDate(c.cDate)}</div>${aSignDot(c)}<div class="to">${aTK(c)} 귀하</div>`},
+ {id:'a_bond',frame:1,st:'k-abond',t:'계약보증금 지급각서',on:c=>c.amt>=5000000,r:c=>`${head(c)}<p class="formno">【서식 43】계약보증금 지급각서</p><h1>계약보증금 지급각서</h1>
+  <p class="items">1. 계 약 건 명 : ${fv(c.cName)}<br>2. 계 약 금 액 : ${aW(c.amt)}<br>3. 계약보증금 : ${aW(c.bond)}</p>
+  <p>&nbsp;&nbsp;귀 교와 계약을 체결함에 있어 국가를 당사자로 하는 계약에 관한 법률 시행령 제50조 제6항의 규정에 의거 계약보증금을 면제받았으나, 국가를 당사자로 하는 계약에 관한 법률 시행령 제51조 재4항의 규정에 의한 국고귀속 사유가 발생하였을 경우에는 현금으로 지급할 것을 확약하며 각서를 제출합니다.</p>
+  <div class="date">${aDate(c.cDate)}</div>${aSignDot(c)}<div class="to">${aTK(c)} 귀하</div>`},
+ {id:'a_tax',frame:1,st:'k-atax',t:'국세·지방세·4대 사회보험료 납입여부 확인서',def:false,r:c=>`${head(c)}<p class="formno">【서식 45】국세·지방세·4대 사회보험료 납입여부 확인서</p><h1>국세・지방세・4대 사회보험료 납입여부 확인서</h1>
+  <p>&nbsp;&nbsp;귀교와 계약을 체결함에 있어 (${fv(c.vName)||'업체명'})은 국세・지방세・4대사회보험 납입여부를 아래와 같이 확인하며, 계약완료 또는 대금청구시 미납금액이 있을 경우 귀교의 행정절차를 따르는 것을 확약합니다.</p>
+  <table><tr><th rowspan="2">구분</th><th colspan="2">납세 여부</th><th rowspan="2">미납사유</th></tr><tr><th>납입완료</th><th>미납</th></tr>
+  ${[['국 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 세','국세청 홈텍스(www.hometax.go.kr) 확인 가능'],['지 &nbsp;방 &nbsp;세','정부24(www.gov.kr) 확인 가능'],['4대사회보험','정부24(www.gov.kr) 확인 가능']].map(([a,b])=>`<tr><td class="c">${a}<br><span class="sm2">${b}</span></td><td class="c">◯</td><td></td><td class="c">해당사항 없음</td></tr>`).join('')}</table>
+  <div class="date">${aDate(c.cDate)}</div>${aSignDot(c)}<div class="to">${aTJ(c)} 귀하</div>`},
+ {id:'a_seal',frame:1,st:'k-aseal',t:'사용인감계',def:false,r:c=>`${head(c)}<p class="formno">【서식 46】사용인감계</p><h1>사 &nbsp;용 &nbsp;인 &nbsp;감 &nbsp;계</h1>
+  <table style="width:70%;margin:10px auto"><tr><th style="width:50%">법인 인감</th><th>사용 인감</th></tr><tr><td style="height:150px"></td><td></td></tr></table>
+  <p>&nbsp;&nbsp;위의 인감을 ${fv(c.o.name)}(${fv(c.o.dept)})에서 시행하는 (${fv(c.cName)})에 있어 모든 권한을 수행하기 위하여 사용하는 인감임을 증명함</p>
+  <div class="date">${aDate(c.cDate)}</div>${aSignBiz(c)}<div class="to">${aTJ(c)} 귀하</div>`},
+ {id:'a_start',frame:1,st:'k-asd',t:'착수계(용역)',on:c=>c.cType!=='물품',r:c=>`${head(c)}<p class="formno">【서식 47】착수계(용역)</p><h1>착 &nbsp;&nbsp;&nbsp;&nbsp; 수 &nbsp;&nbsp;&nbsp;&nbsp; 계</h1>
+  <p class="items">용 &nbsp;&nbsp;&nbsp; 역 &nbsp;&nbsp;&nbsp; 명 : ${fv(c.cName)}<br>계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}<br>계 약 년 월 일 : ${hD(c.cDate,false)}<br>착 수 년 월 일 : ${hD(c.cStart,false)}<br>완료예정년월일 : ${hD(c.cEnd,false)}</p>
+  <p class="c">위와 같이 착수하였으므로 착수계를 제출합니다.</p>
+  <div class="date">${aDate(c.cStart||c.cDate)}</div>${aSignBiz(c)}<div class="to">${aTJ(c)} 귀하</div>`}
+],
+advance:[
+ {id:'a_adv',frame:1,st:'k-aadv',t:'선금지급신청서',r:c=>`${head(c)}<p class="formno">【서식 58】선금지급신청서</p><h1>선 금 지 급 신 청 서</h1>
+  ${aHead4(c,`<br>5. 보증방법 : 첨부 증빙`)}
+  <p>아래와 같이 선금을 신청하오니 아래 계좌로 지급하여 주시기 바랍니다.</p>
+  <table class="bank"><tr><td>거래은행 : ${fv(c.vBank)}</td><td>예금주 : ${fv(c.vHolder)}</td><td>계좌번호 : ${fv(c.vAcct)}</td></tr></table>
+  <p>&nbsp;※ 첨부 &nbsp;1. 선금보증금 지급확약서 1부.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2. 선금사용각서 1부.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 3. 선금사용계획서 1부.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 4. 선금신청사유서 1부.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 5. 선금보증보험증권 1부.</p>
+  <div class="date">${aDate(c.advDate)}</div>${aSignOrg(c)}<div class="to">${aTK(c)} 귀하</div>`},
+ {id:'a_g1',frame:1,st:'k-aadv',t:'선금보증금 지급확약서',r:c=>`${head(c)}<p class="formno">&lt;첨부 1&gt;</p><h1>선금보증금 지급확약서</h1>${aHead4(c)}
+  <p>&nbsp;&nbsp;상기 선금을 사용함에 있어 귀교와 계약 체결한 계약 조건과 회계예규 “선금지급요령”을 준수하고, 계약상 본 업(단)체의 귀책사유 또는 반환사유가 발생하였을 때에는 귀교의 반환청구(반환금액의 결정, 반환기한의 지정 및 반환조건 등)에 따라 선금급 잔액상당(이자포함) 금액을 현금으로 납부할 것을 확약합니다.</p>
+  <div class="date">${aDate(c.advDate)}</div>${aSignOrg(c)}<div class="to">${aTK(c)} 귀하</div>`},
+ {id:'a_g2',frame:1,st:'k-aadv',t:'선금사용각서',r:c=>`${head(c)}<p class="formno">&lt;첨부 2&gt;</p><h1>선 금 사 용 각 서</h1>${aHead4(c)}
+  <p>&nbsp;상기 선금에 대하여 계약 목적 달성을 위한 용도이외의 타 목적에 사용하지 아니하고, 선금을 전액 정산하기 이전에는 계약에 의하여 발생한 권리 의무를 제3자에게 양도하지 않겠으며, 이를 어겼을 경우 선금 반환 등 귀교에서 어떠한 결정 또는 요구가 있더라도 이를 따를 것임을 각서로 제출합니다.</p>
+  <div class="date">${aDate(c.advDate)}</div>${aSignOrg(c)}<div class="to">${aTK(c)} 귀하</div>`},
+ {id:'a_g3',frame:1,st:'k-aadv',t:'선금사용계획서',r:c=>{const rows=S.plan.length?S.plan.map(r=>[esc(r.n),[esc(r.w),r.a?won(num(r.a))+'원':''].filter(Boolean).join(' / '),esc(r.m||'')]):[['인건비','사용용도 상세히',''],['재료비','',''],['기타','','']];
+  return `${head(c)}<p class="formno">&lt;첨부 3&gt;</p><h1>선 금 사 용 계 획 서</h1>${aHead4(c,'<br>5. 선금 신청내역')}
+  <table><tr><th style="width:24%">비 &nbsp;목</th><th>구 &nbsp;분</th><th style="width:24%">비 &nbsp;고</th></tr>${rows.map(r=>`<tr><td class="c">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}<tr><td>&nbsp;</td><td></td><td></td></tr></table>
+  <div class="date">${aDate(c.advDate)}</div>${aSignOrg(c)}<div class="to">${aTK(c)} 귀하</div>`}},
+ {id:'a_g4',frame:1,st:'k-aadv',t:'선금신청사유서',r:c=>`${head(c)}<p class="formno">&lt;첨부 4&gt;</p><h1>선 금 신 청 사 유 서</h1>${aHead4(c)}
+  <p>&nbsp;&nbsp;위와 같이 귀원과 계약 체결한 상기용역의 대금을 확보함으로써 적절한 시기에 재료 등을 구입, 공급하고 원활한 인력동원으로 계약을 달성하기 위하여 국고금관리법 시행령 제40조 제1항 제14호의 규정에 의거 선금을 신청합니다.</p>
+  <div class="date">${aDate(c.advDate)}</div>${aSignOrg(c)}<div class="to">${aTK(c)} 귀하</div>`}
+],
+balance:[
+ {id:'a_done',frame:1,st:'k-asd',t:'완료계(용역)',on:c=>c.cType!=='물품',r:c=>`${head(c)}<p class="formno">【서식 48】완료계(용역)</p><h1>완 &nbsp;&nbsp;&nbsp;&nbsp; 료 &nbsp;&nbsp;&nbsp;&nbsp; 계</h1>
+  <p class="items">용 &nbsp;&nbsp;&nbsp; 역 &nbsp;&nbsp;&nbsp; 명 : ${fv(c.cName)}<br>계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}<br>계 약 년 월 일 : ${hD(c.cDate,false)}<br>착 수 년 월 일 : ${hD(c.cStart,false)}<br>완 료 년 월 일 : ${hD(c.doneDate||c.cEnd,false)}</p>
+  <p class="c">위와 같이 완료하였으므로 완료계를 제출합니다.</p>
+  <div class="date">${aDate(c.doneDate||c.cEnd)}</div>${aSignBiz(c)}<div class="to">${aTJ(c)} 귀하</div>`},
+ {id:'a_insp',st:'k-ains',t:'검수검사 조서(일반 지출용)',r:c=>{const rows=c.items.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${fv(r.n)}</td><td class="c">${fv(r.s)}</td><td class="c">${fv(r.u||'식')}</td><td class="c">${fv(r.q)}</td><td>${fv(c.cPlace)}</td></tr>`);for(let i=rows.length;i<10;i++)rows.push(`<tr><td class="c">${i+1}</td><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>`);
+  return `${head(c)}<p class="formno">【서식 25】검수검사 조서(일반 지출용)</p><h1>검수・검사 조서</h1>
+  <table><tr><th style="width:8%">연번</th><th>품명</th><th style="width:16%">규격</th><th style="width:9%">단위</th><th style="width:9%">수량</th><th style="width:20%">비품설치장소</th></tr>${rows.join('')}</table>
+  <p class="note">※ 반드시 아래 검수확인사항을 체크하시기 바랍니다.</p>
+  <table><tr><th style="width:8%">연번</th><th>검수항목</th><th style="width:10%">확인</th><th style="width:20%">비고</th></tr>${['수량은 일치하는가?','계약규격과 외형은 일치하는가?','구성품은 부착되어있는가?','특허등 특수기능 없음','특허등 특수기능은 있는가?'].map((x,i)=>`<tr><td class="c">${i+1}</td><td>${x}</td><td class="c">□</td><td></td></tr>`).join('')}</table>
+  <p class="who"><b>물품 구매 요청자는 상기물품을 정히 검수 및 검사함</b><br>${hK(c.inspDate||c.doneDate)}<br>소속 ${fv(c.i2Dept)} &nbsp;직위·성명 ${fv(c.i2Name)} &nbsp;(서명)</p>
+  <p class="who">상기물품을 정히 검수함<br>${hK(c.inspDate||c.doneDate)}<br>소속 ${fv(c.i1Dept)} &nbsp;직위·성명 ${fv(c.i1Name)} &nbsp;(서명)</p>
+  <!--PB--><p class="formno">붙임 &nbsp;검수․검사사진</p><h1>검수・검사 사진</h1><table><tr><td style="height:330px"></td></tr><tr><td class="c">제품명(수량)</td></tr><tr><td style="height:330px"></td></tr><tr><td class="c">제품명(수량)</td></tr></table>`}},
+ {id:'a_warr',frame:1,st:'k-abond',t:'하자보증금 지급각서',on:c=>c.amt>=5000000,r:c=>`${head(c)}<p class="formno">【서식 44】하자보증금 지급각서</p><h1 class="mc">하자보증금 지급각서</h1>
+  <p class="items">1. 계 약 건 명 : ${fv(c.cName)}<br>2. 계 약 금 액 : ${aW(c.amt)}<br>3. 하자보증금 : ${aW(Math.floor(c.amt*num(c.warRate)/100))}<br>4. 하자보증책임기간 : ${fv(String(c.warPeriod||'').replace(/[^0-9]/g,'')||'1')}년</p>
+  <p>&nbsp;&nbsp;귀교와 계약을 체결하여 시공한 위 계약에 대하여 하자보증금을 국가를 당사자로 하는 계약에 관한 법률시행령 제62조 제1항 및 동법시행규칙 제72조 제2항의 규정에 의거 면제받았으나, 국가를 당사자로 하는 계약에 관한 법률시행령 제62조 제5항의 규정에 의한 국고귀속 사유가 발생하였을 경우에는 지체 없이 현금으로 지급할 것을 확약하며, 각서를 제출합니다.</p>
+  <div class="date">${aDate(c.claimDate||c.doneDate)}</div>${aSignDot(c)}<div class="to">${aTK(c)} 귀하</div>`}
+]};
+const ANC_SETS={'승낙사항':['a_accept','task','a_integrity','conflict','a_start','a_tax'],'자체계약':['a_contract','task','a_integrity','conflict','a_bond','a_start','a_seal','a_tax']};
+const isAnchor=()=>UK()==='sanhak:앵커사업';
+function curDocs(){const m=S.f.cMode||'중앙구매';
+  if(isAnchor()&&m!=='중앙구매'){if(S.stage==='contract'){const pick=ANC_SETS[m]||ANC_SETS['승낙사항'];const pool=[...ADOCS.contract,...DOCS.contract];return pick.map(id=>pool.find(d=>d.id===id)).filter(Boolean)}
+    if(S.stage==='advance')return ADOCS.advance;if(S.stage==='balance')return [...ADOCS.balance,DOCS.balance.find(d=>d.id==='stmt')]}
+  return DOCS[S.stage]}
+
 
 /* ===== 저장 ===== */
 const KEY='contractDocsApp.v1';
@@ -915,6 +1065,7 @@ function restore(d){if(!d||typeof d!=='object')return;const od=d.org||{};
   const org={};for(const k in ORG_U){const old=k==='sanhak:창업지원단'?od.sanhak:k==='univ:글로컬'?od.univ:null;org[k]={...ORG_U[k],...(old||{}),...(od[k]||{})}}
   if(!od['sanhak:앵커사업']&&od.sanhak){const b={...org['sanhak:창업지원단']};org['sanhak:앵커사업']={...b,dept:ORG_U['sanhak:앵커사업'].dept,toDept:ORG_U['sanhak:앵커사업'].toDept}}
   S={...S,...d,f:{...F_DEF,...(d.f||{})},org,plan:Array.isArray(d.plan)?d.plan:[],items:Array.isArray(d.items)?d.items:[],sel:d.sel||{}};
+  {const a=S.org['sanhak:앵커사업'];if(a&&a.dept==='창업혁신허브센터(앵커사업)'){Object.assign(a,{dept:'앵커사업단',tel:'061-750-5580',party:'국립순천대학교 산단회계 분임계약관',toK:'국립순천대학교 산단회계 분임계약관',toJ:'국립순천대학교 산단회계 분임재무관',toDept:'국립순천대학교 산단회계 분임재무관'})}}
   if(!UNITS[S.acc])S.acc='sanhak';if(!UNITS[S.acc].includes(S.unit))S.unit=UNITS[S.acc][0];
   for(const k of ['sanhak:창업지원단','sanhak:앵커사업']){const o=S.org[k];if(o.to==='국립순천대학교 창업지원단장')o.to=ORG_DEF.sanhak.to;if(/분임계약관$/.test(o.party||''))o.party=ORG_DEF.sanhak.party;delete o.signer;delete o.to2}
   if(/^대금청구\[전자\(세금\)계산서발행\] 시: 거래명세서, 완료계/.test(S.f.cEtc))S.f.cEtc='';if(S.f.lateRate==='1.25'&&!d.v2)S.f.lateRate='';S.v2=1;if(!d.v3)S.sel={};S.v3=1}
@@ -933,7 +1084,7 @@ function syncHeader(){
   const un=UK().split(':')[1];const an=S.acc==='univ'?'대학회계':'산학협력단 회계';
   const uo=UNITS[S.acc].map(u=>`<option${u===un?' selected':''}>${u}</option>`).join('');if($('unit').innerHTML!==uo)$('unit').innerHTML=uo;$('unit').value=un;
   $('orgAccName').textContent=an+' · '+un;
-  $('stageTitle').textContent=STAGE_NAME[S.stage]+' 서류';markMenu();
+  syncModes();$('stageTitle').textContent=STAGE_NAME[S.stage]+' 서류';markMenu();
 }
 function drawPlan(){
   $('planRows').innerHTML=S.plan.map((r,i)=>`<div class="row"><input aria-label="사용 항목" data-p="${i}" data-f="n" value="${esc(r.n)}" placeholder="사용 항목"><input aria-label="금액" data-p="${i}" data-f="a" value="${esc(r.a)}" placeholder="금액" inputmode="numeric"><input aria-label="사용 시기" data-p="${i}" data-f="w" value="${esc(r.w)}" placeholder="사용 시기"><button class="btn x" type="button" data-delp="${i}" aria-label="행 삭제">✕</button></div>`).join('');
@@ -943,16 +1094,17 @@ function drawItems(){
 }
 const ACC_SET=['accept','task','integrity','conflict','pledge','safety','bond'];
 const CEN_SET=['contract','task','integrity','conflict','pledge','safety','bond'];
-const visible=(d,c)=>S.stage!=='contract'?true:(c.cMode==='승낙사항'?ACC_SET:CEN_SET).includes(d.id);
-const docsNow=c=>DOCS[S.stage].filter(d=>visible(d,c)&&(!d.on||d.on(c)));
+const visible=(d,c)=>S.stage!=='contract'?true:(isAnchor()&&c.cMode!=='중앙구매')?true:(c.cMode==='승낙사항'?ACC_SET:CEN_SET).includes(d.id);
+const docsNow=c=>curDocs().filter(d=>visible(d,c)&&(!d.on||d.on(c)));
 const isSel=(d,c)=>S.sel[d.id]??(typeof d.def==='function'?d.def(c):d.def!==false);
 function drawDocList(c){
-  const all=DOCS[S.stage].filter(d=>visible(d,c));
+  const all=curDocs().filter(d=>visible(d,c));
   $('docList').innerHTML=all.map(d=>{const ok=!d.on||d.on(c);return `<label${ok?'':' style="opacity:.45"'}><input type="checkbox" data-doc="${d.id}" ${ok&&isSel(d,c)?'checked':''} ${ok?'':'disabled'}>${tt(d,c)}${!ok?'<em>해당 없음</em>':''}</label>`}).join('');
 }
 function check(c){
   const miss=[];[['cName','계약명'],['cDate','계약일자'],['cStart','계약기간 시작'],['cEnd','계약기간 종료'],['cAmt','계약금액'],['vName','상호'],['vRep','대표자'],['vBiz','사업자등록번호'],['vAddr','주소']].forEach(([k,n])=>{if(!String(c[k]||'').trim())miss.push(n)});
-  if(c.cMode==='승낙사항'&&c.supply>20000000)miss.push('승낙사항은 공급가액 2천만원 이하만 가능 — 중앙구매로 바꿔 주세요');
+  {const w=modeWarn(c);if(w)miss.push(w)}
+  if(false)miss.push('승낙사항은 공급가액 2천만원 이하만 가능 — 중앙구매로 바꿔 주세요');
   if(S.stage==='advance'&&c.planSum&&c.planSum!==c.adv)miss.push('선금사용계획 합계가 선금액과 다름');
   if(S.stage==='balance'&&!c.doneDate)miss.push('완료일');
   if(c.cStart&&c.cEnd&&c.cStart>c.cEnd)miss.push('계약기간 순서');
@@ -972,7 +1124,7 @@ function render(){
   const ps=pages(c);
   $('docCount').textContent=`전체 ${ps.length}쪽`;
   document.querySelectorAll('[data-k=lateRate]').forEach(x=>x.placeholder='자동 '+c.late);document.querySelectorAll('[data-k=cStd]').forEach(x=>x.placeholder=c.std);document.querySelectorAll('[data-k=cEtc]').forEach(x=>x.placeholder=c.etc);
-  {const un=UK().split(':')[1],an=S.acc==='univ'?'대학회계':'산학협력단 회계',md=(S.f.cMode||'중앙구매');$('modeSel').value=md;$('stAcc').textContent=`${an} › ${un} › ${md==='승낙사항'?'승낙사항':'중앙구매(표준계약)'}`;$('orgAccName').textContent=`${an} › ${un}`}
+  {const un=UK().split(':')[1],an=S.acc==='univ'?'대학회계':'산학협력단 회계',md=(S.f.cMode||'중앙구매');$('modeSel').value=md;$('stAcc').textContent=`${an} › ${un} › ${MODE_NAME[md]||md}`;$('orgAccName').textContent=`${an} › ${un}`}
   const jo=ps.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.t)}</option>`).join('');if($('jump').dataset.o!==jo){$('jump').innerHTML=jo;$('jump').dataset.o=jo}
   if(ED.on){const cur=[...document.querySelectorAll('#pvw .pg')].map(g=>g.dataset.id).join();if(cur!==ps.map(p=>p.id).join()){toast('서류 목록이 바뀌어 편집을 마쳤습니다');edSet(false);return}}
   if(!ED.on)$('pvw').innerHTML=ps.map(p=>`<div class="pg" data-id="${p.id}" data-st="${p.st}" data-t="${esc(p.t)}"><div class="doc ${p.st}">${p.h}</div></div>`).join('')||'<div style="padding:40px;text-align:center;color:#666;font-size:13px">출력할 서류가 선택되지 않았습니다.<br><br><button class="btn pri2" type="button" data-selall="1">이 단계 서류 모두 선택</button></div>';
@@ -988,8 +1140,19 @@ function trackPage(){const pgs=[...document.querySelectorAll('#pvw .pg')];if(!pg
 $('pv').addEventListener('scroll',trackPage,{passive:true});
 $('zoom').addEventListener('change',fit);
 $('unit').addEventListener('change',e=>{S.unit=e.target.value;S.sel={};fillForm();render()});
+const MODE_NAME={'승낙사항':'승낙사항','자체계약':'자체계약(용역계약서)','중앙구매':'중앙구매(표준계약)'};
+function modeWarn(c){const m=c.cMode||'중앙구매';if(!c.amt)return '';
+  if(isAnchor()){if(m==='승낙사항'&&c.amt>=5000000)return '앵커사업: 500만원 이상은 승낙사항 대신 자체계약(용역계약서)으로 해야 합니다';
+    if(m==='자체계약'&&c.amt<5000000)return '앵커사업: 500만원 미만은 승낙사항으로 할 수 있습니다';
+    if(m!=='중앙구매'&&c.amt>=10000000)return '앵커사업: 1천만원 이상 용역·공사는 중앙구매 대상입니다(계약일 7일 전 요청 공문)';return ''}
+  if(m==='승낙사항'&&c.supply>20000000)return '승낙사항은 공급가액 2천만원 이하만 가능 — 중앙구매로 바꿔 주세요';return ''}
+function syncModes(){const an=isAnchor();const opts=an?['승낙사항','자체계약','중앙구매']:['승낙사항','중앙구매'];
+  if(!opts.includes(S.f.cMode))S.f.cMode='중앙구매';
+  const html=opts.map(m=>`<option value="${m}">${an?{'승낙사항':'승낙사항(100만~500만원)','자체계약':'자체계약(500만~1천만원)','중앙구매':'중앙구매(1천만원 이상)'}[m]:MODE_NAME[m]}</option>`).join('');
+  if($('modeSel').dataset.o!==html){$('modeSel').innerHTML=html;$('modeSel').dataset.o=html}$('modeSel').value=S.f.cMode;
+  document.querySelectorAll('.ribbon [data-mode="자체계약"]').forEach(b=>b.hidden=!an)}
 function pickMode(m){S.f.cMode=m;S.sel={};S.stage='contract';document.body.dataset.tab='stage';syncHeader();render();$('pv').scrollTop=0;
-  if(m==='승낙사항'&&curCalc().supply>20000000)toast('공급가액이 2천만원을 넘습니다. 중앙구매로 진행해 주세요');else toast((m==='승낙사항'?'승낙사항':'중앙구매(표준계약)')+' 서류를 모두 선택했습니다')}
+  const w=modeWarn(curCalc());toast(w||((MODE_NAME[m]||m)+' 서류를 모두 선택했습니다'))}
 $('modeSel').addEventListener('change',e=>pickMode(e.target.value));
 $('jump').addEventListener('change',e=>{const g=document.querySelectorAll('#pvw .pg')[+e.target.value];if(g)$('pv').scrollTo({top:g.offsetTop*ZS-8})});
 document.body.dataset.tab='std';
@@ -1275,8 +1438,8 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.19.0',APP_DATE='2026.12.17';
-const APP_LOG=['1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+const APP_VER='1.20.0',APP_DATE='2026.12.17';
+const APP_LOG=['1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 $('appVer').textContent=`v${APP_VER}`;$('appVer').title=`앱 버전 ${APP_VER} (${APP_DATE})`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
