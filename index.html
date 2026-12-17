@@ -790,6 +790,8 @@ const DOC_CSS=`
 /* 앵커 매뉴얼 공통: 서식번호·귀하 */
 .k-aacc .formno,.k-acon .formno,.k-acc2 .formno,.k-aint .formno,.k-abond .formno,.k-atax .formno,.k-aseal .formno,.k-asd .formno,.k-aadv .formno,.k-ains .formno,.k-acs .formno{${f('hm',13)}}
 .doc.k-aint .to,.doc.k-abond .to,.doc.k-aseal .to,.doc.k-asd .to,.doc.k-aadv .to,.doc.k-acs .to,.doc.k-atax .to{${f('hyh',15,1)};letter-spacing:-.1em;text-align:left;padding-left:0;margin-top:40px}
+.doc table.sgtb td{border:0;border-left:1px solid #000;border-right:1px solid #000}.doc table.sgtb td.stb{border-top:1px solid #000;padding:8px 10px}.doc table.sgtb .st1{text-align:justify;margin:0 0 8px 0;padding-left:1em}.doc table.sgtb .st2{margin:0 0 10px;padding-left:1em}.doc table.sgtb .st3{text-align:center;margin:10px 0 4px}
+.doc table.sgtb tr.sg td{text-align:right;padding:6px 8px;white-space:nowrap}.doc table.sgtb tr.sg td+td{border-left:0}.doc table.sgtb tr.sg td:first-child{border-right:0}.doc table.sgtb tr.sg td:nth-child(2){border-right:0}.doc table.sgtb tr.last td{border-bottom:1px solid #000;padding-bottom:14px}
 /* 앵커 매뉴얼: 귀하는 쪽 아래 */
 .doc.k-aint,.doc.k-abond,.doc.k-aseal,.doc.k-asd,.doc.k-aadv,.doc.k-acs,.doc.k-x26,.doc.k-x27,.doc.k-x39,.doc.k-x56,.doc.k-x34{display:flex;flex-direction:column;min-height:960px}.doc.k-aint>.to,.doc.k-abond>.to,.doc.k-aseal>.to,.doc.k-asd>.to,.doc.k-aadv>.to,.doc.k-acs>.to,.doc.k-x26>.to,.doc.k-x27>.to,.doc.k-x39>.to,.doc.k-x56>.to,.doc.k-x34>.to{margin-top:auto!important;padding-top:28px}
 /* 글로컬 (매뉴얼 원본 글꼴: 서식번호 휴먼명조15, 제목 HY헤드라인M20 굵게, 귀하 휴먼명조15·각서는 20 굵게) */
@@ -887,7 +889,7 @@ contract:[
   const att=g?['견적서(규격 및 내용서)','청렴계약이행서약서','수의계약 체결제한 여부 확인서','계약보증증권(또는 지급각서)','사업자등록증 및 통장사본','인감증명서 및 사용인감계']:['견적서(산출내역서)','과업지시서','청렴계약이행서약서','수의계약 체결제한 여부 확인서','계약보증증권(또는 지급각서)','사업자등록증 및 통장사본','인감증명서 및 사용인감계',...(c.amt>10000000?['수입인지']:[])];
   return `${head(c)}<p class="formno">[별지 ${g?'제6호':'제7호'}서식] ${nm} 표준계약서</p><h1>${nm} (표준)계약서</h1>
   <table style="margin-bottom:0"><tr><td style="width:50%">품의번호 ${c.pNo?fv(c.pNoView):c.pNoView}</td><td>계약번호 ${fv(c.no)}</td></tr></table>
-  <table style="margin-top:-1px;table-layout:fixed"><colgroup><col style="width:7%"><col style="width:19%"><col style="width:37%"><col style="width:37%"></colgroup>
+  <table style="margin-top:-1px;margin-bottom:0;table-layout:fixed"><colgroup><col style="width:7%"><col style="width:19%"><col style="width:37%"><col style="width:37%"></colgroup>
   <tr><th rowspan="3" class="vt b">계<br>약<br>자</th><th>발주처</th><td colspan="2">${fv(c.o.name)}(${fv(c.o.biz)})</td></tr>
   <tr><th>계약담당 실무관</th><td colspan="2">${fv(c.o.officer)}</td></tr>
   <tr><th>계약상대자</th><td colspan="2">· 상호명: ${fv(c.vName)}<br>· 사업자등록번호: ${fv(c.vBiz)}<br>· 전화번호: ${fv(c.vTel)}${c.vMobile?' ('+fv(c.vMobile)+')':''}<br>· 주소: ${fv(c.vAddr)}<br>· 대표자: ${fv(c.vRep)}</td></tr>
@@ -900,10 +902,12 @@ contract:[
   <tr><th>${g?'납품장소':'위치'}</th><td colspan="2">${fv(c.cPlace)}</td></tr>
   <tr><th>적 용 기 준</th><td colspan="2">${fv(c.std)}</td></tr>
   <tr><th>기타사항</th><td colspan="2">${fv(c.etc)}</td></tr></table>
-  <p>&nbsp;${fv(c.o.name)}과 ${fv(c.vName)}는 상호 대등한 입장에서 붙임의 계약문서에 의하여 위 ${g?'물품':c.cType==='공사'?'공사':'용역'}에 대한 계약을 체결하고 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약하며, 이 계약의 증거로서 계약서를 작성하여 당사자가 기명 날인한 후 각각 1통씩 보관한다.</p>
-  <p>붙임서류: ${att.map((x,i)=>`${i?'<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;':''}${i+1}. ${x} 1부`).join('')}. 끝.</p>
-  <div class="date">${hD(c.cDate,false)}</div>
-  <table class="nb"><tr><td style="width:50%">계 약 자 :<br><b>${fv(c.o.party)}</b><br>${blank(c.o.signerName,6)} &nbsp;(인)</td><td>계약상대자 :<br><b>${fv(c.vName)} 대표</b><br>${fv(c.vRep)} &nbsp;(인)</td></tr></table>`}},
+  <table class="sgtb" style="margin-top:-1px;table-layout:fixed"><colgroup><col style="width:20%"><col style="width:53%"><col style="width:27%"></colgroup>
+  <tr><td colspan="3" class="stb"><p class="st1">&nbsp;${fv(c.o.name)}과 ${fv(c.vName)}는 상호 대등한 입장에서 붙임의 계약문서에 의하여 위 ${g?'물품':c.cType==='공사'?'공사':'용역'}에 대한 계약을 체결하고 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약하며, 이 계약의 증거로서 계약서를 작성하여 당사자가 기명 날인한 후 각각 1통씩 보관한다.</p>
+  <p class="st2">붙임서류: ${att.map((x,i)=>`${i?'<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;':''}${i+1}. ${x} 1부`).join('')}. 끝.</p>
+  <p class="st3">${hD(c.cDate,false)}</p></td></tr>
+  <tr class="sg"><td>&nbsp;&nbsp;&nbsp;&nbsp;계 약 자 :</td><td class="b">${fv(c.o.party)}</td><td>${blank(c.o.signerName,6)} &nbsp;(인)</td></tr>
+  <tr class="sg last"><td>&nbsp;&nbsp;계약상대자 :</td><td class="b">${fv(c.vName)} 대표</td><td>${fv(c.vRep)} &nbsp;(인)</td></tr></table>`}},
  {id:'accept',st:'k-acc',mode:'승낙사항',on:c=>c.cMode==='승낙사항',t:'승낙사항',r:c=>{
   const g=c.cType==='물품',k=c.cType==='공사';
   const items=g?[`${hK(c.cEnd)}까지 지정한 장소에 견적한 물품을 납품(수리) 및 설치하여야 하며, 납품된 물품 중 검사에 불합격한 물품이 있을 때에는 지정기일까지 교환하여야 한다.`,`기한 내에 납품을 완납(수리를 완료)하지 못한 때에는 그 지연일수 1일에 대하여 납품되지 아니한 물품 대가의 1천분의 (${fv(c.late)})에 해당하는 지체상금을 납부하여야 한다.`,'납품기한 또는 교환기한 경과 후 10일까지 납품하지 못하는 때나 납품된 물품이 규격서, 견본 등과 다른 때에는 그 계약을 해제할 수 있다.','제3호에 의하여 계약을 해제한 때에는 손해배상으로서 계약이 해제된 물품 대가의 100분의 10에 해당하는 금액을 납부하여야 한다.','제2호 및 제4호에 따라 납부하여야 할 금액은 물품 대금과 상계할 수 있다.']
@@ -2066,7 +2070,7 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.37.0',APP_DATE='2026.12.17';
+const APP_VER='1.37.1',APP_DATE='2026.12.17';
 const APP_LOG=['1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
