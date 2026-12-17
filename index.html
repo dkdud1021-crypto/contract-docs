@@ -54,7 +54,25 @@ body::before,body::after{display:none}
 .ribbon{display:flex;align-items:stretch;min-height:78px;padding:4px 6px;background:#fff;border-bottom:1px solid #dcdcdc;overflow-x:auto;flex:none}
 .rp{display:none;align-items:stretch;gap:0}
 body[data-tab=std] .rp-std,body[data-tab=stage] .rp-stage,body[data-tab=file] .rp-file,body[data-tab=batch] .rp-batch,body[data-tab=org] .rp-org{display:flex}
-body[data-tab=log] .rp-log{display:flex}
+body[data-tab=log] .rp-log{display:flex}body[data-tab=mail] .rp-mail{display:flex}
+body[data-tab=mail] .pvrow>:not(#mailPane){display:none!important}
+#mailPane{display:none;flex:1;overflow:auto;background:#e9e9e9;padding:16px 12px}body[data-tab=mail] #mailPane{display:block}
+.menu>button .nb{display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#e03131;color:#fff;font-size:10.5px;font-style:normal;font-weight:700;margin-left:4px;padding:0 4px;vertical-align:1px}
+#mailPane .mpg{width:860px;max-width:100%;margin:0 auto}
+#mailPane .mh{display:flex;align-items:baseline;gap:10px;margin:2px 0 10px}#mailPane .mh h2{margin:0;font-size:20px;color:#1b3f7a}#mailPane .mh span{color:#666;font-size:12.5px}
+.mcard{background:#fff;border:1px solid #d5dae2;border-radius:6px;margin:0 0 10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.mcard.new{border-color:#e03131;box-shadow:0 0 0 1px #e03131 inset}
+.mcard .mt{display:flex;gap:10px;align-items:center;padding:10px 14px;cursor:pointer}
+.mcard .mt .st{flex:none;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 9px;background:#eef0f3;color:#666}
+.mcard .mt .st.ok{background:#e3f5ec;color:#1b7a5a}.mcard .mt .st.nw{background:#e03131;color:#fff}
+.mcard .mt .tt{flex:1;min-width:0}.mcard .mt .tt b{display:block;font-size:14px;color:#222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mcard .mt .tt small{color:#777;font-size:12px}
+.mcard .mt .dt{flex:none;color:#888;font-size:12px;text-align:right}
+.mcard .md{border-top:1px solid #eee;padding:10px 14px;display:none}.mcard.open .md{display:block}
+.mrep{border-left:3px solid #1b7a5a;background:#f7fbf9;padding:8px 12px;margin:0 0 8px;border-radius:0 4px 4px 0}.mrep.new{border-left-color:#e03131;background:#fff5f5}
+.mrep .rh{font-size:12.5px;color:#444;margin-bottom:4px}.mrep .rh b{color:#222}.mrep pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.6;letter-spacing:0;margin:0;color:#333;max-height:220px;overflow:auto}
+.mrep .ra{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mrep .ra button{border:1px solid #c9d3e0;background:#fff;border-radius:4px;padding:3px 9px;font-size:12px;cursor:pointer}.mrep .ra button:hover{background:#eef4ff}
+.mcard .mf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:#777;margin-top:4px}.mcard .mf a{color:#1b5fd1}.mcard .mf button{border:0;background:none;color:#999;cursor:pointer;font-size:12px}
+.mnone{background:#fff;border:1px dashed #cfd6e0;border-radius:6px;padding:30px;text-align:center;color:#777}
 body[data-tab=log] .pvrow>:not(#logPane){display:none!important}
 #logPane{display:none;flex:1;overflow:auto;background:#e9e9e9;padding:16px 12px}body[data-tab=log] #logPane{display:block}
 #logPane .lpg{width:794px;max-width:100%;min-height:600px;margin:0 auto;background:#fff;box-shadow:0 0 0 1px #cfcfcf,0 2px 6px rgba(0,0,0,.12);padding:48px 56px}
@@ -242,6 +260,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   <button type="button" data-stage="balance" aria-pressed="false">잔금지급</button>
   <button type="button" data-tab="batch">일괄 생성</button>
   <button type="button" data-tab="org">기관 설정</button>
+  <button type="button" id="menuMail" data-tab="mail" title="앱에서 보낸 메일과 용역사 회신 확인">보낸 메일·회신<i class="nb" id="menuMailCnt" hidden></i></button>
   <button type="button" id="menuLog" data-tab="log" title="새 버전에서 바뀐 내용 보기">업데이트 내역<i class="nd" id="menuLogDot" hidden></i></button>
   <span class="sp"></span>
   <button type="button" class="loginbtn" id="loginBtn" title="사용자 등록·로그인 — 본인 계약서 저장·불러오기">사용자 등록·로그인</button>
@@ -308,6 +327,12 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
       <button class="big" id="batchRun" type="button" hidden><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="20" rx="2" fill="#f2b33d"/><path d="M16 7v18" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/><path d="M22 3l6 6-6 6" fill="none" stroke="#1f8a4c" stroke-width="2"/></svg>ZIP<br>일괄 생성</button>
     </div>
     <div class="rnote" id="batchList">양식에 한 줄씩 계약을 채워 올리면, 지금 고른 단계의 서류가 계약별 파일로 ZIP 하나에 담깁니다. 비운 칸은 작업 창 값을 씁니다.</div>
+  </div>
+  <div class="rp rp-mail">
+    <div class="grp"><button class="big" type="button" id="mpRefresh"><svg viewBox="0 0 32 32"><path d="M25 12a10 10 0 1 0 1 7" fill="none" stroke="#1b7a5a" stroke-width="2.4"/><path d="M26 5v8h-8" fill="none" stroke="#1b7a5a" stroke-width="2.4"/></svg>회신<br>새로고침</button><button class="big" type="button" id="mpBack"><svg viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#3b6fd8" stroke-width="1.5"/><path d="M11 15h11M11 19h11M11 23h7" stroke="#3b6fd8" stroke-width="1.6"/></svg>문서<br>보기</button></div>
+    <div class="grp" style="flex-direction:column;justify-content:center;gap:5px;padding:0 12px"><label style="font-size:12px;display:flex;gap:6px;align-items:center;white-space:nowrap;margin:0">보기 <select id="mpFilter" style="font-size:12px;width:auto"><option value="all">전체</option><option value="new">새 회신</option><option value="rep">회신 온 것</option><option value="wait">회신 대기</option></select></label><label style="font-size:12px;display:flex;gap:5px;align-items:center;white-space:nowrap;margin:0"><input type="checkbox" id="mpMine" style="width:auto;height:auto;margin:0">내가 보낸 것만</label></div>
+    <div class="grp" style="align-items:center;padding:0 10px"><input id="mpQ" placeholder="계약명·받는 사람 검색" style="width:200px;font-size:12px;padding:4px 8px"></div>
+    <div class="rnote">앱에서 보낸 메일에 용역사가 회신하면 여기에 모입니다. 회신이 오면 위쪽 메뉴에 빨간 숫자가 뜹니다. 회신 첨부파일(날인 서류 등)은 바로 내려받을 수 있습니다.</div>
   </div>
   <div class="rp rp-log">
     <div class="grp"><button class="big" type="button" id="logBack"><svg viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#3b6fd8" stroke-width="1.5"/><path d="M11 15h11M11 19h11M11 23h7" stroke="#3b6fd8" stroke-width="1.6"/></svg>문서<br>보기</button></div>
@@ -537,7 +562,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="입력 영역 너비 조절" tabindex="0" title="끌어서 너비 조절 · 두 번 누르면 원래대로"></div>
 <section class="work">
   <div class="ruler" aria-hidden="true"></div>
-  <div class="pvrow"><nav class="pnav" id="pnav" aria-label="서식 목록"><div class="pnh">서식 목록 <span id="pnCnt"></span><button type="button" id="pnHide" title="목록 숨기기">◂</button></div><ol id="pnList"></ol></nav><button type="button" class="pnshow" id="pnShow" title="서식 목록 보이기" hidden>▸ 서식 목록</button><div class="pv" id="pv"><div class="pvw" id="pvw"></div></div><div id="logPane" aria-label="업데이트 내역"><div class="lpg"><h2>업데이트 내역</h2><p class="lv" id="lpVer"></p><ol class="loglist" id="lpList"></ol></div></div></div>
+  <div class="pvrow"><nav class="pnav" id="pnav" aria-label="서식 목록"><div class="pnh">서식 목록 <span id="pnCnt"></span><button type="button" id="pnHide" title="목록 숨기기">◂</button></div><ol id="pnList"></ol></nav><button type="button" class="pnshow" id="pnShow" title="서식 목록 보이기" hidden>▸ 서식 목록</button><div class="pv" id="pv"><div class="pvw" id="pvw"></div></div><div id="mailPane" aria-label="보낸 메일·회신"><div class="mpg"><div class="mh"><h2>보낸 메일 · 회신</h2><span id="mpInfo"></span></div><div id="mpList"></div></div></div><div id="logPane" aria-label="업데이트 내역"><div class="lpg"><h2>업데이트 내역</h2><p class="lv" id="lpVer"></p><ol class="loglist" id="lpList"></ol></div></div></div>
 </section>
 </div>
 <div class="status"><span id="stPage">1/1쪽</span><span id="stageTitle">계약체결 서류</span><span id="stAcc">산학협력단 회계 › 창업지원단 › 중앙구매(표준계약)</span><span>저장: 이 기기 브라우저</span></div>
@@ -1943,6 +1968,38 @@ function logOpen(){$('logList').innerHTML=APP_LOG.map((x,i)=>{const m=String(x).
 $('updLog').addEventListener('click',()=>{$('updBar').hidden=true;$('menuLog').click()});$('logClose').addEventListener('click',()=>$('logDlg').hidden=true);$('logDlg').addEventListener('click',e=>{if(e.target.id==='logDlg')$('logDlg').hidden=true});$('logBtn').addEventListener('click',logOpen);
 function logPaneDraw(){$('lpList').innerHTML=APP_LOG.map((x,i)=>{const m=String(x).match(/^([\d.]+)\s*(.*)$/);return `<li${i?'':' class="new"'}><b>v${esc(m?m[1]:'')}</b><span>${esc(m?m[2]:x)}</span></li>`}).join('');$('lpVer').textContent=`현재 버전 v${APP_VER} · ${APP_DATE}`;try{localStorage.setItem('contractDocsApp.logSeen',APP_VER);$('menuLogDot').hidden=true}catch(e){}}
 $('menuLog').addEventListener('click',logPaneDraw);
+/* ===== 보낸 메일·회신 확인 ===== */
+const MP={items:[],from:'',busy:false,at:0};
+const mpSeen=()=>{try{return JSON.parse(localStorage.getItem('contractDocsApp.replySeen')||'{}')}catch(e){return{}}};
+const mpSeenSet=o=>{try{localStorage.setItem('contractDocsApp.replySeen',JSON.stringify(o))}catch(e){}};
+const mpMe=()=>SV.user?.name||curCalc().o.mgr||'';
+const mpDT=t=>{const d=new Date(t);return `${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const mpNew=(it,seen)=>it.replies.filter(r=>r.at>(seen[it.id]||0));
+async function mpCall(action,extra={}){const r=await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({app:'contract-docs',action,...extra})});const j=await r.json();if(!j.ok)throw new Error(j.error||'메일 서버 오류');return j}
+async function mpLoad(quiet){if(!MAIL_URL||MP.busy)return;MP.busy=true;if(!quiet){$('mpInfo').textContent='회신을 확인하는 중…'}
+  try{const j=await mpCall('sent',{limit:80});MP.items=j.items||[];MP.from=j.from||'';MP.at=Date.now();mpBadge();if(document.body.dataset.tab==='mail')mpDraw()}
+  catch(e){if(!quiet){$('mpInfo').textContent='';$('mpList').innerHTML=`<div class="mnone">${esc(/알 수 없는 요청/.test(e.message)?'메일 서버가 아직 회신 확인 기능을 모릅니다. 학교 계정 Apps Script에 새 MailRelay.gs를 붙여 넣고 \'권한확인\' 실행 → [배포 관리 → 새 버전]으로 다시 배포해 주세요.':/fetch|Network/i.test(e.message)?'메일 서버에 연결하지 못했습니다(인터넷 확인).':e.message)}</div>`}}
+  finally{MP.busy=false}}
+function mpBadge(){const seen=mpSeen(),n=MP.items.reduce((a,it)=>a+(mpNew(it,seen).length?1:0),0);$('menuMailCnt').textContent=n;$('menuMailCnt').hidden=!n}
+function mpDraw(){const seen=mpSeen(),f=$('mpFilter').value,mine=$('mpMine').checked,q=$('mpQ').value.trim().toLowerCase(),me=mpMe();
+  const its=MP.items.filter(it=>{const nw=mpNew(it,seen).length;if(f==='new'&&!nw)return false;if(f==='rep'&&!it.replies.length)return false;if(f==='wait'&&it.replies.length)return false;if(mine&&me&&it.sender!==me)return false;
+    if(q&&!(`${it.subject} ${it.contract} ${(it.to||[]).join(' ')} ${it.replies.map(r=>r.from).join(' ')}`.toLowerCase().includes(q)))return false;return true});
+  const tot=MP.items.length,rep=MP.items.filter(i=>i.replies.length).length;
+  $('mpInfo').textContent=`보낸 계정 ${MP.from||'-'} · 보낸 메일 ${tot}건 · 회신 온 메일 ${rep}건${MP.at?` · ${mpDT(MP.at)} 확인`:''}`;
+  if(!its.length){$('mpList').innerHTML=`<div class="mnone">${tot?'조건에 맞는 메일이 없습니다.':'아직 앱에서 보낸 메일이 없습니다. [용역사에 이메일]로 보내면 여기에서 회신을 확인할 수 있습니다.'}</div>`;return}
+  $('mpList').innerHTML=its.map(it=>{const nw=mpNew(it,seen),n=it.replies.length;const st=nw.length?`<span class="st nw">새 회신 ${nw.length}</span>`:n?`<span class="st ok">회신 ${n}건</span>`:`<span class="st">회신 대기</span>`;
+    const reps=it.replies.slice().sort((a,b)=>b.at-a.at).map(r=>`<div class="mrep${r.at>(seen[it.id]||0)?' new':''}"><div class="rh"><b>${esc(r.from)}</b> · ${mpDT(r.at)}</div><pre>${esc(r.text||'(본문 없음)')}</pre>${r.atts.length?`<div class="ra">${r.atts.map(a=>`<button type="button" data-mid="${esc(r.mid)}" data-ai="${a.i}" data-an="${esc(a.name)}">⬇ ${esc(a.name)} <small>(${a.size>1048576?(a.size/1048576).toFixed(1)+'MB':Math.ceil(a.size/1024)+'KB'})</small></button>`).join('')}</div>`:''}</div>`).join('');
+    return `<div class="mcard${nw.length?' new':''}" data-id="${esc(it.id)}"><div class="mt">${st}<div class="tt"><b>${esc(it.contract||it.subject)}</b><small>→ ${esc((it.to||[]).join(', '))}${it.stage?' · '+esc(it.stage):''}${it.sender?' · 보낸 담당자 '+esc(it.sender):''}</small></div><div class="dt">보냄 ${mpDT(it.at)}${n?`<br>최근 회신 ${mpDT(Math.max(...it.replies.map(r=>r.at)))}`:''}</div></div>
+      <div class="md">${reps||'<div style="color:#888;font-size:12.5px">아직 회신이 없습니다.</div>'}<div class="mf">제목: ${esc(it.subject)}${it.files&&it.files.length?' · 보낸 첨부: '+esc(it.files.join(', ')):''} · <a href="${esc(it.url)}" target="_blank" rel="noopener">Gmail에서 대화 보기</a> <button type="button" data-hide="${esc(it.id)}">목록에서 지우기</button></div></div></div>`}).join('')}
+$('menuMail').addEventListener('click',()=>{if(!MAIL_URL){$('mpInfo').textContent='';$('mpList').innerHTML='<div class="mnone">학교 계정 메일 서버가 연결되어 있지 않습니다.</div>';return}mpDraw();if(Date.now()-MP.at>30000)mpLoad()});
+$('mpRefresh').addEventListener('click',()=>mpLoad());
+$('mpBack').addEventListener('click',()=>{document.body.dataset.tab='stage';markMenu();setTimeout(fit,0)});
+['mpFilter','mpMine'].forEach(i=>$(i).addEventListener('change',mpDraw));$('mpQ').addEventListener('input',mpDraw);
+$('mpList').addEventListener('click',async e=>{const ab=e.target.closest('button[data-mid]');if(ab){ab.disabled=true;const t=ab.innerHTML;ab.textContent='내려받는 중…';try{const j=await mpCall('att',{mid:ab.dataset.mid,i:+ab.dataset.ai});const bin=atob(j.content),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);await saveBlob(j.name||ab.dataset.an,new Blob([u],{type:j.mime||'application/octet-stream'}))}catch(err){toast(err.message)}finally{ab.disabled=false;ab.innerHTML=t}return}
+  const hb=e.target.closest('button[data-hide]');if(hb){if(hb.dataset.arm!=='1'){hb.dataset.arm='1';hb.textContent='한 번 더 누르면 지움';setTimeout(()=>{hb.dataset.arm='';hb.textContent='목록에서 지우기'},3000);return}try{await mpCall('hide',{id:hb.dataset.hide});MP.items=MP.items.filter(x=>x.id!==hb.dataset.hide);mpBadge();mpDraw();toast('목록에서 지웠습니다(메일은 Gmail에 그대로 있습니다)')}catch(err){toast(err.message)}return}
+  if(e.target.closest('a'))return;const card=e.target.closest('.mcard');if(!card||!e.target.closest('.mt'))return;card.classList.toggle('open');
+  const it=MP.items.find(x=>x.id===card.dataset.id);if(it&&it.replies.length&&card.classList.contains('open')){const s=mpSeen();s[it.id]=Math.max(...it.replies.map(r=>r.at));mpSeenSet(s);mpBadge();card.classList.remove('new');const st=card.querySelector('.st.nw');if(st){st.className='st ok';st.textContent=`회신 ${it.replies.length}건`}}});
+if(MAIL_URL){setTimeout(()=>mpLoad(true),4000);setInterval(()=>{if(!document.hidden)mpLoad(true)},5*60*1000)}
 $('logBack').addEventListener('click',()=>{document.body.dataset.tab='stage';markMenu();setTimeout(fit,0)});
 setTimeout(()=>{try{$('menuLogDot').hidden=localStorage.getItem('contractDocsApp.logSeen')===APP_VER}catch(e){}},0);
 /* ===== 공급자 저장·검색 ===== */
@@ -2162,7 +2219,7 @@ async function mailCall(tool){const to=mailAddrs($('mTo').value);if(!to.length){
   if(!input.cc.length)delete input.cc;
   if(!MAIL.gm){if(tool!=='send_message')return;const c=curCalc();
     try{const who=SV.user?.name||c.o.mgr||'',fromName=`${c.o.name} ${c.o.dept||''} ${who}`.replace(/\s+/g,' ').trim();let r;
-      if(MAIL_URL){const rs=await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({app:'contract-docs',action:'mail',...input,fromName,replyTo:c.o.mail||''})});r=await rs.json();if(!r.ok)throw new Error(r.error||'메일 서버 오류');
+      if(MAIL_URL){const rs=await fetch(MAIL_URL,{method:'POST',body:JSON.stringify({app:'contract-docs',action:'mail',...input,fromName,replyTo:c.o.mail||'',sender:who,contract:c.cName||'',stage:STAGE_NAME[S.stage]||''})});r=await rs.json();if(!r.ok)throw new Error(r.error||'메일 서버 오류');setTimeout(()=>mpLoad(true),20000);
         supPub('mailLog',{sender:who,via:r.from||'학교 계정',to:input.to,cc:input.cc||[],subject:input.subject,n:atts.length}).catch(()=>{})}
       else r=await supPub('mail',{...input,...(SV.user?{name:SV.user.name,token:SV.user.token}:{}),sender:who||'(로그인 안 함)',fromName,replyTo:c.o.mail||''});
       msg.style.color='#1b7a5a';msg.textContent=`보냈습니다 → ${to.join(', ')}${r.from?` (보낸 주소 ${r.from})`:''} · 오늘 남은 발송 ${r.quota}건`;toast('이메일을 보냈습니다')}
@@ -2307,8 +2364,8 @@ async function pdfBuild(ps){await hxLoad('https://cdnjs.cloudflare.com/ajax/libs
   return pdf.output('blob')}
 
 /* ===== 버전 ===== */
-const APP_VER='1.39.7',APP_DATE='2026.12.18';
-const APP_LOG=['1.39.7 이메일을 학교 계정(@scnu.ac.kr)으로 발송','1.39.6 학교 구글 계정으로 메일 보내기 준비(메일 전용 서버 연결)','1.39.5 이메일을 앱 안에서 바로 보내기(첨부 파일 포함, 로그인 불필요, 회신은 담당자 이메일로)','1.39.4 [업데이트 내역]을 누르면 문서가 보이는 영역에 내역을 표시','1.39.3 업데이트 내역을 [파일] 메뉴에서 위쪽 메뉴줄 [업데이트 내역]으로 옮김(새 내용이 있으면 빨간 점 표시)','1.39.1 산학 [별지 17] 비조달 구매 사유서·[별지 18] 기자재 활용 계획서 추가','1.39 한글(HWPX)·PDF 파일 저장, 앱에서 이메일 보내기(Gmail 쓰기 창·서버 발송), 산학 서식 원본 대조(별지8 공사도급 계약서 등), 미리보기 떨림 수정','1.38 새 버전 알림 배너(지금 업데이트)','1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+const APP_VER='1.40.0',APP_DATE='2026.12.18';
+const APP_LOG=['1.40 [보낸 메일·회신] 메뉴: 앱에서 보낸 메일에 용역사 회신이 왔는지 확인, 새 회신 알림(빨간 숫자), 회신 첨부파일 바로 내려받기','1.39.7 이메일을 학교 계정(@scnu.ac.kr)으로 발송','1.39.6 학교 구글 계정으로 메일 보내기 준비(메일 전용 서버 연결)','1.39.5 이메일을 앱 안에서 바로 보내기(첨부 파일 포함, 로그인 불필요, 회신은 담당자 이메일로)','1.39.4 [업데이트 내역]을 누르면 문서가 보이는 영역에 내역을 표시','1.39.3 업데이트 내역을 [파일] 메뉴에서 위쪽 메뉴줄 [업데이트 내역]으로 옮김(새 내용이 있으면 빨간 점 표시)','1.39.1 산학 [별지 17] 비조달 구매 사유서·[별지 18] 기자재 활용 계획서 추가','1.39 한글(HWPX)·PDF 파일 저장, 앱에서 이메일 보내기(Gmail 쓰기 창·서버 발송), 산학 서식 원본 대조(별지8 공사도급 계약서 등), 미리보기 떨림 수정','1.38 새 버전 알림 배너(지금 업데이트)','1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
