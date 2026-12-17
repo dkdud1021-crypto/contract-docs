@@ -755,7 +755,7 @@ const DOC_CSS=`
 .doc table.fx{table-layout:fixed;width:100%}.doc table.fx td.ttl{text-align:center;padding:12px 4px;border-bottom:1px solid #000}.doc .gy{color:#888;font-size:.85em}
 .k-x26 th,.k-x26 td{${f('mg',10)}}.k-x26 td.ttl{${f('hyh',20)}}.k-x26 th.b{${f('mg',10,1)}}.k-x26 td.plan{height:430px;vertical-align:top;text-align:left}.k-x26 td.plan .h{${f('mg',12,1)};margin:8px 0 2px}.k-x26 td.plan p{${f('mg',11)};margin:0 0 6px}.k-x26 td.dt{${f('gl',10)};padding:10px}.k-x26 td.sg{${f('hm',12)};padding:10px}
 .k-x27 h1{${f('hyh',20)}}.k-x27 th{${f('mg',12)};background:#fff}.k-x27 td{${f('mg',11)};height:30px}.k-x27 .note{${f('mg',12)};margin-top:6px}.k-x27 .stm{${f('hm',14,1)};text-align:center;margin:24px 0 10px}.k-x27 .dt{${f('hm',12)};text-align:center}.k-x27 .sg{${f('hm',12)};text-align:right;margin-top:14px}
-.k-x36 th,.k-x36 td{${f('gc',12)};background:#fff}.k-x36 td.ttl{${f('hyh',20,1)}}.k-x36 .g13{${f('gc',13)}}.k-x36 .stmt{text-align:justify;padding:8px;line-height:1.7}.k-x36 .date{${f('gc',13)};text-align:center;margin:16px 0}.k-x36 .who{${f('gc',13)};line-height:2.2;margin-left:12%}
+.k-x36 th,.k-x36 td{${f('gc',12)};background:#fff}.k-x36 th{white-space:nowrap;letter-spacing:-.06em}.k-x36 th.vt{white-space:normal}.k-x36 td.ttl{${f('hyh',20,1)}}.k-x36 .g13{${f('gc',13)}}.k-x36 .stmt{text-align:justify;padding:8px;line-height:1.7}.k-x36 .date{${f('gc',13)};text-align:center;margin:16px 0}.k-x36 .who{${f('gc',13)};line-height:2.2;margin-left:12%}
 .k-x39 h1{${f('hyh',20,1)}}.k-x39 th{${f('hb',13,1)};background:#fff}.k-x39 td{${f('hb',12)};height:30px}.k-x39 .s12{${f('hb',12)}}.k-x39 .s11{${f('hb',11)}}.k-x39 .p15{${f('hb',15)};margin:14px 0}.k-x39 .b{font-weight:700}
 .k-x41 h1{${f('hyh',20,1)};letter-spacing:.2em}.k-x41 th,.k-x41 td{${f('hm',13)};background:#fff}.k-x41 td.abd{height:430px;vertical-align:top;text-align:left;line-height:1.8}.k-x41 td.abd p{margin:4px 0}.k-x41 td.abd .i{padding-left:16px}.k-x41 .nt{${f('mg',10)};margin-top:6px;line-height:1.6}
 .k-x56 th,.k-x56 td{${f('hm',13)};background:#fff}.k-x56 td.ttl{${f('hyh',20,1)}}.k-x56 td{text-align:left;line-height:1.8}.k-x56 .dt{${f('hm',12)};text-align:center;margin:28px 0 10px}.k-x56 .sg2{${f('hm',12)};margin-left:55%}
@@ -1036,27 +1036,27 @@ contract:[
    <li>공사에 관한 일반적인 사항은 공사계약일반조건(기획재정부 회계예규)에 따른다.</li></ol>
    <p class="agree c">위의 사항을 승낙합니다.</p><div class="date">${hK(c.cDate)}</div>${aAccSign(c)}
    <p class="note">※ 제2호의 지체상금률 : 공사(1천분의 1), 용역 및 기타(1천분의 2.5)</p>`}},
- {id:'a_contract',alt:1,st:'k-acon',t:'용역계약서',on:c=>c.cType!=='공사'&&c.cType!=='물품',r:c=>`${head(c)}<p class="formno">【서식 37】용역계약서</p><h1>용역계약서</h1>
-  <table style="margin-bottom:0"><tr><td>계약번호 ${fv(c.cNo)||'제 &nbsp;&nbsp; - &nbsp;&nbsp; 호'}</td><td>공고번호 ${c.cNotice&&c.cNotice!=='-'?fv(c.cNotice):'제 &nbsp;&nbsp; - &nbsp;&nbsp; 호'}</td></tr></table>
-  <table style="margin-top:-1px;table-layout:fixed"><colgroup><col style="width:6%"><col style="width:20%"><col style="width:40%"><col style="width:34%"></colgroup>
-  <tr><th rowspan="6" class="vt">계<br>약<br>자</th><th style="letter-spacing:0">발주처<br>(발주부서)</th><td>${fv(c.o.name)} ${fv(c.o.biz)}<br>(${fv(c.o.dept)})</td><td>☎ ${fv(c.o.tel)}<br>담당자: ${fv(c.o.mgr)}</td></tr>
-  <tr><th rowspan="5">계 &nbsp;약<br>상대자</th><th>상호또는법인명칭</th><td>${fv(c.vName)}</td></tr>
-  <tr><th>법인(사업자)<br>등록번호</th><td>${fv(c.vBiz)}</td></tr>
-  <tr><th>주소</th><td>${fv(c.vAddr)}</td></tr>
-  <tr><th>대표자</th><td>${fv(c.vRep)}</td></tr>
-  <tr><th>전화번호</th><td>${fv(c.vTel||c.vMobile)}</td></tr>
-  <tr><th rowspan="9" class="vt">계<br>약<br>내<br>용</th><th>용역명</th><td colspan="2">${fv(c.cName)}</td></tr>
-  <tr><th>계약금액</th><td colspan="2">${aW(c.amt)}(${c.cVat==='부가세포함'?'부가가치세 포함':'부가가치세 면세'})</td></tr>
-  <tr><th>총부기금액</th><td colspan="2">${aW(c.amt)}(${c.cVat==='부가세포함'?'부가가치세 포함':'부가가치세 면세'})</td></tr>
-  <tr><th>계약보증금</th><td colspan="2">${aW(c.bond)}(계약금액의 ${fv(c.bondRate)}%)</td></tr>
-  <tr><th>지체상금율</th><td colspan="2">${fv(c.late)}/1000</td></tr>
-  <tr><th>용역기간</th><td colspan="2">착수일로부터 ~ ${hD(c.cEnd,false)}</td></tr>
-  <tr><th>착수일</th><td colspan="2">${hD(c.cStart,false)}</td></tr>
-  <tr><th>위치</th><td colspan="2">${fv(c.cPlace)}</td></tr>
-  <tr><th>기타사항</th><td colspan="2">${fv(c.etc)}</td></tr></table>
-  <p class="stmt">&nbsp;중앙관서의 장(계약담당자)과 계약상대자는 상호 대등한 입장에서 용역계약 일반조건 및 용역계약특수조건을 준용하여 붙임의 계약문서에 의하여 위 용역에 대한 계약을 체결하고 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약하며, 이 계약의 증거로서 계약서를 작성하여 당사자가 기명날인한 후 각각 1통씩 보관한다.</p>
+ {id:'a_contract',alt:1,st:'k-x36',t:'용역계약서',on:c=>c.cType!=='공사'&&c.cType!=='물품',r:c=>`${head(c)}<p class="formno">【서식 37】용역계약서</p>
+  <table class="fx"><colgroup><col style="width:5%"><col style="width:23%"><col style="width:17%"><col style="width:13%"><col style="width:17%"><col style="width:25%"></colgroup>
+  <tr><td colspan="4" rowspan="2" class="ttl">용 역 계 약 서</td><td colspan="2" class="g13">계약번호 ${fv(c.cNo)||'제 &nbsp;&nbsp; - &nbsp;&nbsp; 호'}</td></tr>
+  <tr><td colspan="2" class="g13">공고번호 ${c.cNotice&&c.cNotice!=='-'?fv(c.cNotice):'제 &nbsp;&nbsp; - &nbsp;&nbsp; 호'}</td></tr>
+  <tr><th rowspan="4" class="vt">계<br>약<br>서</th><th>발주처<br>(발주부서)</th><td colspan="2">${fv(c.o.name)} ${fv(c.o.biz)}<br>(${fv(c.o.dept)})</td><td colspan="2">☎ ${fv(c.o.tel)}<br>담당자: ${fv(c.o.mgr)}</td></tr>
+  <tr><th>상호 또는 법인명칭</th><td colspan="2">${fv(c.vName)}</td><th>법인(사업자)<br>등록번호</th><td>${fv(c.vBiz)}</td></tr>
+  <tr><th>주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소</th><td colspan="4">${fv(c.vAddr)}</td></tr>
+  <tr><th>대 &nbsp;&nbsp; 표 &nbsp;&nbsp; 자</th><td colspan="2">${fv(c.vRep)}</td><th>전 화 번 호</th><td>${fv(c.vTel||c.vMobile)}</td></tr>
+  <tr><th rowspan="9" class="vt">계<br>약<br>내<br>용</th><th>용 &nbsp;&nbsp; 역 &nbsp;&nbsp; 명</th><td colspan="4">${fv(c.cName)}</td></tr>
+  <tr><th>계 &nbsp;약 &nbsp;금 &nbsp;액</th><td colspan="4">${aW(c.amt)}(${c.cVat==='부가세포함'?'부가가치세 포함':'부가가치세 면세'})</td></tr>
+  <tr><th>총 부 기 금 액</th><td colspan="4">${aW(c.amt)}(${c.cVat==='부가세포함'?'부가가치세 포함':'부가가치세 면세'})</td></tr>
+  <tr><th>계 약 보 증 금</th><td colspan="4">${aW(c.bond)}(계약금액의 ${fv(c.bondRate)}%)</td></tr>
+  <tr><th>지 체 상 금 율</th><td colspan="4">${fv(c.late)}/1000</td></tr>
+  <tr><th>용 &nbsp;역 &nbsp;기 &nbsp;간</th><td colspan="4">착수일로부터 ~ ${hD(c.cEnd,false)}</td></tr>
+  <tr><th>착 수 일</th><td colspan="4">${hD(c.cStart,false)}</td></tr>
+  <tr><th>위 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 치</th><td colspan="4">${fv(c.cPlace)}</td></tr>
+  <tr><th>기 &nbsp;타 &nbsp;사 &nbsp;항</th><td colspan="4">${fv(c.etc)}</td></tr>
+  <tr><td colspan="6" class="g13 stmt">&nbsp;중앙관서의 장(계약담당자)과 계약상대자는 상호 대등한 입장에서 용역계약 일반조건 및 용역계약특수조건을 준용하여 붙임의 계약문서에 의하여 위 용역에 대한 계약을 체결하고 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약하며, 이 계약의 증거로서 계약서를 작성하여 당사자가 기명날인한 후 각각 1통씩 보관한다.</td></tr></table>
   <div class="date">${aDate(c.cDate)}</div>
-  <p class="who"><b>계약담당자</b> &nbsp;${aTK(c)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)<br><b>계약상대자</b> &nbsp;${fv(c.vName)} ${fv(c.vRep)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)</p>`},
+  <p class="who">계약담당자 &nbsp;${aTK(c)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)<br>계약상대자 &nbsp;${fv(c.vName)} ${fv(c.vRep)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)</p>`},
+
  {id:'a_integrity',st:'k-aint',t:'청렴계약이행서약서',on:c=>c.amt>=3000000,r:c=>`${head(c)}<p class="formno">【서식 42】청렴계약이행서약서</p><h1>청렴계약이행서약서</h1>
   <div class="abody"><p>&nbsp;당사는 부패 없는 투명한 기업경영과 공정한 행정이 국가사회발전과 경쟁력에 중요한 관건이 된다는 점과, 국제적으로도 OECD뇌물방지 협약이 발효되고 부패기업 및 국가에 대한 제재가 강화되는 추세에 있음을 깊이 인식하여 청렴계약제 시행 취지에 적극 동의하여 귀 교에서 시행하는 (${fv(c.cName)})에 참여함에 있어 당사 및 하도급 업체의 임직원과 대리인은 다음의 사항을 이행하겠습니다.</p>
   <p>1. 입찰가격의 유지나 특정인의 낙찰을 위한 담합을 하거나 다른 업체와 협정, 결의, 합의하여 입찰의 자유경쟁을 부당하게 저해하는 일체의 불공정한 행위를 않겠습니다.<br>&nbsp;이를 위반하여 경쟁입찰에 있어서 특정인의 낙찰을 위하여 담합을 주도한 것이 사실로 드러날 경우 귀 교가 발주하는 입찰에 입찰참가자격제한 처분을 받는 날로부터 2년 동안 참여하지 않겠으며 경쟁입찰에 있어서 입찰자간에 서로 상의하여 미리 입찰가격을 협정하거나 특정인의 낙찰을 위하여 담합을 한 사실이 드러날 경우 귀 교가 발주하는 입찰에 입찰참가자격제한 처분을 받는 날로부터 2년 동안 참여하지 않고 위와 같이 담합 등 불공정행위를 한 사실이 드러날 경우 독점규제 및 공정거래에 관한 법률에 따라 공정거래위원회에 발주관서가 고발하여 과징금 등을 부과토록 하는데 이의를 제기하지 않겠습니다.</p>
@@ -1188,7 +1188,7 @@ const ANC_X={
   <p class="stm">위와 같이 연구(사업)용 재료(물품)을 사용하고자 합니다.</p><p class="dt">${aYMD(c.cDate)}</p>
   <p class="sg">과제책임자 &nbsp;&nbsp;&nbsp; ${aPI(c)} &nbsp;&nbsp;&nbsp; (서명)</p>${aTo(c)}`},
  gcontract:{id:'a_gcontract',alt:1,st:'k-x36',t:'물품계약서',on:c=>c.cType==='물품',r:c=>`${head(c)}<p class="formno">【서식 36】물품계약서</p>
-  <table class="fx"><colgroup><col style="width:5%"><col style="width:19%"><col style="width:18%"><col style="width:16%"><col style="width:14%"><col style="width:28%"></colgroup>
+  <table class="fx"><colgroup><col style="width:5%"><col style="width:23%"><col style="width:17%"><col style="width:13%"><col style="width:17%"><col style="width:25%"></colgroup>
   <tr><td colspan="4" rowspan="2" class="ttl">물품계약서</td><td colspan="2" class="g13">계약번호 ${fv(c.cNo)||'제 &nbsp;&nbsp; - &nbsp;&nbsp; 호'}</td></tr>
   <tr><td colspan="2" class="g13">공고번호 ${c.cNotice&&c.cNotice!=='-'?fv(c.cNotice):'제 &nbsp;&nbsp; - &nbsp;&nbsp; 호'}</td></tr>
   <tr><th rowspan="4" class="vt">계<br>약<br>서</th><th>발주처<br>(발주부서)</th><td colspan="2">${fv(c.o.name)} ${fv(c.o.biz)}<br>(${fv(c.o.dept)})</td><td colspan="2">☎ ${fv(c.o.tel)}<br>담당자: ${fv(c.o.mgr)}</td></tr>
@@ -1861,6 +1861,7 @@ function tblOp(op){const c=ED.cell;if(!ED.on||!c||!$('pvw').contains(c))return t
   else if(op==='colD'){const seen=new Set();let only=true;G.forEach(row=>{if(row.some((x,i)=>i!==ci&&x))only=false});if(only)return toast('표의 마지막 칸은 지울 수 없습니다');G.forEach(row=>{const x=row[ci];if(!x||seen.has(x))return;seen.add(x);if(x.colSpan>1)x.colSpan--;else x.remove()})}
   ED.cell=null}
 document.querySelectorAll('#fmt [data-tbl]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>tblOp(b.dataset.tbl))});
+$('pvw').addEventListener('dblclick',e=>{if(!ED.on&&e.target.closest('.doc')){$('edToggle').click();toast('문서 편집을 시작했습니다 — 글자·표를 바로 고칠 수 있습니다')}});
 $('edColor').addEventListener('input',e=>{$('fmt').style.setProperty('--fc',e.target.value);edRestore();document.execCommand('foreColor',false,e.target.value)});
 $('edHi').addEventListener('input',e=>{$('fmt').style.setProperty('--hc',e.target.value);edRestore();document.execCommand('hiliteColor',false,e.target.value)});
 document.querySelectorAll('#fmt label.ec').forEach(l=>l.addEventListener('mousedown',()=>{}));
@@ -1925,7 +1926,7 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.32.1',APP_DATE='2026.12.17';
+const APP_VER='1.32.2',APP_DATE='2026.12.17';
 const APP_LOG=['1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
