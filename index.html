@@ -69,6 +69,13 @@ label.big{color:#333}
 .tool .tb{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;border:1px solid transparent;border-radius:2px;background:none;cursor:pointer;font-size:12px}
 .tool .tb:hover{background:#e6eefb;border-color:#c9d8f0}
 .tool .tb svg{width:16px;height:16px}
+.fmt .ec{opacity:.45;pointer-events:none}
+body.editing .fmt .ec{opacity:1;pointer-events:auto}
+.fmt select:disabled{opacity:.45}
+.edbtn b{font-weight:600}
+body.editing .edbtn{background:#1b5fd1;border-color:#1b5fd1;color:#fff}
+body.editing .pv .doc{outline:none;cursor:text}
+body.editing .pg{box-shadow:0 0 0 2px #1b5fd1,0 2px 8px rgba(27,95,209,.25)}
 .tool #checkMsg{margin:0;font-size:12px;overflow:hidden;text-overflow:ellipsis}
 .body{flex:1;display:grid;grid-template-columns:var(--lw,340px) 6px minmax(0,1fr);min-height:0}
 .split{cursor:col-resize;background:#e4e4e4;border-left:1px solid #d0d0d0;border-right:1px solid #d0d0d0;position:relative}
@@ -207,6 +214,32 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   <span id="docCount"></span>
   <span class="sep"></span>
   <p id="checkMsg"></p>
+</div>
+
+<div class="tool fmt" id="fmt">
+  <button class="tb edbtn" type="button" id="edToggle"><svg viewBox="0 0 16 16"><path d="M2 14l1-4 8-8 3 3-8 8z" fill="#ffd36b" stroke="#8a6d1c"/><path d="M10 3l3 3" stroke="#8a6d1c"/></svg><b>문서 편집</b></button>
+  <span class="sep"></span>
+  <select id="edFont" aria-label="글꼴" title="글꼴"><option value="">글꼴</option><option>휴먼명조</option><option>함초롬바탕</option><option>한컴바탕</option><option>바탕</option><option>맑은 고딕</option><option>돋움</option><option>굴림</option><option>휴먼고딕</option><option>HY헤드라인M</option><option>HY견고딕</option><option>한양신명조</option></select>
+  <select id="edSize" aria-label="글자 크기" title="글자 크기" style="width:64px"><option value="">크기</option><option>8</option><option>9</option><option>10</option><option>10.5</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>22</option><option>24</option><option>26</option><option>28</option></select><span>pt</span>
+  <select id="edSpace" aria-label="자간" title="자간(%)" style="width:74px"><option value="">자간</option><option value="-10">-10%</option><option value="-8">-8%</option><option value="-5">-5%</option><option value="-3">-3%</option><option value="0">0%</option><option value="3">3%</option><option value="5">5%</option><option value="10">10%</option><option value="20">20%</option><option value="50">50%</option></select>
+  <span class="sep"></span>
+  <button class="tb ec" type="button" data-cmd="bold" title="진하게 (Ctrl+B)"><b>가</b></button>
+  <button class="tb ec" type="button" data-cmd="italic" title="기울임 (Ctrl+I)"><i style="font-family:serif">가</i></button>
+  <button class="tb ec" type="button" data-cmd="underline" title="밑줄 (Ctrl+U)"><u>가</u></button>
+  <button class="tb ec" type="button" data-cmd="strikeThrough" title="취소선"><s>가</s></button>
+  <label class="tb ec" title="글자 색"><span style="border-bottom:3px solid var(--fc,#d6402c);line-height:1">가</span><input type="color" id="edColor" value="#d6402c" style="width:0;height:0;border:0;padding:0;opacity:0"></label>
+  <label class="tb ec" title="형광펜"><span style="background:var(--hc,#fff176);padding:0 2px">가</span><input type="color" id="edHi" value="#fff176" style="width:0;height:0;border:0;padding:0;opacity:0"></label>
+  <span class="sep"></span>
+  <button class="tb ec" type="button" data-cmd="justifyLeft" title="왼쪽 정렬">⯇</button>
+  <button class="tb ec" type="button" data-cmd="justifyCenter" title="가운데 정렬">≡</button>
+  <button class="tb ec" type="button" data-cmd="justifyRight" title="오른쪽 정렬">⯈</button>
+  <button class="tb ec" type="button" data-cmd="justifyFull" title="양쪽 정렬">☰</button>
+  <span class="sep"></span>
+  <button class="tb ec" type="button" data-cmd="removeFormat" title="글자 모양 지우기">지우기</button>
+  <button class="tb ec" type="button" data-cmd="undo" title="되돌리기 (Ctrl+Z)">↶</button>
+  <button class="tb ec" type="button" data-cmd="redo" title="다시 실행 (Ctrl+Y)">↷</button>
+  <span class="sep"></span>
+  <span id="edHint" style="color:#888">'문서 편집'을 누르면 오른쪽 서류를 직접 고칠 수 있습니다.</span>
 </div>
 
 <div class="body">
@@ -860,7 +893,8 @@ function render(){
   $('docCount').textContent=`전체 ${ps.length}쪽`;
   {const un=UK().split(':')[1],an=S.acc==='univ'?'대학회계':'산학협력단 회계',md=(S.f.cMode||'중앙구매');$('modeSel').value=md;$('stAcc').textContent=`${an} › ${un} › ${md==='승낙사항'?'승낙사항':'중앙구매(표준계약)'}`;$('orgAccName').textContent=`${an} › ${un}`}
   const jo=ps.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.t)}</option>`).join('');if($('jump').dataset.o!==jo){$('jump').innerHTML=jo;$('jump').dataset.o=jo}
-  $('pvw').innerHTML=ps.map(p=>`<div class="pg"><div class="doc ${p.st}">${p.h}</div></div>`).join('')||'<div style="padding:40px;text-align:center;color:#666;font-size:13px">출력할 서류가 선택되지 않았습니다.<br><br><button class="btn pri2" type="button" data-selall="1">이 단계 서류 모두 선택</button></div>';
+  if(ED.on){const cur=[...document.querySelectorAll('#pvw .pg')].map(g=>g.dataset.id).join();if(cur!==ps.map(p=>p.id).join()){toast('서류 목록이 바뀌어 편집을 마쳤습니다');edSet(false);return}}
+  if(!ED.on)$('pvw').innerHTML=ps.map(p=>`<div class="pg" data-id="${p.id}" data-st="${p.st}" data-t="${esc(p.t)}"><div class="doc ${p.st}">${p.h}</div></div>`).join('')||'<div style="padding:40px;text-align:center;color:#666;font-size:13px">출력할 서류가 선택되지 않았습니다.<br><br><button class="btn pri2" type="button" data-selall="1">이 단계 서류 모두 선택</button></div>';
   const m=check(c);$('checkMsg').textContent=m.length?'아직 비어 있거나 확인이 필요한 항목: '+m.join(', '):'필수 항목이 모두 채워졌습니다.';
   $('checkMsg').style.color=m.length?'var(--warn)':'var(--acc2)';
   fit();persist();
@@ -937,7 +971,7 @@ const toISO=v=>{if(v==null||v==='')return '';if(typeof v==='number'){const d=new
 /* ===== 이벤트 ===== */
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.k){S.f[t.dataset.k]=t.value;if(t.type!=='date'||t.value)lastVal=t.type==='date'?dDot(t.value,false):t.value;later()}
+  if(t.dataset.k){if(ED.on&&!ED.warned){ED.warned=1;toast('편집 중에는 입력값이 서류에 반영되지 않습니다. 편집을 마치면 다시 만들어집니다')}S.f[t.dataset.k]=t.value;if(t.type!=='date'||t.value)lastVal=t.type==='date'?dDot(t.value,false):t.value;later()}
   else if(t.dataset.o){ORG()[t.dataset.o]=t.value;later()}
   else if(t.dataset.p){S.plan[+t.dataset.p][t.dataset.f]=t.value;later()}
   else if(t.dataset.it){S.items[+t.dataset.it][t.dataset.f]=t.value;later()}
@@ -954,12 +988,12 @@ document.addEventListener('click',e=>{
 });
 $('addPlan').onclick=()=>{S.plan.push({n:'',a:'',w:'',m:''});drawPlan();render()};
 $('addItem').onclick=()=>{const c=curCalc();S.items.push(S.items.length?{n:'',s:'',u:'식',q:'1',p:''}:{n:c.cName,s:'',u:'식',q:'1',p:String(c.amt||'')});drawItems();render()};
-$('wordBtn').onclick=()=>{const c=curCalc(),ps=pages(c);if(!ps.length)return toast('서류를 골라 주세요');saveBlob(baseName(c)+'.doc',new Blob([wordDoc(ps)],{type:'application/msword'}))};
-$('printBtn').onclick=()=>{const c=curCalc(),ps=pages(c);if(!ps.length)return toast('서류를 골라 주세요');
+$('wordBtn').onclick=()=>{const c=curCalc(),ps=outPages(c);if(!ps.length)return toast('서류를 골라 주세요');saveBlob(baseName(c)+'.doc',new Blob([wordDoc(ps)],{type:'application/msword'}))};
+$('printBtn').onclick=()=>{const c=curCalc(),ps=outPages(c);if(!ps.length)return toast('서류를 골라 주세요');
   if(window.self===window.top){const w=window.open('','_blank');if(w){w.document.write(printDoc(ps,true));w.document.close();return}}
   saveBlob(baseName(c)+'_인쇄용.html',new Blob([printDoc(ps,true)],{type:'text/html'}));toast('인쇄용 파일을 열면 바로 인쇄창이 뜹니다 (PDF로 저장 선택 가능)')};
-$('eachBtn').onclick=async()=>{const c=curCalc();const sel=docsNow(c).filter(d=>isSel(d,c));if(!sel.length)return toast('서류를 골라 주세요');
-  try{const Z=await needZip(),z=new Z();sel.forEach((d,i)=>z.file(`${String(i+1).padStart(2,'0')}_${safe(tt(d,c))}.doc`,wordDoc(pages(c,[d.id]))));
+$('eachBtn').onclick=async()=>{const c=curCalc();const sel=docsNow(c).filter(d=>isSel(d,c)).filter(d=>!ED.on||document.querySelector(`#pvw .pg[data-id="${d.id}"]`));if(!sel.length)return toast('서류를 골라 주세요');
+  try{const Z=await needZip(),z=new Z();sel.forEach((d,i)=>z.file(`${String(i+1).padStart(2,'0')}_${safe(tt(d,c))}.doc`,wordDoc(outPages(c,[d.id]))));
   saveBlob(baseName(c)+'_서류별.zip',await z.generateAsync({type:'blob'}))}catch(err){toast(err.message)}};
 $('saveJson').onclick=()=>{const c=curCalc();saveBlob(safe(`입력값_${c.cName||'계약'}`)+'.json',new Blob([JSON.stringify(S,null,1)],{type:'application/json'}))};
 $('loadJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{restore(JSON.parse(await f.text()));fillForm();render();toast('입력값을 불러왔습니다')}catch(err){toast('파일을 읽지 못했습니다')}e.target.value=''};
@@ -1072,6 +1106,33 @@ JSON 하나로만 답하세요: {"name":"상호","rep":"대표자","biz":"사업
   }catch(e){const code=e?.code;msg.style.color='#d9480f';msg.textContent=code==='cancelled'?'중지했습니다.':code==='not_granted'||code==='sampling_disabled'?'Claude 사용이 허용되지 않아 자동 입력을 할 수 없습니다.':code==='rate_limited'?'요청이 많습니다. 잠시 뒤 다시 눌러 주세요.':'자동 입력에 실패했습니다. 다시 눌러 주세요.'}
   finally{run.disabled=!VD.files.length;$('vdStop').hidden=true;VD.ctl=null}});
 vdDraw();
+
+/* ===== 문서 편집 ===== */
+const ED={on:false,range:null,arm:0};
+function outPages(c,ids){if(!ED.on)return pages(c,ids);
+  return [...document.querySelectorAll('#pvw .pg')].filter(g=>!ids||ids.includes(g.dataset.id)).map(g=>{const d=g.querySelector('.doc').cloneNode(true);d.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash'));return {t:g.dataset.t,id:g.dataset.id,st:g.dataset.st,h:d.innerHTML}})}
+function edSet(on){ED.on=on;document.body.classList.toggle('editing',on);document.querySelectorAll('#pvw .doc').forEach(d=>d.contentEditable=on?'true':'false');
+  ['edFont','edSize','edSpace'].forEach(i=>$(i).disabled=!on);
+  $('edToggle').querySelector('b').textContent=on?'편집 마침':'문서 편집';
+  $('edHint').textContent=on?'오른쪽 서류를 직접 고치세요. 고친 내용 그대로 저장·인쇄됩니다. 편집 중에는 왼쪽 입력값이 서류에 반영되지 않습니다.':"'문서 편집'을 누르면 오른쪽 서류를 직접 고칠 수 있습니다.";
+  if(!on)render()}
+['edFont','edSize','edSpace'].forEach(i=>$(i).disabled=true);
+$('edToggle').addEventListener('click',()=>{
+  if(!ED.on){edSet(true);try{document.execCommand('styleWithCSS',false,true)}catch(e){}toast('편집을 시작했습니다');return}
+  if(Date.now()-ED.arm>3000){ED.arm=Date.now();toast('한 번 더 누르면 편집을 마치고, 고친 내용은 지워진 채 입력값으로 다시 만듭니다');return}
+  ED.arm=0;edSet(false);toast('편집을 마쳤습니다')});
+document.addEventListener('selectionchange',()=>{if(!ED.on)return;const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0);if($('pvw').contains(r.commonAncestorContainer))ED.range=r.cloneRange()});
+const edRestore=()=>{if(!ED.range)return false;const sel=getSelection();sel.removeAllRanges();sel.addRange(ED.range);return true};
+document.querySelectorAll('#fmt [data-cmd]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{edRestore();document.execCommand(b.dataset.cmd,false,null)})});
+function edWrap(prop,val){if(!edRestore())return toast('먼저 바꿀 글자를 드래그해 고르세요');const r=getSelection().getRangeAt(0);if(r.collapsed)return toast('먼저 바꿀 글자를 드래그해 고르세요');
+  const sp=document.createElement('span');sp.style[prop]=val;sp.appendChild(r.extractContents());sp.querySelectorAll('*').forEach(x=>{if(x.style)x.style[prop]=''});r.insertNode(sp);
+  const nr=document.createRange();nr.selectNodeContents(sp);const sel=getSelection();sel.removeAllRanges();sel.addRange(nr);ED.range=nr.cloneRange()}
+$('edFont').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v)edWrap('fontFamily',`'${v}'`)});
+$('edSize').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v)edWrap('fontSize',v+'pt')});
+$('edSpace').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v!=='')edWrap('letterSpacing',(+v/100)+'em')});
+$('edColor').addEventListener('input',e=>{$('fmt').style.setProperty('--fc',e.target.value);edRestore();document.execCommand('foreColor',false,e.target.value)});
+$('edHi').addEventListener('input',e=>{$('fmt').style.setProperty('--hc',e.target.value);edRestore();document.execCommand('hiliteColor',false,e.target.value)});
+document.querySelectorAll('#fmt label.ec').forEach(l=>l.addEventListener('mousedown',()=>{}));
 
 /* ===== 시작 ===== */
 function start(d){if(d&&d.f){let acct='';try{acct=JSON.parse(localStorage.getItem(KEY)||'{}').f?.vAcct||''}catch(e){}restore(d);if(!S.f.vAcct)S.f.vAcct=acct}else{try{restore(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}}fillForm();render()}
