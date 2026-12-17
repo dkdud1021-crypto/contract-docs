@@ -906,7 +906,7 @@ contract:[
   <tr><td colspan="3" class="stb"><p class="st1">&nbsp;${fv(c.o.name)}과 ${fv(c.vName)}는 상호 대등한 입장에서 붙임의 계약문서에 의하여 위 ${g?'물품':c.cType==='공사'?'공사':'용역'}에 대한 계약을 체결하고 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약하며, 이 계약의 증거로서 계약서를 작성하여 당사자가 기명 날인한 후 각각 1통씩 보관한다.</p>
   <p class="st2">붙임서류: ${att.map((x,i)=>`${i?'<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;':''}${i+1}. ${x} 1부`).join('')}. 끝.</p>
   <p class="st3">${hD(c.cDate,false)}</p></td></tr>
-  <tr class="sg"><td>&nbsp;&nbsp;&nbsp;&nbsp;계 약 자 :</td><td class="b">${fv(c.o.party)}</td><td>${blank(c.o.signerName,6)} &nbsp;(인)</td></tr>
+  <tr class="sg"><td>&nbsp;&nbsp;&nbsp;&nbsp;계 약 자 :</td><td class="b">${(()=>{const t=String(c.o.party||"").trim(),i=t.lastIndexOf(" ");return i>0?fv(t.slice(0,i))+"<br>"+fv(t.slice(i+1)):fv(t)})()}</td><td>${blank(c.o.signerName,6)} &nbsp;(인)</td></tr>
   <tr class="sg last"><td>&nbsp;&nbsp;계약상대자 :</td><td class="b">${fv(c.vName)} 대표</td><td>${fv(c.vRep)} &nbsp;(인)</td></tr></table>`}},
  {id:'accept',st:'k-acc',mode:'승낙사항',on:c=>c.cMode==='승낙사항',t:'승낙사항',r:c=>{
   const g=c.cType==='물품',k=c.cType==='공사';
@@ -2070,7 +2070,7 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.37.1',APP_DATE='2026.12.17';
+const APP_VER='1.37.2',APP_DATE='2026.12.17';
 const APP_LOG=['1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
