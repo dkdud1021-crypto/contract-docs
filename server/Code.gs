@@ -1,10 +1,12 @@
 /**
  * 계약서류 일괄생성기 — 공용 보관함 서버 (Google Apps Script 웹앱)
  * 시트 2개를 자동으로 만듭니다: '담당자'(이름·내선번호·권한·사용·등록일), '계약서'(저장된 계약서)
- * 첫 로그인한 사람이 '총괄관리자'가 됩니다. 이후 담당자는 총괄관리자가 앱에서 추가합니다.
+ * 사용자 등록: 각자 이름과 숫자 4자리 비밀번호를 직접 정해 등록합니다. 처음 등록한 사람이 '총괄관리자'가 됩니다.
+ * 여러 명을 미리 넣을 때는 '담당자' 시트에 이름과 '처음 비밀번호'(숫자 4자리)만 적으면 됩니다.
+ * 로그인하지 않아도 앱의 모든 작업은 됩니다. 로그인은 본인 계약서를 저장·불러오기 위한 것입니다.
  * 배포: 배포 > 새 배포 > 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한: 모든 사용자
  */
-const U_HEAD = ['이름', '내선번호', '권한', '사용', '등록일'];
+const U_HEAD = ['이름', '처음 비밀번호(숫자 4자리)', '권한', '사용', '등록일', '비밀번호(암호화)', '로그인 토큰'];
 const D_HEAD = ['ID', '담당자', '내선번호', '제목', '회계·사업단', '단계', '계약금액', '공급자', '수정일', '조각수', '데이터'];
 const CHUNK = 45000;
 
@@ -19,7 +21,7 @@ function sheet_(name, head) {
   return s;
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function ext_(v) { return String(v == null ? '' : v).replace(/\D/g, '').padStart(4, '0').slice(-4); }
+function ext_(v) { const d = String(v == null ? '' : v).replace(/\D/g, ''); return d ? d.padStart(4, '0').slice(-4) : ''; }
 
 function doGet() { return out_({ ok: true, app: 'contract-docs', time: new Date() }); }
 function doPost(e) {
@@ -29,19 +31,39 @@ function doPost(e) {
 
 function users_() {
   const v = sheet_('담당자', U_HEAD).getDataRange().getValues().slice(1);
-  return v.map((r, i) => ({ row: i + 2, name: String(r[0]).trim(), ext: ext_(r[1]), role: r[2] || '담당자', active: !(r[3] === false || r[3] === '아니오'), at: r[4] }))
+  return v.map((r, i) => ({ row: i + 2, name: String(r[0]).trim(), ext: ext_(r[1]), role: r[2] || '담당자', active: !(r[3] === false || r[3] === '아니오'), at: r[4], hash: String(r[5] || ''), tokens: String(r[6] || '').split(',').filter(String) }))
     .filter(u => u.name);
 }
-function auth_(q) {
-  const name = String(q.name || '').trim(), ext = ext_(q.ext);
-  if (!name || !/^\d{4}$/.test(String(q.ext || ''))) throw new Error('이름과 내선번호 4자리를 입력해 주세요');
+function hash_(name, pw) {
+  const salt = PropertiesService.getScriptProperties().getProperty('PW_SALT') || (function () { const x = Utilities.getUuid(); PropertiesService.getScriptProperties().setProperty('PW_SALT', x); return x; })();
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + name + '|' + pw, Utilities.Charset.UTF_8));
+}
+function pwOk_(u, pw) { pw = String(pw || ''); return u.hash ? u.hash === hash_(u.name, pw) : (/^\d{4}$/.test(u.ext) && pw === u.ext); }
+function setCell_(u, col, val) { sheet_('담당자', U_HEAD).getRange(u.row, col).setValue(val); }
+function register_(q) {
+  const name = String(q.name || '').trim(), pw = String(q.pw || '');
+  if (!name) throw new Error('이름을 입력해 주세요');
+  if (!/^\d{4}$/.test(pw)) throw new Error('비밀번호는 숫자 4자리로 정해 주세요');
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const us = users_();
-    if (!us.length) { sheet_('담당자', U_HEAD).appendRow([name, "'" + ext, '총괄관리자', '예', new Date()]); return users_()[0]; }
-    const u = us.find(x => x.name === name && x.ext === ext);
-    if (!u) throw new Error('등록되지 않은 담당자이거나 내선번호가 다릅니다. 총괄관리자에게 등록을 요청하세요');
-    if (!u.active) throw new Error('사용이 중지된 담당자입니다');
+    if (us.some(x => x.name === name)) throw new Error('이미 등록된 이름입니다. 로그인을 누르거나, 같은 이름이 있으면 구분해서(예: 김아영B) 등록해 주세요');
+    const t = Utilities.getUuid(), role = us.length ? '담당자' : '총괄관리자';
+    sheet_('담당자', U_HEAD).appendRow([name, '', role, '예', new Date(), hash_(name, pw), t]);
+    return { name, ext: '', role, token: t, initPw: false };
+  } finally { lock.releaseLock(); }
+}
+function auth_(q) {
+  const name = String(q.name || '').trim();
+  if (!name) throw new Error('이름을 입력해 주세요');
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const u = users_().find(x => x.name === name);
+    if (!u) throw new Error('등록되지 않은 이름입니다. 먼저 [사용자 등록]을 해 주세요');
+    if (q.token ? u.tokens.indexOf(String(q.token)) < 0 : !pwOk_(u, q.pw)) throw new Error(q.token ? '로그인이 만료되었습니다. 다시 로그인해 주세요' : '비밀번호가 맞지 않습니다');
+    if (!u.active) throw new Error('사용이 중지된 사용자입니다');
+    if (!q.token) { const t = Utilities.getUuid(); u.token = t; setCell_(u, 7, [t].concat(u.tokens).slice(0, 5).join(',')); }
+    else u.token = String(q.token);
     return u;
   } finally { lock.releaseLock(); }
 }
@@ -50,17 +72,28 @@ function docs_() {
   const s = sheet_('계약서', D_HEAD);
   return { s, v: s.getDataRange().getValues() };
 }
-function canEdit_(u, r) { return u.role === '총괄관리자' || (r[1] === u.name && ext_(r[2]) === u.ext); }
+function canEdit_(u, r) { return u.role === '총괄관리자' || r[1] === u.name; }
 
 function route_(q) {
+  if (q.action === 'register') return { ok: true, user: register_(q) };
   const u = auth_(q), admin = u.role === '총괄관리자';
-  const me = { name: u.name, ext: u.ext, role: u.role };
+  const me = { name: u.name, ext: u.ext, role: u.role, token: u.token, initPw: !u.hash };
   switch (q.action) {
     case 'login': return { ok: true, user: me };
 
+    case 'changePw': {
+      const np = String(q.newPw || '');
+      if (!pwOk_(u, q.oldPw)) throw new Error('현재 비밀번호가 맞지 않습니다');
+      if (!/^\d{4}$/.test(np)) throw new Error('새 비밀번호는 숫자 4자리로 정해 주세요');
+      setCell_(u, 6, hash_(u.name, np)); setCell_(u, 7, u.token);
+      return { ok: true, user: Object.assign(me, { initPw: false }) };
+    }
+
+    case 'logout': setCell_(u, 7, u.tokens.filter(t => t !== u.token).join(',')); return { ok: true };
+
     case 'list': {
       const { v } = docs_();
-      const items = v.slice(1).filter(r => r[0] && ((admin && q.all) || (r[1] === u.name && ext_(r[2]) === u.ext)))
+      const items = v.slice(1).filter(r => r[0] && ((admin && q.all) || r[1] === u.name))
         .map(r => ({ id: r[0], owner: r[1], ext: ext_(r[2]), title: r[3], unit: r[4], stage: r[5], amt: r[6], vendor: r[7], at: r[8] instanceof Date ? Utilities.formatDate(r[8], 'Asia/Seoul', 'yyyy.MM.dd HH:mm') : r[8] }));
       items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
       return { ok: true, user: me, items };
@@ -85,7 +118,7 @@ function route_(q) {
         let rowIdx = q.id ? v.findIndex((x, i) => i && x[0] === q.id) : -1;
         if (rowIdx > 0 && !canEdit_(u, v[rowIdx])) rowIdx = -1;
         const id = rowIdx > 0 ? v[rowIdx][0] : Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyMMddHHmmss') + '-' + Utilities.getUuid().slice(0, 4);
-        const owner = rowIdx > 0 ? [v[rowIdx][1], "'" + ext_(v[rowIdx][2])] : [u.name, "'" + u.ext];
+        const owner = rowIdx > 0 ? [v[rowIdx][1], ''] : [u.name, ''];
         const row = [id, owner[0], owner[1], q.title || '', q.unit || '', q.stage || '', q.amt || '', q.vendor || '', new Date(), parts.length].concat(parts);
         if (rowIdx > 0) { s.getRange(rowIdx + 1, 1, 1, s.getLastColumn()).clearContent(); s.getRange(rowIdx + 1, 1, 1, row.length).setValues([row]); }
         else s.appendRow(row);
@@ -107,24 +140,34 @@ function route_(q) {
     /* ---- 총괄관리자 전용 ---- */
     case 'users':
       if (!admin) throw new Error('총괄관리자만 할 수 있습니다');
-      return { ok: true, users: users_().map(x => ({ name: x.name, ext: x.ext, role: x.role, active: x.active })) };
+      return { ok: true, users: users_().map(x => ({ name: x.name, ext: x.ext, role: x.role, active: x.active, initPw: !x.hash })) };
 
-    case 'addUser': {
+    case 'addUser': case 'addUsers': {
       if (!admin) throw new Error('총괄관리자만 할 수 있습니다');
-      const nn = String(q.nname || '').trim(), ne = String(q.next || '');
-      if (!nn || !/^\d{4}$/.test(ne)) throw new Error('이름과 내선번호 4자리를 입력해 주세요');
-      if (users_().some(x => x.name === nn && x.ext === ne)) throw new Error('이미 등록된 담당자입니다');
-      sheet_('담당자', U_HEAD).appendRow([nn, "'" + ne, q.nrole === '총괄관리자' ? '총괄관리자' : '담당자', '예', new Date()]);
-      return { ok: true };
+      const list = q.action === 'addUsers' ? (q.rows || []) : [{ nname: q.nname, next: q.next, nrole: q.nrole }];
+      const lock = LockService.getScriptLock(); lock.waitLock(10000);
+      try {
+        const us = users_(), add = [], skip = [];
+        list.forEach(r => {
+          const nn = String(r.nname || '').trim(), ne = String(r.next || '').replace(/\D/g, '');
+          if (!nn || !/^\d{4}$/.test(ne)) { skip.push(nn || '(빈 이름)'); return; }
+          if (us.concat(add.map(a => ({ name: a[0] }))).some(x => x.name === nn)) { skip.push(nn); return; }
+          add.push([nn, "'" + ne, r.nrole === '총괄관리자' ? '총괄관리자' : '담당자', '예', new Date(), '', '']);
+        });
+        if (add.length) { const s = sheet_('담당자', U_HEAD); s.getRange(s.getLastRow() + 1, 1, add.length, add[0].length).setValues(add); }
+        if (q.action === 'addUser' && !add.length) throw new Error('이미 등록된 이름이거나 처음 비밀번호(숫자 4자리)가 올바르지 않습니다');
+        return { ok: true, added: add.length, skipped: skip };
+      } finally { lock.releaseLock(); }
     }
 
     case 'setUser': {
       if (!admin) throw new Error('총괄관리자만 할 수 있습니다');
-      const t = users_().find(x => x.name === q.tname && x.ext === ext_(q.text));
+      const t = users_().find(x => x.name === q.tname);
       if (!t) throw new Error('담당자를 찾을 수 없습니다');
-      if (t.name === u.name && t.ext === u.ext && (q.del || q.active === false || q.role === '담당자')) throw new Error('본인 계정의 관리자 권한은 바꿀 수 없습니다');
+      if (t.name === u.name && (q.del || q.active === false || q.role === '담당자')) throw new Error('본인 계정의 관리자 권한·사용은 바꿀 수 없습니다');
       const s = sheet_('담당자', U_HEAD);
       if (q.del) { s.deleteRow(t.row); return { ok: true }; }
+      if (q.resetPw) { s.getRange(t.row, 2).setValue("'0000"); s.getRange(t.row, 6, 1, 2).setValues([['', '']]); return { ok: true }; }
       if (q.role) s.getRange(t.row, 3).setValue(q.role === '총괄관리자' ? '총괄관리자' : '담당자');
       if (typeof q.active === 'boolean') s.getRange(t.row, 4).setValue(q.active ? '예' : '아니오');
       return { ok: true };
