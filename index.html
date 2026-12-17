@@ -108,8 +108,14 @@ body.editing .fmt .ec{opacity:1;pointer-events:auto}
 body.editing .edbtn{background:#1b5fd1;border-color:#1b5fd1;color:#fff}
 body.editing .pv .doc{outline:none;cursor:text}
 body.editing .pg{box-shadow:0 0 0 2px #1b5fd1,0 2px 8px rgba(27,95,209,.25)}
-.ribbon .chkbox{flex:none;margin-left:auto;width:clamp(260px,26vw,430px);max-height:78px;overflow-y:auto;border:1px solid #f0c9a8;background:#fff8f1;border-radius:3px;padding:4px 8px;font-size:12px;align-self:center}.chkbox.ok{border-color:#bfe3c8;background:#f2fbf4}
-#checkMsg b{display:block;font-size:12px;margin-bottom:2px}#checkMsg ul{margin:0;padding-left:16px}#checkMsg li{margin:1px 0;line-height:1.4;color:#a33a15}.chkbox.ok #checkMsg{color:#2e7d43}
+#checkMsg{margin:0;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.ribtools{margin-left:auto;padding-left:10px;border-left:1px solid #e3e3e3;display:flex;flex-direction:column;justify-content:center;gap:5px;flex:0 1 auto;min-width:360px;max-width:62vw;font-size:12px}
+.ribtools .rt1,.ribtools .tool{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;height:auto;padding:0;border:0;background:none;overflow:visible;white-space:nowrap}
+.ribtools #jump{max-width:210px}.ribtools label{white-space:nowrap}
+.ribtools select{height:24px;border:1px solid #c8c8c8;border-radius:2px;background:#fff;font-size:12px;padding:0 4px}
+.ribtools .sep{width:1px;height:18px;background:#d0d0d0;margin:0 3px}
+body:not(.editing) #fmt>*:not(#edToggle):not(#edReset){display:none}
+body.editing #edHint{display:none}
 .body{flex:1;display:grid;grid-template-columns:var(--lw,340px) 6px minmax(0,1fr);min-height:0}
 .split{cursor:col-resize;background:#e4e4e4;border-left:1px solid #d0d0d0;border-right:1px solid #d0d0d0;position:relative}
 .split:hover,.split.drag,.split:focus-visible{background:#b9cdf0}
@@ -132,7 +138,7 @@ body.resizing .pv{pointer-events:none}
 .zb{width:22px;height:22px;border:1px solid #c8c8c8;background:#fff;border-radius:2px;cursor:pointer;font-size:14px;line-height:1;padding:0;color:#333}.zb:hover{background:#eef3fc}
 #pvw.multi{display:grid;grid-template-columns:repeat(var(--cols),794px);gap:16px;align-items:start}#pvw.multi .pg{margin:0}
 body.rsz,body.rsz *{user-select:none!important;cursor:inherit}
-.pg.eded::before{content:'직접 고친 서식 · 입력값 자동 반영 안 됨';position:absolute;top:8px;right:12px;font:11px/1.4 sans-serif;color:#b06000;background:#fff4dc;border:1px solid #f0c060;padding:1px 6px;border-radius:2px}
+.pg.eded::before{content:'직접 고친 서식 · 입력값 자동 반영 안 됨';position:absolute;top:8px;right:12px;white-space:nowrap;writing-mode:horizontal-tb;font:11px/1.4 sans-serif;color:#b06000;background:#fff4dc;border:1px solid #f0c060;padding:1px 6px;border-radius:2px}
 .pg{width:794px;min-height:1123px;background:#fff;color:#000;margin:0 auto 16px;padding:64px 68px;box-shadow:0 0 0 1px #cfcfcf,0 2px 6px rgba(0,0,0,.12);position:relative}
 .hl .pv .fv{background:#fff3b8;box-shadow:inset 0 -1px 0 #e8c64a}
 .hl .pv .fv.flash{animation:fvf 1.2s ease}
@@ -286,10 +292,10 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
     <div class="grp"><button class="big" type="button" id="orgOpen"><svg viewBox="0 0 32 32"><rect x="6" y="5" width="20" height="23" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M10 10h4M18 10h4M10 15h4M18 15h4M10 20h4M18 20h4" stroke="#3b6fd8" stroke-width="2"/><rect x="13" y="23" width="6" height="5" fill="#3b6fd8"/></svg>발주기관<br>정보</button></div>
     <div class="rnote">발주기관명, 담당자, 계약관, 서식 제출처를 작업 창 아래쪽 '발주기관 정보'에서 고칩니다. 회계 구분(산학협력단·대학회계)마다 따로 저장됩니다.</div>
   </div>
-  <div class="chkbox" id="chkBox" aria-live="polite"><div id="checkMsg"></div></div>
+  <div class="ribtools" id="ribTools"><div class="rt1" id="rt1"></div></div>
 </div>
 
-<div class="tool">
+<div class="tool" id="viewBar">
   <span>쪽 이동</span><select id="jump" aria-label="서류로 이동"></select>
   <span class="sep"></span>
   <span>보기</span><button class="zb" type="button" id="zOut" title="축소 (Ctrl+마우스 휠)" aria-label="축소">−</button><select id="zoom" aria-label="배율"><option value="fit">폭 맞춤</option><option value="page">쪽 맞춤</option><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.75">75%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button class="zb" type="button" id="zIn" title="확대 (Ctrl+마우스 휠)" aria-label="확대">+</button><select id="cols" aria-label="쪽 배열" title="쪽 배열"><option value="1">한 쪽씩</option><option value="2">두 쪽 나란히</option><option value="auto">여러 쪽</option></select>
@@ -297,6 +303,8 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   <label class="tb" style="display:inline-flex;font-size:12px;color:#333"><input type="checkbox" id="hlOn" checked style="margin:0">입력값 강조</label>
   <span class="sep"></span>
   <span id="docCount"></span>
+  <span class="sep"></span>
+  <p id="checkMsg"></p>
 </div>
 
 <div class="tool fmt" id="fmt">
@@ -1434,7 +1442,7 @@ function curDocs(){const m=S.f.cMode||'중앙구매';
 
 /* ===== 저장 ===== */
 const KEY='contractDocsApp.v1';
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function persist(){S.v5=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function restore(d){if(!d||typeof d!=='object')return;const od=d.org||{};
   const org={};for(const k in ORG_U){const old=k==='sanhak:창업지원단'?od.sanhak:k==='univ:글로컬'?od.univ:null;org[k]={...ORG_U[k],...(old||{}),...(od[k]||{})}}
   if(!org['univ:글로컬'].biz)org['univ:글로컬'].biz='416-83-00101';
@@ -1443,7 +1451,7 @@ function restore(d){if(!d||typeof d!=='object')return;const od=d.org||{};
   {const a=S.org['sanhak:앵커사업'];if(a&&a.dept==='창업혁신허브센터(앵커사업)'){Object.assign(a,{dept:'앵커사업단',tel:'061-750-5580',party:'국립순천대학교 산단회계 분임계약관',toK:'국립순천대학교 산단회계 분임계약관',toJ:'국립순천대학교 산단회계 분임재무관',toDept:'국립순천대학교 산단회계 분임재무관'})}}
   if(!UNITS[S.acc])S.acc='sanhak';if(!UNITS[S.acc].includes(S.unit))S.unit=UNITS[S.acc][0];
   for(const k of ['sanhak:창업지원단','sanhak:앵커사업']){const o=S.org[k];if(o.to==='국립순천대학교 창업지원단장')o.to=ORG_DEF.sanhak.to;if(/분임계약관$/.test(o.party||''))o.party=ORG_DEF.sanhak.party;delete o.signer;delete o.to2}
-  if(/^대금청구\[전자\(세금\)계산서발행\] 시: 거래명세서, 완료계/.test(S.f.cEtc))S.f.cEtc='';if(S.f.lateRate==='1.25'&&!d.v2)S.f.lateRate='';S.v2=1;if(!d.v3)S.sel={};S.v3=1;if(S.f.bondRate==='10'&&!d.v4)S.f.bondRate='';S.v4=1}
+  if(/^대금청구\[전자\(세금\)계산서발행\] 시: 거래명세서, 완료계/.test(S.f.cEtc))S.f.cEtc='';if(S.f.lateRate==='1.25'&&!d.v2)S.f.lateRate='';S.v2=1;if(!d.v3)S.sel={};S.v3=1;if(!d.v5)S.edits={};S.v5=1;if(S.f.bondRate==='10'&&!d.v4)S.f.bondRate='';S.v4=1}
 
 /* ===== 화면 ===== */
 function fillForm(){
@@ -1511,7 +1519,7 @@ function render(){setTimeout(()=>{try{ltDraw()}catch(e){}},0);
   const jo=ps.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.t)}</option>`).join('');if($('jump').dataset.o!==jo){$('jump').innerHTML=jo;$('jump').dataset.o=jo}
   if(ED.on){const cur=[...document.querySelectorAll('#pvw .pg')].map(g=>g.dataset.id).join();if(cur!==ps.map(p=>p.id).join()){toast('서류 목록이 바뀌어 편집을 마쳤습니다');edSet(false);return}}
   if(!ED.on)$('pvw').innerHTML=ps.map(p=>`<div class="pg${p.ed?' eded':''}" data-k="${p.k||''}" data-id="${p.id}" data-st="${p.st}" data-t="${esc(p.t)}"><div class="doc ${p.st}">${p.h}</div></div>`).join('')||'<div style="padding:40px;text-align:center;color:#666;font-size:13px">출력할 서류가 선택되지 않았습니다.<br><br><button class="btn pri2" type="button" data-selall="1">이 단계 서류 모두 선택</button></div>';
-  const m=check(c).flatMap(x=>String(x).split(' / '));$('checkMsg').innerHTML=m.length?`<b style="color:#a33a15">확인이 필요한 항목 ${m.length}건</b><ul>${m.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'✔ 필수 항목이 모두 채워졌습니다.';$('chkBox').classList.toggle('ok',!m.length);
+  const m=check(c);$('checkMsg').textContent=m.length?'아직 비어 있거나 확인이 필요한 항목: '+m.join(', '):'필수 항목이 모두 채워졌습니다.';$('checkMsg').style.color=m.length?'var(--warn)':'var(--acc2)';
 
   fit();persist();
 }
@@ -1724,6 +1732,7 @@ twDraw();
 
 $('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;const x=ltCards()[+b.dataset.lt];if(!x)return;if(x.tagName==='DETAILS')x.open=true;const L=$('lcont');L.scrollTo({top:x.offsetTop-30,behavior:'smooth'})});
 $('lcont').addEventListener('scroll',()=>ltOn(),{passive:true});document.addEventListener('toggle',()=>setTimeout(ltOn,0),true);
+{const rt=$('rt1'),vb=$('viewBar');[...vb.childNodes].forEach(n=>{if(n.id==='docCount'||n.id==='checkMsg')return;if(n.nodeType===1&&n.classList.contains('sep')&&(n.nextElementSibling?.id==='checkMsg'||n.nextElementSibling?.id==='docCount'))return;rt.appendChild(n)});$('ribTools').appendChild($('fmt'))}
 /* ===== 공급자 저장·검색 ===== */
 const SK='contractDocsApp.suppliers',VKEYS=['vName','vRep','vBiz','vKind','vTel','vMobile','vMail','vAddr','vBank','vHolder','vAcct'];
 const sLoad=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return[]}};
@@ -1819,7 +1828,7 @@ $('edToggle').addEventListener('click',()=>{
   if(!ED.on){edSet(true);try{document.execCommand('styleWithCSS',false,true)}catch(e){}toast('편집을 시작했습니다 — 서식 글자·표도 모두 고칠 수 있습니다');return}
   const raw={};pagesRaw(curCalc()).forEach(p=>raw[p.k]=p.h);S.edits=S.edits||{};let n=0;
   document.querySelectorAll('#pvw .pg').forEach(g=>{const k=g.dataset.k;if(!k)return;const d=g.querySelector('.doc').cloneNode(true);d.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash'));d.removeAttribute('contenteditable');const h=d.innerHTML;const key=UK()+'|'+k;
-    const tmp=document.createElement('div');tmp.innerHTML=raw[k]||'';if(tmp.innerHTML!==h){S.edits[key]=h;n++}else delete S.edits[key]});
+    const tmp=document.createElement('div');tmp.innerHTML=raw[k]||'';const sig=el=>el.textContent.replace(/\s+/g,'')+'|'+[...el.querySelectorAll('[style],td,th,col,tr')].map(x=>x.tagName+(x.getAttribute('style')||'')+(x.colSpan||'')+(x.rowSpan||'')).join(';');if(sig(tmp)!==sig(d)){S.edits[key]=h;n++}else delete S.edits[key]});
   edSet(false);persist();toast(n?`고친 내용을 저장했습니다(${n}쪽). 고친 쪽은 입력값이 자동 반영되지 않습니다 — [원래 서식]으로 되돌릴 수 있습니다`:'편집을 마쳤습니다')});
 $('edReset').addEventListener('click',e=>{const b=e.currentTarget;const ks=Object.keys(S.edits||{}).filter(k=>k.startsWith(UK()+'|'));const vis=[...document.querySelectorAll('#pvw .pg.eded')].map(g=>UK()+'|'+g.dataset.k);
   if(!vis.length&&!ED.on)return toast('직접 고친 서식이 없습니다');if(b.dataset.arm!=='1'){b.dataset.arm='1';setTimeout(()=>b.dataset.arm='',3000);return toast('한 번 더 누르면 지금 보이는 서류의 고친 내용을 지우고 원래 서식으로 되돌립니다')}
@@ -1838,11 +1847,15 @@ $('edLine').addEventListener('change',e=>{const v=e.target.value;e.target.value=
 $('edPad').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v==='')return;const b=edBlk();const t=b&&b.closest('table');if(!t)return toast('여백을 바꿀 표의 칸을 먼저 누르세요');t.querySelectorAll('td,th').forEach(c=>c.style.padding=v+'px '+Math.max(+v,2)+'px');toast('표 칸 여백 '+v+'px')});
 /* 표 칸 너비·높이 끌어서 조절(편집 중) */
 {const TR={m:null};const edge=e=>{const c=e.target.closest&&e.target.closest('#pvw td,#pvw th');if(!c)return null;const r=c.getBoundingClientRect();if(Math.abs(e.clientX-r.right)<=5)return {t:'c',c};if(Math.abs(e.clientY-r.bottom)<=4)return {t:'r',c};if(Math.abs(e.clientX-r.left)<=5&&c.cellIndex>0)return {t:'c',c:c.previousElementSibling||c};return null};
- const fixCols=t=>{const tr=t.getBoundingClientRect();const xs=new Set([Math.round(tr.left)]);t.querySelectorAll('td,th').forEach(c=>{if(c.closest('table')===t)xs.add(Math.round(c.getBoundingClientRect().right))});const a=[...xs].sort((x,y)=>x-y).filter((x,i,arr)=>!i||x-arr[i-1]>2);
-   const ws=a.slice(1).map((x,i)=>(x-a[i])/ZS);t.querySelectorAll(':scope>colgroup').forEach(g=>g.remove());const g=document.createElement('colgroup');ws.forEach(w=>{const col=document.createElement('col');col.style.width=w+'px';g.appendChild(col)});t.insertBefore(g,t.firstChild);t.style.tableLayout='fixed';t.style.width=(ws.reduce((x,y)=>x+y,0))+'px';return {a,cols:[...g.children]}};
+ const fixCols=(t,cell)=>{const {rows,G}=tGrid(t);const n=Math.max(...G.map(r=>r.length));const W=new Array(n).fill(null);
+   G.forEach(r=>r.forEach((c,i)=>{if(c&&c.colSpan===1&&W[i]==null)W[i]=c.getBoundingClientRect().width/ZS}));
+   for(let pass=0;pass<3;pass++)G.forEach(r=>{const seen=new Set();r.forEach((c,i)=>{if(!c||seen.has(c))return;seen.add(c);const st=r.indexOf(c),idx=[...Array(c.colSpan).keys()].map(k=>st+k),unk=idx.filter(k=>W[k]==null);if(!unk.length)return;const known=idx.filter(k=>W[k]!=null).reduce((a,k)=>a+W[k],0);const rest=Math.max(unk.length*14,c.getBoundingClientRect().width/ZS-known);unk.forEach(k=>W[k]=rest/unk.length)})});
+   for(let i=0;i<n;i++)if(W[i]==null)W[i]=40;
+   t.querySelectorAll(':scope>colgroup').forEach(g=>g.remove());const g=document.createElement('colgroup');W.forEach(w=>{const col=document.createElement('col');col.style.width=w+'px';g.appendChild(col)});t.insertBefore(g,t.firstChild);t.style.tableLayout='fixed';t.style.width=W.reduce((a,b)=>a+b,0)+'px';
+   const ri=rows.indexOf(cell.parentElement),k=G[ri].indexOf(cell)+cell.colSpan-1;return {cols:[...g.children],k}};
  $('pvw').addEventListener('mousemove',e=>{if(!ED.on||TR.m)return;const h=edge(e);$('pvw').style.cursor=h?(h.t==='c'?'col-resize':'row-resize'):''});
  $('pvw').addEventListener('mousedown',e=>{if(!ED.on)return;const h=edge(e);if(!h)return;e.preventDefault();const t=h.c.closest('table');
-   if(h.t==='c'){const F=fixCols(t);const x=Math.round(h.c.getBoundingClientRect().right);let k=0,bd=1e9;F.a.slice(1).forEach((v,i)=>{if(Math.abs(v-x)<bd){bd=Math.abs(v-x);k=i}});TR.m={t:'c',k,cols:F.cols,w0:F.cols.map(c=>parseFloat(c.style.width)),x0:e.clientX,tb:t,tw:parseFloat(t.style.width)}}
+   if(h.t==='c'){const F=fixCols(t,h.c);const k=F.k;TR.m={t:'c',k,cols:F.cols,w0:F.cols.map(c=>parseFloat(c.style.width)),x0:e.clientX,tb:t,tw:parseFloat(t.style.width)}}
    else{const row=h.c.parentElement;TR.m={t:'r',row,h0:row.getBoundingClientRect().height/ZS,y0:e.clientY}}
    document.body.classList.add('rsz')});
  addEventListener('mousemove',e=>{const m=TR.m;if(!m)return;if(m.t==='c'){const d=(e.clientX-m.x0)/ZS,k=m.k;let a=m.w0[k]+d;if(k<m.cols.length-1){let b=m.w0[k+1]-d;if(a<14){b-=14-a;a=14}if(b<14){a-=14-b;b=14}m.cols[k+1].style.width=b+'px';m.cols[k].style.width=a+'px'}else{a=Math.max(14,a);m.cols[k].style.width=a+'px';m.tb.style.width=(m.tw+a-m.w0[k])+'px'}}
@@ -1926,8 +1939,8 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.32.2',APP_DATE='2026.12.17';
-const APP_LOG=['1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+const APP_VER='1.33.0',APP_DATE='2026.12.17';
+const APP_LOG=['1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
