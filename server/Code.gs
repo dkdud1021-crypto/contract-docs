@@ -120,6 +120,7 @@ function mail_(q, who) {
 
 function route_(q) {
   if (/^sup/.test(q.action || '')) return supplier_(q);
+  if (q.action === 'mailLog') { sheet_('메일 기록', M_HEAD).appendRow([new Date(), String(q.sender || '(로그인 안 함)') + ' · ' + String(q.via || '학교 계정'), [].concat(q.to || []).join(', '), [].concat(q.cc || []).join(', '), String(q.subject || ''), +q.n || 0]); return { ok: true }; }
   if (q.action === 'mail') { let who = String(q.sender || '(로그인 안 함)'); if (q.token) { try { who = auth_(q).name; } catch (e) { } } return mail_(q, who); }
   if (q.action === 'register') return { ok: true, user: register_(q) };
   const u = auth_(q), admin = u.role === '총괄관리자';
