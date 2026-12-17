@@ -142,7 +142,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
       <button class="big" id="eachBtn" type="button"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="20" rx="2" fill="#f2b33d"/><path d="M4 11h24" stroke="#c98a12" stroke-width="1.5"/><path d="M16 7v18" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/><rect x="13.5" y="16" width="5" height="5" rx="1" fill="#fff" stroke="#c98a12"/></svg>서류별<br>ZIP 저장</button>
     </div>
     <div class="grp" role="group" aria-label="계약 방식">
-      <button class="big" type="button" data-mode="승낙사항" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 9h10M11 13h10M11 17h6" stroke="#999" stroke-width="1.5"/><circle cx="21" cy="23" r="5" fill="none" stroke="#d6402c" stroke-width="2"/><path d="M18.8 23l1.6 1.6 3-3" fill="none" stroke="#d6402c" stroke-width="1.8"/></svg>승낙사항<br>계약</button>
+      <button class="big" type="button" data-mode="승낙사항" aria-pressed="false" title="직접구매 · 공급가액 2천만원 이하 시 계약서 대체"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 9h10M11 13h10M11 17h6" stroke="#999" stroke-width="1.5"/><circle cx="21" cy="23" r="5" fill="none" stroke="#d6402c" stroke-width="2"/><path d="M18.8 23l1.6 1.6 3-3" fill="none" stroke="#d6402c" stroke-width="1.8"/></svg>승낙사항<br>계약</button>
       <button class="big" type="button" data-mode="중앙구매" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 8h10M11 12h10M11 16h10M11 20h6" stroke="#3b6fd8" stroke-width="1.5"/><path d="M19 27l7-7 2 2-7 7h-2z" fill="#3b6fd8"/></svg>중앙구매<br>표준계약서</button>
     </div>
     <div class="grp"><div class="docs" id="docList"></div></div>
@@ -522,24 +522,23 @@ contract:[
   <div class="req"><p class="c">위와 같이 연구(사업)용 ${T[3]}을 요청합니다.</p><p class="c">${dDot(c.rqDate||c.cDate,false)}</p><p class="r">연구책임자 : ${blank(c.rqPI,10)} (인)</p></div>
   <table class="staff"><tr><th rowspan="2">담당연구원</th><th>성 명</th><th>사무실전화</th><th>이동전화</th><th>이 &nbsp;메 &nbsp;일</th></tr><tr><td class="c">${esc(c.rqStaff)}</td><td class="c">${esc(c.rqStaffTel)}</td><td class="c">${esc(c.rqStaffMobile)}</td><td class="c">${esc(c.rqStaffMail)}</td></tr></table>
   <div class="to">${esc(c.o.to)} 귀하</div>`}},
- {id:'guide',st:'k-con',t:'제출서류 안내문',r:c=>{const rows=[
-  ['공통','견적서'+(c.cType==='용역'?'(산출내역서·상세 견적), 과업지시서':c.cType==='물품'?', 규격서':''),''],
-  ['공통','사업자등록증, 통장사본, 국세·지방세 완납증명서',''],
-  [c.vKind==='법인'?'법인사업자':'개인사업자',c.vKind==='법인'?'법인등기부등본, 법인인감증명서(사용인감 날인 시 사용인감계)':'인감증명서(사용인감 날인 시 사용인감계)',''],
-  ['서약·확인','청렴계약이행 서약서','별지 제11호서식'],
-  ...(c.cMethod==='수의계약'&&c.supply>=2000000?[['서약·확인','수의계약 체결 제한 여부 확인서','별지 제12호서식']]:[]),
-  ...(c.cMethod==='수의계약'?[['서약·확인','수의계약 각서','별지 제13호서식']]:[]),
-  ['서약·확인','안전보건관리 준수 서약서','별지 제14호서식'],
-  ['보증','계약이행보증증권 또는 계약보증금 지급각서','별지 제15호서식(지급각서)'],
-  ...(c.amt>10000000?[['인지세','전자수입인지','1천만원 초과 도급계약 (인지세법 제3조)']]:[]),
-  ...(c.cMethod==='수의계약'&&c.amt>20000000?[['해당 시','여성·사회적·장애인기업 확인서 등','2천만원 초과 수의계약 시']]:[]),
-  c.cMode==='승낙사항'?['계약서류','승낙사항 1부 (계약서 대체, 1천만원 이하)',c.cType==='물품'?'별지 제5호서식':c.cType==='공사'?'별지 제5호의1서식':'별지 제5호의2서식']:['계약서','표준계약서 2부 (계인·간인 날인)', c.cType==='물품'?'별지 제6호서식':'별지 제7호서식'],
-  ...(c.cType==='용역'?[['착수','착수계','계약 후 제출']]:[])];
- return `${head(c)}<h1>계약 체결 제출서류 안내</h1>
- <table><tr><th>계약명</th><td colspan="3">${esc(c.cName)}</td></tr><tr><th>계약상대자</th><td>${esc(c.vName)}</td><th>계약금액</th><td>${won(c.amt)}원 (${esc(c.cVat)})</td></tr><tr><th>계약기간</th><td colspan="3">${dDot(c.cStart)} ~ ${dDot(c.cEnd)}</td></tr></table>
- <p class="sm">· 담당 : ${esc(c.o.name)} ${esc(c.o.dept)} ${esc(c.o.mgr)} / ${esc(c.o.tel)} / 팩스 ${esc(c.o.fax)} / ${esc(c.o.mail)}<br>· 주소 : ${esc(c.o.addr)}<br>· 날인한 서류를 스캔하여 이메일로 먼저 제출하고, 원본은 우편으로 꼭 보내 주십시오.<br>· 기준 : 「국립순천대학교 연구비 중앙 구매에 관한 기준」 [별표1] 중앙구매 계약 관련 증빙서류 구비기준</p>
- <table><tr><th>연번</th><th>구분</th><th>제출서류</th><th>관련 서식(비고)</th></tr>${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td class="c">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
- <p class="sm">· 계인: 계약서 2부를 나란히 놓고 두 계약서 중앙에 날인(첫 페이지만) · 간인: 앞장의 뒷면과 다음 장의 앞면이 겹치게 날인<br>· 수의계약 체결 제한 여부 확인서는 공급가액 2백만원 미만이거나 경쟁입찰이면 제외합니다.<br>· 대금청구[전자(세금)계산서 발행] 시 : ${c.cType==='물품'?'거래명세서':'완료계(거래명세서)'}, 국세 및 지방세 납세증명서, 4대보험 완납증명서 각 1부 제출</p>`}},
+ {id:'guide',st:'k-con',t:'제출서류 안내문',r:c=>{
+  const sv=c.cMode==='승낙사항',sole=c.cMethod==='수의계약',v=c.vKind==='법인';
+  const K=b=>b?'√':'';
+  const B=(t,on)=>`<div style="${on?'font-weight:700':''}">• ${t}</div>`;
+  const rows=[
+   ['계약서류',[[B('직접구매: <u>승낙사항</u> (공급가액 2천만 원 이하 시 계약서 대체 가능)',sv),'별지 제5호 – 제5호의2서식',sv],
+     [B('중앙구매: <u>표준계약서</u> 또는 전자계약서(G2B)<br>&nbsp;&nbsp;_ 물품구매 / 용역 / 공사',!sv)+`<div style="${!sv&&c.cType==='공사'?'font-weight:700':''}">- 공사) 공사원가계산서</div><div style="${!sv&&c.cType==='용역'?'font-weight:700':''}">- 용역) 상세 견적 추가</div>`,'별지 제6호 – 제8호서식<br><br>별지 제9호서식',!sv]]],
+   ['거래업체<br>증빙',[[B('[공통] 견적서, 사업자등록증, 통장사본, 국세·지방세 완납증명서',1)+B('[법인사업자] 법인등기부등본, 법인인감증명서(사용인감 시 사용인감계)',v)+B('[개인사업자] 인감증명서',!v),'',1]]],
+   ['서약 및 확인<br>(업체 날인)',[[B('청렴계약이행 서약서',1),'별지 제11호서식',1],[B('수의계약 체결 제한 여부 확인서',sole&&c.supply>=2000000)+'<div class="sm">&nbsp;※ 공급가액 2백만원 미만, 경쟁입찰 제외</div>','별지 제12호서식',sole&&c.supply>=2000000],[B('수의계약 각서',sole),'별지 제13호서식',sole],[B('안전보건관리 준수 서약서',1),'별지 제14호서식',1]]],
+   ['보증 및 인지세',[[B('계약이행보증증권 또는 <u>계약보증금지급각서</u>',1),'별지 제15호서식(지급각서)',1],[B('전자수입인지 (1천만원 초과 도급계약 시)',c.amt>10000000)+'<div class="sm">&nbsp;※ 인지세법 제3조 참조</div>','',c.amt>10000000]]],
+   ['조건부 제출<br>(해당 시)',[[B('여성·사회적·장애인기업 확인서 등 (2천만원 초과 수의계약 시)',sole&&c.amt>20000000)+B('공사 관련 등록업종 등록증 사본(공사 계약 시)',c.cType==='공사'),'',(sole&&c.amt>20000000)||c.cType==='공사']]]];
+  const body=rows.map(([g,items])=>items.map((it,i)=>`<tr>${i?'':`<th rowspan="${items.length}" style="width:17%">${g}</th>`}<td>${it[0]}</td><td>${it[1]}</td><td class="c" style="width:7%;font-weight:700">${K(it[2])}</td></tr>`).join('')).join('');
+  return `${head(c)}<h1>계약 체결 제출서류 안내</h1>
+ <table><tr><th style="width:17%">계약명</th><td colspan="3">${esc(c.cName)}</td></tr><tr><th>계약상대자</th><td>${esc(c.vName)}</td><th style="width:15%">계약금액</th><td>${won(c.amt)}원 (${esc(c.cVat)})</td></tr><tr><th>계약기간</th><td>${dDot(c.cStart)} ~ ${dDot(c.cEnd)}</td><th>계약 방식</th><td>${sv?'직접구매(승낙사항)':'중앙구매(표준계약서)'}</td></tr></table>
+ <p class="sm">· 담당 : ${esc(c.o.name)} ${esc(c.o.dept)} ${esc(c.o.mgr)} / ${esc(c.o.tel)} / 팩스 ${esc(c.o.fax)} / ${esc(c.o.mail)}<br>· 주소 : ${esc(c.o.addr)}<br>· 날인한 서류를 스캔하여 이메일로 먼저 제출하고, 원본은 우편으로 꼭 보내 주십시오. 이번 계약에 해당하는 서류는 '해당' 칸에 √ 표시했습니다.</p>
+ <table><tr><th colspan="4" style="text-align:left;background:#fff2cc;font-weight:700">계약 체결 시</th></tr><tr><th>구분</th><th>제출서류</th><th style="width:27%">관련 서식(비고)</th><th>해당</th></tr>${body}</table>
+ <p class="sm">· 기준 : 「국립순천대학교 연구비 중앙 구매에 관한 기준」 [별표1] 중앙구매 계약 관련 증빙서류 구비기준<br>${sv?'':'· 계인: 계약서 2부를 나란히 놓고 두 계약서 중앙에 날인(첫 페이지만) · 간인: 앞장의 뒷면과 다음 장의 앞면이 겹치게 날인<br>'}· 대금청구[전자(세금)계산서 발행] 시 : ${c.cType==='물품'?'거래명세서':'완료계(거래명세서)'}, 국세 및 지방세 납세증명서, 4대보험 완납증명서 각 1부 제출</p>`}},
  {id:'contract',st:'k-con',mode:'중앙구매',on:c=>c.cMode!=='승낙사항',t:c=>c.cType==='물품'?'물품구매 표준계약서':c.cType==='공사'?'공사도급 표준계약서':'용역 표준계약서',r:c=>{
   const g=c.cType==='물품',nm=g?'물품구매':c.cType==='공사'?'공사도급':'용역';
   const att=g?['견적서(규격 및 내용서)','청렴계약이행서약서','수의계약 체결제한 여부 확인서','계약보증증권(또는 지급각서)','사업자등록증 및 통장사본','인감증명서 및 사용인감계']:['견적서(산출내역서)','과업지시서','청렴계약이행서약서','수의계약 체결제한 여부 확인서','계약보증증권(또는 지급각서)','사업자등록증 및 통장사본','인감증명서 및 사용인감계',...(c.amt>10000000?['수입인지']:[])];
@@ -745,7 +744,7 @@ function drawDocList(c){
 }
 function check(c){
   const miss=[];[['cName','계약명'],['cDate','계약일자'],['cStart','계약기간 시작'],['cEnd','계약기간 종료'],['cAmt','계약금액'],['vName','상호'],['vRep','대표자'],['vBiz','사업자등록번호'],['vAddr','주소']].forEach(([k,n])=>{if(!String(c[k]||'').trim())miss.push(n)});
-  if(c.cMode==='승낙사항'&&c.amt>10000000)miss.push('승낙사항 계약은 1천만원 이하만 가능 — 중앙구매로 바꿔 주세요');
+  if(c.cMode==='승낙사항'&&c.supply>20000000)miss.push('승낙사항은 공급가액 2천만원 이하만 가능 — 중앙구매로 바꿔 주세요');
   if(S.stage==='advance'&&c.planSum&&c.planSum!==c.adv)miss.push('선금사용계획 합계가 선금액과 다름');
   if(S.stage==='balance'&&!c.doneDate)miss.push('완료일');
   if(c.cStart&&c.cEnd&&c.cStart>c.cEnd)miss.push('계약기간 순서');
@@ -832,7 +831,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.doc){S.sel[
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.acc){S.acc=b.dataset.acc;fillForm();render()}
-  else if(b.dataset.mode){S.f.cMode=b.dataset.mode;render();if(S.f.cMode==='승낙사항'&&num(S.f.cAmt)>10000000)toast('계약금액이 1천만원을 넘습니다. 중앙구매로 진행해 주세요')}
+  else if(b.dataset.mode){S.f.cMode=b.dataset.mode;render();if(S.f.cMode==='승낙사항'&&curCalc().supply>20000000)toast('공급가액이 2천만원을 넘습니다. 중앙구매로 진행해 주세요')}
   else if(b.dataset.stage){S.stage=b.dataset.stage;syncHeader();render()}
   else if(b.dataset.delp){S.plan.splice(+b.dataset.delp,1);drawPlan();render()}
   else if(b.dataset.deli){S.items.splice(+b.dataset.deli,1);drawItems();render()}
