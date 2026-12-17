@@ -5,11 +5,13 @@
  * 여러 명을 미리 넣을 때는 '담당자' 시트에 이름과 '처음 비밀번호'(숫자 4자리)만 적으면 됩니다.
  * 로그인하지 않아도 앱의 모든 작업은 됩니다. 로그인은 본인 계약서를 저장·불러오기 위한 것입니다.
  * 공급자(용역사) 목록은 '공급자' 시트에 저장되며 로그인 없이 모두 함께 씁니다.
+ * 이메일 보내기: 로그인한 담당자가 앱에서 [바로 보내기]를 누르면 이 웹앱을 배포한 계정의 Gmail로 발송되고, 회신은 기관 설정의 담당자 이메일로 갑니다. '메일 기록' 시트에 남습니다.
  * 배포: 배포 > 새 배포 > 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한: 모든 사용자
  */
 const U_HEAD = ['이름', '처음 비밀번호(숫자 4자리)', '권한', '사용', '등록일', '비밀번호(암호화)', '로그인 토큰'];
 const D_HEAD = ['ID', '담당자', '내선번호', '제목', '회계·사업단', '단계', '계약금액', '공급자', '수정일', '조각수', '데이터'];
 const CHUNK = 45000;
+const M_HEAD = ['보낸 때', '보낸 사람(담당자)', '받는 사람', '참조', '제목', '첨부 수'];
 const S_HEAD = ['키', '상호', '대표자', '사업자등록번호', '전화번호', '주소', '계좌 수', '수정한 사람', '수정일', '데이터'];
 function supKey_(o) { const b = String(o.vBiz || '').replace(/\D/g, ''); return b || String(o.vName || '').replace(/\s|주식회사|\(주\)|㈜|\(유\)|유한회사/g, '').toLowerCase(); }
 /* 공급자 목록: 로그인 없이 모두 공유 */
@@ -200,6 +202,20 @@ function route_(q) {
       if (q.role) s.getRange(t.row, 3).setValue(q.role === '총괄관리자' ? '총괄관리자' : '담당자');
       if (typeof q.active === 'boolean') s.getRange(t.row, 4).setValue(q.active ? '예' : '아니오');
       return { ok: true };
+    }
+
+    case 'mail': {
+      const ok = x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(x));
+      const to = [].concat(q.to || []).map(String).filter(ok), cc = [].concat(q.cc || []).map(String).filter(ok);
+      if (!to.length) throw new Error('받는 사람 이메일을 넣어 주세요');
+      if (MailApp.getRemainingDailyQuota() < to.length + cc.length) throw new Error('오늘 보낼 수 있는 메일 수를 넘었습니다. 내일 다시 보내 주세요');
+      const atts = (q.attachments || []).map(a => Utilities.newBlob(Utilities.base64Decode(a.content), a.mimeType || 'application/octet-stream', a.filename));
+      const opt = { name: String(q.fromName || u.name).slice(0, 80), attachments: atts };
+      if (cc.length) opt.cc = cc.join(',');
+      if (ok(q.replyTo || '')) opt.replyTo = String(q.replyTo);
+      MailApp.sendEmail(to.join(','), String(q.subject || '(제목 없음)'), String(q.body || ''), opt);
+      sheet_('메일 기록', M_HEAD).appendRow([new Date(), u.name, to.join(', '), cc.join(', '), String(q.subject || ''), atts.length]);
+      return { ok: true, quota: MailApp.getRemainingDailyQuota() };
     }
   }
   throw new Error('알 수 없는 요청입니다');
