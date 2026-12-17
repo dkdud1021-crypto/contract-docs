@@ -70,7 +70,13 @@ label.big{color:#333}
 .tool .tb:hover{background:#e6eefb;border-color:#c9d8f0}
 .tool .tb svg{width:16px;height:16px}
 .tool #checkMsg{margin:0;font-size:12px;overflow:hidden;text-overflow:ellipsis}
-.body{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
+.body{flex:1;display:grid;grid-template-columns:var(--lw,340px) 6px minmax(0,1fr);min-height:0}
+.split{cursor:col-resize;background:#e4e4e4;border-left:1px solid #d0d0d0;border-right:1px solid #d0d0d0;position:relative}
+.split:hover,.split.drag,.split:focus-visible{background:#b9cdf0}
+.split::after{content:'';position:absolute;left:1px;top:50%;width:2px;height:28px;margin-top:-14px;border-left:1px dotted #888;border-right:1px dotted #888}
+body.resizing{cursor:col-resize;user-select:none}
+body.resizing .pv{pointer-events:none}
+#left{border-right:0}
 #left{border-right:1px solid #dcdcdc;background:#fafafa;overflow-y:auto;min-height:0}
 .panehd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 10px;background:#eef1f5;border-bottom:1px solid #dcdcdc;font-size:12px;font-weight:600;color:#444}
 .work{display:flex;flex-direction:column;min-height:0;background:#e9e9e9}
@@ -85,6 +91,7 @@ label.big{color:#333}
 .pg::after{left:auto;right:54px;border-width:0 0 1px 1px}
 .status{display:flex;align-items:center;gap:0;height:24px;flex:none;background:#f0f0f0;border-top:1px solid #d6d6d6;font-size:12px;color:#444;overflow:hidden;white-space:nowrap}
 .status span{padding:0 10px;border-right:1px solid #d6d6d6}
+input[hidden],[hidden]{display:none!important}
 /* 과업지시서 자동 작성 */
 .drop{border:1px dashed #9fb9e6;background:#f5f8fe;border-radius:3px;padding:8px;margin-bottom:8px;display:grid;gap:6px;font-size:12px;color:#444}
 .drop.over{background:#e3edfd;border-color:#1b5fd1}
@@ -130,6 +137,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 @media(max-width:760px){
  body{height:auto;overflow:auto}
  .body{display:block}
+ .split{display:none}
  #left{border-right:0;max-height:none}
  .work{min-height:70vh}
  .pv{max-height:80vh!important}
@@ -226,6 +234,12 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 
   <section class="card glass">
     <h2>공급자(용역사) <span>모든 단계 공통</span></h2>
+    <div class="drop" id="vdDrop" tabindex="0" aria-label="공급자 서류 올리기 또는 캡처 붙여넣기">
+      <b>서류로 공급자 정보 자동 입력</b>
+      <span>사업자등록증·견적서·통장사본을 끌어다 놓거나 <label class="lnk">파일 선택<input type="file" id="vdFiles" multiple accept=".pdf,.hwpx,.docx,.txt,image/*" hidden></label>, 캡처는 여기를 누르고 Ctrl+V</span>
+      <div id="vdList" class="chips"></div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="btn pri2" type="button" id="vdRun" disabled>공급자 정보 자동 입력</button><button class="btn" type="button" id="vdStop" hidden>중지</button><span id="vdMsg" class="hint" style="margin:0"></span></div>
+    </div>
     <div class="grid">
       <label class="full">상호<input id="vName" data-k="vName"></label>
       <label>대표자<input id="vRep" data-k="vRep"></label>
@@ -362,6 +376,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 
 
 </aside>
+<div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="입력 영역 너비 조절" tabindex="0" title="끌어서 너비 조절 · 두 번 누르면 원래대로"></div>
 <section class="work">
   <div class="ruler" aria-hidden="true"></div>
   <div class="pv" id="pv"><div class="pvw" id="pvw"></div></div>
@@ -863,6 +878,15 @@ $('jump').addEventListener('change',e=>{const g=document.querySelectorAll('#pvw 
 document.body.dataset.tab='stage';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-stage]');if(!b)return;document.body.dataset.tab=b.dataset.tab||'stage';markMenu();if(b.dataset.tab==='org'){$('orgBox').open=true;$('orgBox').scrollIntoView({block:'start'})}});
 
+{const sp=$('split'),bd=document.querySelector('.body'),LK='contractDocsApp.lw';
+  const setW=w=>{const max=Math.max(260,bd.clientWidth*.7);w=Math.round(Math.min(max,Math.max(240,w)));bd.style.setProperty('--lw',w+'px');sp.setAttribute('aria-valuenow',w);fit();return w};
+  try{const w=+localStorage.getItem(LK);if(w)setW(w)}catch(e){}
+  const save=w=>{try{localStorage.setItem(LK,String(w))}catch(e){}};
+  sp.addEventListener('pointerdown',e=>{e.preventDefault();sp.setPointerCapture(e.pointerId);sp.classList.add('drag');document.body.classList.add('resizing');const x0=bd.getBoundingClientRect().left;
+    const mv=ev=>setW(ev.clientX-x0);const up=ev=>{sp.releasePointerCapture(ev.pointerId);sp.classList.remove('drag');document.body.classList.remove('resizing');save(setW(ev.clientX-x0));sp.removeEventListener('pointermove',mv);sp.removeEventListener('pointerup',up)};
+    sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up)});
+  sp.addEventListener('dblclick',()=>save(setW(340)));
+  sp.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();const cur=document.getElementById('left').getBoundingClientRect().width;save(setW(cur+(e.key==='ArrowLeft'?-20:20)))});}
 document.body.classList.add('hl');$('hlOn').addEventListener('change',e=>document.body.classList.toggle('hl',e.target.checked));
 let lastVal='';
 function flashVal(){const v=String(lastVal||'').trim();lastVal='';if(!v||!document.body.classList.contains('hl'))return;
@@ -961,7 +985,9 @@ const dz=$('twDrop');
 dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
 dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
 dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');twAdd([...e.dataTransfer.files])});
-document.addEventListener('paste',e=>{const t=e.target;if(t!==dz&&!dz.contains(t)&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||''))return;const fs=[...(e.clipboardData?.files||[])].filter(twImg);if(!fs.length)return;e.preventDefault();fs.forEach((f,i)=>{try{Object.defineProperty(f,'name',{value:`캡처_${TW.files.length+i+1}.png`})}catch(_){}});twAdd(fs);toast('캡처를 붙였습니다')});
+let lastDrop=null;['twDrop','vdDrop'].forEach(id=>{$(id).addEventListener('pointerdown',()=>lastDrop=id);$(id).addEventListener('focusin',()=>lastDrop=id)});
+document.addEventListener('paste',e=>{const t=e.target;const inDrop=t.closest?.('.drop');if(!inDrop&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||''))return;const fs=[...(e.clipboardData?.files||[])].filter(twImg);if(!fs.length)return;e.preventDefault();
+  const toVd=(inDrop?.id||lastDrop)==='vdDrop';const arr=toVd?VD.files:TW.files;fs.forEach((f,i)=>{try{Object.defineProperty(f,'name',{value:`캡처_${arr.length+i+1}.png`})}catch(_){}});(toVd?vdAdd:twAdd)(fs);toast('캡처를 붙였습니다')});
 $('twList').addEventListener('click',e=>{const b=e.target.closest('[data-twdel]');if(!b)return;TW.files.splice(+b.dataset.twdel,1);twDraw()});
 async function zipText(f,re){const Z=await needZip();const z=await Z.loadAsync(await f.arrayBuffer());const names=Object.keys(z.files).filter(n=>re.test(n)).sort();let out='';for(const n of names){const x=await z.file(n).async('string');out+=x.replace(/<\/(hp:p|w:p)>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"')+'\n'}return out}
 async function pdfText(f){if(!window.pdfjsLib){await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')}
@@ -1007,6 +1033,43 @@ spec은 핵심 과업과 사양을 4~10개로 정리하세요.`;
   }finally{run.disabled=!TW.files.length;$('twStop').hidden=true;TW.ctl=null}
 });
 twDraw();
+
+/* ===== 공급자 정보 자동 입력 ===== */
+const VD={files:[],ctl:null};
+function vdDraw(){$('vdList').innerHTML=VD.files.map((f,i)=>`<span>${twImg(f)?'🖼':'📄'} ${esc(f.name||'붙여넣은 캡처')}<button type="button" data-vddel="${i}" aria-label="빼기">✕</button></span>`).join('');$('vdRun').disabled=!VD.files.length}
+function vdAdd(list){for(const f of list){if(/\.hwp$/i.test(f.name||'')){toast('HWP 파일은 읽을 수 없습니다. PDF·HWPX로 저장하거나 캡처해 붙여넣어 주세요');continue}VD.files.push(f)}vdDraw()}
+$('vdFiles').addEventListener('change',e=>{vdAdd([...e.target.files]);e.target.value=''});
+{const z=$('vdDrop');z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});z.addEventListener('dragleave',()=>z.classList.remove('over'));z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');vdAdd([...e.dataTransfer.files])})}
+$('vdList').addEventListener('click',e=>{const b=e.target.closest('[data-vddel]');if(!b)return;VD.files.splice(+b.dataset.vddel,1);vdDraw()});
+$('vdStop').addEventListener('click',()=>VD.ctl?.abort());
+function vdSet(o){const done=[];const set=(k,v,lab)=>{v=String(v??'').trim();if(!v)return;S.f[k]=v;const el=$(k);if(el)el.value=v;done.push(lab)};
+  set('vName',o.name,'상호');set('vRep',o.rep,'대표자');set('vBiz',o.biz,'사업자등록번호');if(['법인','개인','단체','기타'].includes(o.kind))set('vKind',o.kind,'사업자 구분');
+  set('vAddr',o.addr,'주소');set('vTel',o.tel,'전화');set('vMobile',o.mobile,'휴대전화');set('vMail',o.email,'이메일');set('vBank',o.bank,'은행');set('vHolder',o.holder,'예금주');set('vAcct',o.acct,'계좌번호');
+  render();return done}
+function vdGuess(t0){const o={};const t=t0.replace(/([가-힣()])[ ](?=[가-힣()])/g,'$1');const bz=t.match(/\b(\d{3})\s*-\s*(\d{2})\s*-\s*(\d{5})\b/);if(bz)o.biz=`${bz[1]}-${bz[2]}-${bz[3]}`;
+  const m=t.match(/\b01[016789]-?\d{3,4}-?\d{4}\b/);if(m)o.mobile=m[0];const tl=t.match(/\b0(2|[3-6]\d|70)-\d{3,4}-\d{4}\b/);if(tl)o.tel=tl[0];
+  const em=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(em)o.email=em[0];const nm=t.match(/(?:상호|법인명(?:\(단체명\))?)\s*[:：]?\s*([^\n]{2,40})/);if(nm)o.name=nm[1].trim();
+  const rp=t.match(/(?:대표자|성명)\s*[:：]?\s*([가-힣]{2,5})/);const ad=t0.match(/(?:사\s*업\s*장\s*소\s*재\s*지|주\s*소)\s*[:：]\s*([^\n]{5,80})/);if(ad)o.addr=ad[1].trim();if(rp)o.rep=rp[1];if(/법인사업자|법인등록번호/.test(t))o.kind='법인';else if(/일반과세자|간이과세자|개인사업자/.test(t))o.kind='개인';return o}
+$('vdRun').addEventListener('click',async()=>{const run=$('vdRun'),msg=$('vdMsg');run.disabled=true;msg.style.color='';msg.textContent='서류를 읽는 중…';
+  try{const docs=VD.files.filter(f=>!twImg(f)),imgs=VD.files.filter(twImg);let text='';
+    for(const f of docs){try{text+=`\n[${f.name}]\n`+(await fileText(f)).replace(/[ \t]+/g,' ')}catch(e){toast(`${f.name} 파일을 읽지 못했습니다`)}}
+    text=text.slice(0,30000);
+    if(!TW.sample){const d=vdSet(vdGuess(text));msg.textContent=d.length?`글자에서 찾은 값(${d.join(', ')})을 넣었습니다. 나머지는 직접 확인해 주세요.`:(imgs.length?'이 화면에서는 이미지를 읽을 수 없습니다. Claude 화면의 앱에서 자동 입력할 수 있습니다.':'찾은 정보가 없습니다.');return}
+    const maxI=TW.lim?.images?.maxCount||0;const useImgs=maxI?imgs.slice(0,maxI):[];
+    if(!text.trim()&&!useImgs.length){msg.textContent='읽을 수 있는 내용이 없습니다.';return}
+    const prompt=`아래는 공급업체의 사업자등록증·견적서·통장사본 등입니다${useImgs.length?'(첨부 이미지 포함)':''}. 계약서에 쓸 공급자 기본 정보를 뽑아 주세요. 서류에 없는 값은 빈 문자열로 두고 지어내지 마세요. 발주처(국립순천대학교 등) 정보는 공급자가 아니므로 제외하세요.
+사업자등록번호는 000-00-00000 형식, 전화번호는 하이픈 포함, kind는 법인사업자면 "법인", 개인사업자(일반·간이과세자)면 "개인".
+
+[서류 글자]
+${text||'(글자 없음 — 이미지 참고)'}
+
+JSON 하나로만 답하세요: {"name":"상호","rep":"대표자","biz":"사업자등록번호","kind":"법인|개인|단체|기타","addr":"사업장 소재지","tel":"전화","mobile":"휴대전화","email":"이메일","bank":"은행명","holder":"예금주","acct":"계좌번호"}`;
+    VD.ctl=new AbortController();$('vdStop').hidden=false;msg.textContent='Claude가 공급자 정보를 읽는 중… (20~40초)';
+    const r=await TW.sample.json(prompt,{signal:VD.ctl.signal,images:useImgs.length?useImgs:undefined,modelTier:'default'});
+    const d=vdSet(r||{});msg.style.color='#1b7a5a';msg.textContent=d.length?`${d.join(', ')}을(를) 채웠습니다. 서류와 맞는지 확인해 주세요.`:'서류에서 공급자 정보를 찾지 못했습니다.';
+  }catch(e){const code=e?.code;msg.style.color='#d9480f';msg.textContent=code==='cancelled'?'중지했습니다.':code==='not_granted'||code==='sampling_disabled'?'Claude 사용이 허용되지 않아 자동 입력을 할 수 없습니다.':code==='rate_limited'?'요청이 많습니다. 잠시 뒤 다시 눌러 주세요.':'자동 입력에 실패했습니다. 다시 눌러 주세요.'}
+  finally{run.disabled=!VD.files.length;$('vdStop').hidden=true;VD.ctl=null}});
+vdDraw();
 
 /* ===== 시작 ===== */
 function start(d){if(d&&d.f){let acct='';try{acct=JSON.parse(localStorage.getItem(KEY)||'{}').f?.vAcct||''}catch(e){}restore(d);if(!S.f.vAcct)S.f.vAcct=acct}else{try{restore(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}}fillForm();render()}
