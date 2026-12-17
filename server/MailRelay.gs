@@ -32,7 +32,7 @@ function me_() { return Session.getEffectiveUser().getEmail().toLowerCase(); }
 function addr_(s) { const m = String(s || '').match(/<([^>]+)>/); return (m ? m[1] : String(s || '')).trim().toLowerCase(); }
 
 function doGet() {
-  return out_({ ok: true, app: APP_ID, role: 'mail', ver: 3, from: me_(), quota: MailApp.getRemainingDailyQuota() });
+  return out_({ ok: true, app: APP_ID, role: 'mail', ver: 4, from: me_(), quota: MailApp.getRemainingDailyQuota() });
 }
 
 function doPost(e) {
@@ -42,6 +42,7 @@ function doPost(e) {
     if (q.action === 'mail') return out_(send_(q));
     if (q.action === 'sent') return out_(sent_(q));
     if (q.action === 'att') return out_(att_(q));
+    if (q.action === 'probe') { const me = me_(); return out_({ ok: true, me, items: regAll_().slice(0, 5).map(r => ({ subject: r.subject, to: r.to, at: r.at, id: r.id, core: core_(r), msgs: probe_(r, me) })) }); }
     if (q.action === 'hide') { P_().deleteProperty('m_' + String(q.id || '')); return out_({ ok: true }); }
     throw new Error('알 수 없는 요청입니다');
   } catch (err) {
@@ -88,10 +89,20 @@ function replyMsgs_(r, me) {
   if (to.length) {
     const d = Utilities.formatDate(new Date(r.at - 86400000), 'Asia/Seoul', 'yyyy/MM/dd');
     try {
-      GmailApp.search('from:(' + to.join(' OR ') + ') after:' + d + ' -in:trash', 0, 30).forEach(t => t.getMessages().forEach(m => { if (!seen[m.getId()] && isReply_(r, m, me)) { seen[m.getId()] = 1; out.push(m); } }));
+      GmailApp.search('from:(' + to.join(' OR ') + ') after:' + d + ' in:anywhere -in:trash', 0, 30).forEach(t => t.getMessages().forEach(m => { if (!seen[m.getId()] && isReply_(r, m, me)) { seen[m.getId()] = 1; out.push(m); } }));
     } catch (e) { }
   }
   return { th, msgs: out };
+}
+/* 점검용: 받는 사람과 주고받은 최근 메일(회신으로 판단하지 못한 것 포함) */
+function probe_(r, me) {
+  const to = (r.to || []).filter(String), out = [];
+  if (!to.length) return out;
+  const d = Utilities.formatDate(new Date(r.at - 86400000), 'Asia/Seoul', 'yyyy/MM/dd');
+  try {
+    GmailApp.search('(from:(' + to.join(' OR ') + ') OR to:(' + to.join(' OR ') + ')) after:' + d + ' in:anywhere', 0, 10).forEach(t => t.getMessages().forEach(m => out.push({ from: m.getFrom(), to: m.getTo(), subject: m.getSubject(), at: m.getDate().getTime(), thread: t.getId(), labels: t.getLabels().map(l => l.getName()), inInbox: t.isInInbox(), match: isReply_(r, m, me) })));
+  } catch (e) { out.push({ error: String(e) }); }
+  return out;
 }
 
 /* 회신 확인: 앱에서 보낸 메일마다 상대방이 보낸 회신을 모읍니다(같은 대화 + 받은편지함에서 제목이 맞는 메일) */
@@ -103,7 +114,7 @@ function sent_(q) {
     {
       got.msgs.forEach(m => {
         o.replies.push({ url: 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(me) + '#all/' + m.getThread().getId(),
-          mid: m.getId(), from: m.getFrom(), at: m.getDate().getTime(), unread: m.isUnread(),
+          mid: m.getId(), from: m.getFrom(), at: m.getDate().getTime(), unread: m.isUnread(), spam: m.isInSpam(),
           text: String(m.getPlainBody() || '').replace(/\r/g, '').split(/\n\s*(?:-----Original Message-----|-----원본 메시지-----|On .+wrote:|.+님이 작성:|.+작성:\s*$)/m)[0].trim().slice(0, 600),
           atts: m.getAttachments({ includeInlineImages: false }).map((a, i) => ({ i, name: a.getName(), size: a.getSize() }))
         });
