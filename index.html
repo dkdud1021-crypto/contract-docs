@@ -188,6 +188,10 @@ label input:focus,label select:focus,label textarea:focus{outline:0;border-color
 .btn:hover{background:#eef3fb;border-color:#9fb9e6}
 .btn.x{width:26px;padding:0}
 .stage-only{display:none}
+#left{display:flex;overflow:hidden!important}.lcont{flex:1;min-width:0;overflow-y:auto;position:relative}
+.ltabs{flex:none;width:30px;overflow-y:auto;background:#e8ecf2;border-right:1px solid #d3d9e2;padding:32px 0 8px;display:flex;flex-direction:column;gap:3px;scrollbar-width:none}
+.ltabs button{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-1px;border:1px solid #cbd3df;border-right:0;border-radius:5px 0 0 5px;background:#f6f8fb;color:#4a5568;font-size:11.5px;padding:8px 0;margin-left:4px;cursor:pointer;line-height:1;font-family:inherit;white-space:nowrap}
+.ltabs button:hover{background:#fff;color:#1b5fd1}.ltabs button.on{background:#fff;color:#1b5fd1;font-weight:700;border-color:#9fb9e6;margin-left:2px;box-shadow:-2px 0 0 #1b5fd1 inset}
 body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[data-stage=balance] .s-balance{display:block}
 #toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);padding:8px 14px;border-radius:3px;background:#333;color:#fff;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
 #toast.on{opacity:1}
@@ -198,7 +202,8 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
  body{height:auto;overflow:auto}
  .body{display:block}
  .split{display:none}
- #left{border-right:0;max-height:none}
+ #left{border-right:0;max-height:none;display:block;overflow:visible!important}
+ .ltabs{display:none}.lcont{overflow:visible}
  .work{min-height:70vh}
  .pv{max-height:80vh!important}
  .pnav,.pnshow{display:none!important}
@@ -324,7 +329,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 </div>
 
 <div class="body">
-<aside id="left" aria-label="입력 작업 창">
+<aside id="left" aria-label="입력 작업 창"><nav class="ltabs" id="ltabs" aria-label="입력 항목 바로가기"></nav><div class="lcont" id="lcont">
   <div class="panehd"><span>입력 작업 창</span><span id="orgAccName" style="font-weight:400;color:#666">산학협력단 회계</span></div>
 
   <div id="univNotice" class="notice" hidden>대학회계(글로컬) 양식이 아직 등록되지 않았습니다. 지금은 산학협력단 서식에 대학회계 발주기관 정보만 바꿔 넣어 만들고, 모든 서류에 '양식 확인 필요' 표시가 붙습니다.</div>
@@ -495,7 +500,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   </details>
 
 
-</aside>
+</div></aside>
 <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="입력 영역 너비 조절" tabindex="0" title="끌어서 너비 조절 · 두 번 누르면 원래대로"></div>
 <section class="work">
   <div class="ruler" aria-hidden="true"></div>
@@ -1450,7 +1455,12 @@ const framed=h=>{const i=h.indexOf('<h1');if(i<0)return h;let j=h.lastIndexOf('<
 const pagesRaw=(c,ids)=>docsNow(c).filter(d=>ids?ids.includes(d.id):isSel(d,c)).flatMap(d=>d.r(c).split('<!--PB-->').map((h,i)=>({t:tt(d,c),id:d.id,k:d.id+'#'+i,st:d.st||'',h:d.frame?framed(h):h})));
 const pages=(c,ids)=>pagesRaw(c,ids).map(p=>{const e=S.edits&&S.edits[UK()+'|'+p.k];return e?{...p,h:e,ed:1}:p});
 let tm;
-function render(){
+const LT={sig:''};
+function ltCards(){return [...document.querySelectorAll('#lcont > section.card, #lcont > details.card')].filter(x=>x.offsetParent!==null)}
+function ltName(x){const h=x.querySelector(':scope>summary')||x.querySelector('h2');if(!h)return '';let t='';h.childNodes.forEach(n=>{if(n.nodeType===3)t+=n.textContent});return t.trim().replace(/\s*\(.*$/,'')}
+function ltDraw(){const cs=ltCards(),sig=cs.map(ltName).join('|');if(sig!==LT.sig){LT.sig=sig;$('ltabs').innerHTML=cs.map((x,i)=>`<button type="button" data-lt="${i}" title="${esc(ltName(x))}">${esc(ltName(x))}</button>`).join('')}ltOn()}
+function ltOn(){const cs=ltCards(),L=$('lcont'),t=L.scrollTop+40;let k=0;cs.forEach((x,i)=>{if(x.offsetTop<=t)k=i});if(L.scrollTop+L.clientHeight>=L.scrollHeight-4)k=cs.length-1;document.querySelectorAll('#ltabs [data-lt]').forEach(b=>b.classList.toggle('on',+b.dataset.lt===k))}
+function render(){setTimeout(()=>{try{ltDraw()}catch(e){}},0);
   if(isAnchor()){const c0=curCalc(),k=ANC_CAT(c0),a=c0.amt||0;if(a){const rec=ANC_CEN(c0)?'중앙구매':(k==='용역'||k==='공사')&&a>=5000000?'자체계약':'승낙사항';const key=k+':'+rec;if(S.akey!==key){if(S.akey&&S.f.cMode!==rec){S.f.cMode=rec;S.sel={};setTimeout(()=>toast(`앵커사업 기준에 따라 계약 방식을 '${ancModeLabels(c0)[rec]}'(으)로 바꿨습니다`),0)}S.akey=key}}}
   syncModes();const c=calc(S.f,ORG());
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(S.f.cMode||'중앙구매'))));
@@ -1478,7 +1488,7 @@ function fit(){if(typeof pnDraw==='function')pnDraw();const w=$('pv').clientWidt
   v.classList.toggle('multi',n>1);v.style.setProperty('--cols',n);v.style.transform=`scale(${s})`;v.style.width=W+'px';v.style.marginLeft=`${Math.max(0,(w-W*s)/2)}px`;v.style.marginRight=`${-W*(1-s)}px`;v.style.marginBottom=`${-(v.scrollHeight*(1-s))}px`;trackPage()}
 function markMenu(){const tab=document.body.dataset.tab||'stage';document.querySelectorAll('.menu>button').forEach(b=>b.classList.toggle('on',tab==='stage'?b.dataset.stage===S.stage:b.dataset.tab===tab))}
 function pnDraw(){const pgs=[...document.querySelectorAll('#pvw .pg')];let last='';const it=[];pgs.forEach((g,i)=>{const id=g.dataset.id;if(id===last&&i)return;last=id;const tx=(g.querySelector('.formno')||{}).textContent||'';const m=tx.match(/【\s*(서식\s*\d+)\s*】/)||tx.match(/\[(별지\s*제?\s*\d+호\s*서식)\]/)||tx.match(/(별지\s*제?\s*\d+호\s*서식)/)||tx.match(/\[(별표\s*\d+)\]/);
-    it.push(`<li data-pi="${i}" title="${esc(g.dataset.t||'')}"><b>${m?esc(m[1].replace(/\s+/g,' ').replace('서식 ','')):'·'}</b><span>${esc(g.dataset.t||'')}</span></li>`)});
+    it.push(`<li data-pi="${i}" title="${esc(g.dataset.t||'')}"><b>${m?esc(m[1].replace(/\s+/g,' ').replace(/별지 ?제? ?(\d+)호 ?서식/,'별지$1').replace('서식 ','')):'·'}</b><span>${esc(g.dataset.t||'')}</span></li>`)});
   $('pnList').innerHTML=it.join('')||'<li style="color:#888;cursor:default">서류 없음</li>';$('pnCnt').textContent=it.length?it.length+'종':''}
 $('pnList').addEventListener('click',e=>{const li=e.target.closest('[data-pi]');if(!li)return;const g=document.querySelectorAll('#pvw .pg')[+li.dataset.pi];if(g)$('pv').scrollTo({top:g.offsetTop*ZS-8,behavior:'smooth'})});
 const pnSet=h=>{$('pnav').hidden=h;$('pnShow').hidden=!h;try{localStorage.setItem('contractDocsApp.pnav',h?'0':'1')}catch(e){}fit()};
@@ -1676,6 +1686,8 @@ spec은 핵심 과업과 사양을 4~10개로 정리하세요.`;
 });
 twDraw();
 
+$('ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;const x=ltCards()[+b.dataset.lt];if(!x)return;if(x.tagName==='DETAILS')x.open=true;const L=$('lcont');L.scrollTo({top:x.offsetTop-30,behavior:'smooth'})});
+$('lcont').addEventListener('scroll',()=>ltOn(),{passive:true});document.addEventListener('toggle',()=>setTimeout(ltOn,0),true);
 /* ===== 공급자 저장·검색 ===== */
 const SK='contractDocsApp.suppliers',VKEYS=['vName','vRep','vBiz','vKind','vTel','vMobile','vMail','vAddr','vBank','vHolder','vAcct'];
 const sLoad=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return[]}};
@@ -1877,8 +1889,8 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.30.0',APP_DATE='2026.12.17';
-const APP_LOG=['1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+const APP_VER='1.31.0',APP_DATE='2026.12.17';
+const APP_LOG=['1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
