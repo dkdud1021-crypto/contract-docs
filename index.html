@@ -129,6 +129,10 @@ body.resizing .pv{pointer-events:none}
 .pg::before,.pg::after{content:"";position:absolute;width:14px;height:14px;border:solid #b8b8b8;top:50px;left:54px;border-width:0 1px 1px 0}
 .pg::after{left:auto;right:54px;border-width:0 0 1px 1px}
 .status{display:flex;align-items:center;gap:0;height:24px;flex:none;background:#f0f0f0;border-top:1px solid #d6d6d6;font-size:12px;color:#444;overflow:hidden;white-space:nowrap}
+.status .ver{margin-left:auto;border-right:0;border-left:1px solid #d6d6d6;color:#1b5fd1;font-weight:600}
+.vinfo{flex-direction:column;justify-content:center;min-width:250px;padding:0 10px;font-size:12px;color:#444}
+.vinfo b{color:#1b3f7a}
+.vinfo ul{margin:2px 0 0;padding-left:16px;max-height:44px;overflow:auto;color:#666}
 .status span{padding:0 10px;border-right:1px solid #d6d6d6}
 input[hidden],[hidden]{display:none!important}
 /* 과업지시서 자동 작성 */
@@ -241,6 +245,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
       <label class="big"><svg viewBox="0 0 32 32"><path d="M3 9h10l2 2h14v16H3z" fill="#f2b33d"/><path d="M3 13h26v14H3z" fill="#f7c95e"/></svg>입력값<br>불러오기<input type="file" id="loadJson" accept=".json" hidden></label>
     </div>
     <div class="grp vault"><div class="vhd">보관함 <span id="vaultCount"></span></div><div id="vaultList" class="vlist"></div></div>
+    <div class="grp vinfo"><div><b>계약서류 일괄생성기</b> <span id="appVer2"></span></div><ul id="appLog"></ul></div>
     <div class="rnote">보관함은 이 기기 브라우저에 저장됩니다. 다른 기기로 옮길 때는 '입력값 저장' 파일을 쓰세요.</div>
   </div>
   <div class="rp rp-batch">
@@ -468,7 +473,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   <div class="pv" id="pv"><div class="pvw" id="pvw"></div></div>
 </section>
 </div>
-<div class="status"><span id="stPage">1/1쪽</span><span id="stageTitle">계약체결 서류</span><span id="stAcc">산학협력단 회계 › 창업지원단 › 중앙구매(표준계약)</span><span>저장: 이 기기 브라우저</span></div>
+<div class="status"><span id="stPage">1/1쪽</span><span id="stageTitle">계약체결 서류</span><span id="stAcc">산학협력단 회계 › 창업지원단 › 중앙구매(표준계약)</span><span>저장: 이 기기 브라우저</span><span class="ver" id="appVer" title="앱 버전"></span></div>
 <div class="mdl" id="mailDlg" hidden role="dialog" aria-modal="true" aria-labelledby="mailTitle">
  <div class="mbox">
   <div class="mhd"><span id="mailTitle">용역사에 계약 서류 이메일 보내기</span><button type="button" id="mailClose" aria-label="닫기">✕</button></div>
@@ -1268,6 +1273,12 @@ $('mDraft').addEventListener('click',()=>mailCall('create_draft'));
 $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($('mTo').value).join(', ');if(!to)return mailCall('send_message');
   if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=`정말 보내기 → ${to}`;setTimeout(()=>{b.dataset.arm='';b.textContent='바로 보내기'},5000);return}
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
+
+/* ===== 버전 ===== */
+const APP_VER='1.19.0',APP_DATE='2026.12.17';
+const APP_LOG=['1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+$('appVer').textContent=`v${APP_VER}`;$('appVer').title=`앱 버전 ${APP_VER} (${APP_DATE})`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
+$('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
 /* ===== 시작 ===== */
 function start(d){if(d&&d.f){let acct='';try{acct=JSON.parse(localStorage.getItem(KEY)||'{}').f?.vAcct||''}catch(e){}restore(d);if(!S.f.vAcct)S.f.vAcct=acct}else{try{restore(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}}fillForm();render()}
