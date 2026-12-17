@@ -119,11 +119,19 @@ body.resizing .pv{pointer-events:none}
 #left{border-right:1px solid #dcdcdc;background:#fafafa;overflow-y:auto;min-height:0}
 .panehd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 10px;background:#eef1f5;border-bottom:1px solid #dcdcdc;font-size:12px;font-weight:600;color:#444}
 .work{display:flex;flex-direction:column;min-height:0;background:#e9e9e9}
+.pvrow{flex:1;display:flex;min-height:0}.pvrow .pv{min-width:0}
+.pnav{flex:none;width:196px;overflow:auto;background:#f4f4f4;border-right:1px solid #d6d6d6;font-size:12px}.pnav[hidden]{display:none}
+.pnh{position:sticky;top:0;background:#f4f4f4;padding:7px 8px;font-weight:700;color:#333;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:4px}.pnh span{font-weight:400;color:#1b5fd1}.pnh button{margin-left:auto;border:0;background:none;cursor:pointer;color:#666;font-size:12px}
+.pnav ol{list-style:none;margin:0;padding:4px 0}.pnav li{display:flex;gap:6px;padding:5px 8px;cursor:pointer;line-height:1.35;border-left:3px solid transparent;color:#333}.pnav li:hover{background:#e6eefc}.pnav li.on{background:#dfe9fb;border-left-color:#1b5fd1;color:#0f3d8f;font-weight:600}
+.pnav li b{flex:none;min-width:3.6em;color:#1b5fd1;font-weight:600}.pnav li span{min-width:0}
+.pnshow{flex:none;writing-mode:vertical-rl;border:0;border-right:1px solid #d6d6d6;background:#f4f4f4;cursor:pointer;font-size:12px;color:#555;padding:8px 3px}
 .ruler{height:20px;flex:none;background:#f7f7f7 repeating-linear-gradient(90deg,#b5b5b5 0 1px,transparent 1px 37.8px) bottom/100% 6px no-repeat;border-bottom:1px solid #d6d6d6}
 .pv{flex:1;overflow:auto;padding:16px 12px;background:#e9e9e9;max-height:none!important;border-radius:0}
 .pvw{transform-origin:top left;margin:0 auto}
 .zb{width:22px;height:22px;border:1px solid #c8c8c8;background:#fff;border-radius:2px;cursor:pointer;font-size:14px;line-height:1;padding:0;color:#333}.zb:hover{background:#eef3fc}
 #pvw.multi{display:grid;grid-template-columns:repeat(var(--cols),794px);gap:16px;align-items:start}#pvw.multi .pg{margin:0}
+body.rsz,body.rsz *{user-select:none!important;cursor:inherit}
+.pg.eded::before{content:'직접 고친 서식 · 입력값 자동 반영 안 됨';position:absolute;top:8px;right:12px;font:11px/1.4 sans-serif;color:#b06000;background:#fff4dc;border:1px solid #f0c060;padding:1px 6px;border-radius:2px}
 .pg{width:794px;min-height:1123px;background:#fff;color:#000;margin:0 auto 16px;padding:64px 68px;box-shadow:0 0 0 1px #cfcfcf,0 2px 6px rgba(0,0,0,.12);position:relative}
 .hl .pv .fv{background:#fff3b8;box-shadow:inset 0 -1px 0 #e8c64a}
 .hl .pv .fv.flash{animation:fvf 1.2s ease}
@@ -193,6 +201,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
  #left{border-right:0;max-height:none}
  .work{min-height:70vh}
  .pv{max-height:80vh!important}
+ .pnav,.pnshow{display:none!important}
  .menu{overflow-x:auto}
  label input,label select,label textarea,.row input{font-size:16px;height:34px;min-height:34px}
 }
@@ -290,7 +299,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   <span class="sep"></span>
   <select id="edFont" aria-label="글꼴" title="글꼴"><option value="">글꼴</option><option>휴먼명조</option><option>함초롬바탕</option><option>한컴바탕</option><option>바탕</option><option>맑은 고딕</option><option>돋움</option><option>굴림</option><option>휴먼고딕</option><option>HY헤드라인M</option><option>HY견고딕</option><option>한양신명조</option></select>
   <select id="edSize" aria-label="글자 크기" title="글자 크기" style="width:64px"><option value="">크기</option><option>8</option><option>9</option><option>10</option><option>10.5</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>18</option><option>20</option><option>22</option><option>24</option><option>26</option><option>28</option></select><span>pt</span>
-  <select id="edSpace" aria-label="자간" title="자간(%)" style="width:74px"><option value="">자간</option><option value="-10">-10%</option><option value="-8">-8%</option><option value="-5">-5%</option><option value="-3">-3%</option><option value="0">0%</option><option value="3">3%</option><option value="5">5%</option><option value="10">10%</option><option value="20">20%</option><option value="50">50%</option></select>
+  <select id="edSpace" aria-label="자간" title="자간(%)" style="width:74px"><option value="">자간</option><option value="-10">-10%</option><option value="-8">-8%</option><option value="-5">-5%</option><option value="-3">-3%</option><option value="0">0%</option><option value="3">3%</option><option value="5">5%</option><option value="10">10%</option><option value="20">20%</option><option value="50">50%</option></select><select id="edLine" aria-label="줄 간격" title="줄 간격(배)" style="width:70px"><option value="">줄간격</option><option>1.0</option><option>1.2</option><option>1.4</option><option>1.6</option><option>1.8</option><option>2.0</option><option>2.4</option><option>3.0</option></select><select id="edPad" aria-label="표 칸 여백" title="표 칸 안쪽 여백" style="width:74px"><option value="">칸 여백</option><option value="0">0</option><option value="2">2px</option><option value="4">4px</option><option value="6">6px</option><option value="8">8px</option><option value="12">12px</option></select>
   <span class="sep"></span>
   <button class="tb ec" type="button" data-cmd="bold" title="진하게 (Ctrl+B)"><b>가</b></button>
   <button class="tb ec" type="button" data-cmd="italic" title="기울임 (Ctrl+I)"><i style="font-family:serif">가</i></button>
@@ -308,6 +317,9 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   <button class="tb ec" type="button" data-cmd="undo" title="되돌리기 (Ctrl+Z)">↶</button>
   <button class="tb ec" type="button" data-cmd="redo" title="다시 실행 (Ctrl+Y)">↷</button>
   <span class="sep"></span>
+  <button class="tb ec" type="button" data-tbl="rowA" title="표: 위에 줄 추가">줄↑+</button><button class="tb ec" type="button" data-tbl="rowB" title="표: 아래에 줄 추가">줄↓+</button><button class="tb ec" type="button" data-tbl="rowD" title="표: 이 줄 삭제">줄−</button><button class="tb ec" type="button" data-tbl="colL" title="표: 왼쪽에 칸 추가">칸←+</button><button class="tb ec" type="button" data-tbl="colR" title="표: 오른쪽에 칸 추가">칸→+</button><button class="tb ec" type="button" data-tbl="colD" title="표: 이 칸(세로줄) 삭제">칸−</button>
+  <span class="sep"></span>
+  <button class="tb" type="button" id="edReset" title="직접 고친 서류를 원래 서식으로 되돌리기">원래 서식</button>
   <span id="edHint" style="color:#888">'문서 편집'을 누르면 오른쪽 서류를 직접 고칠 수 있습니다.</span>
 </div>
 
@@ -487,10 +499,10 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 <div class="split" id="split" role="separator" aria-orientation="vertical" aria-label="입력 영역 너비 조절" tabindex="0" title="끌어서 너비 조절 · 두 번 누르면 원래대로"></div>
 <section class="work">
   <div class="ruler" aria-hidden="true"></div>
-  <div class="pv" id="pv"><div class="pvw" id="pvw"></div></div>
+  <div class="pvrow"><nav class="pnav" id="pnav" aria-label="서식 목록"><div class="pnh">서식 목록 <span id="pnCnt"></span><button type="button" id="pnHide" title="목록 숨기기">◂</button></div><ol id="pnList"></ol></nav><button type="button" class="pnshow" id="pnShow" title="서식 목록 보이기" hidden>▸ 서식 목록</button><div class="pv" id="pv"><div class="pvw" id="pvw"></div></div></div>
 </section>
 </div>
-<div class="status"><span id="stPage">1/1쪽</span><span id="stageTitle">계약체결 서류</span><span id="stAcc">산학협력단 회계 › 창업지원단 › 중앙구매(표준계약)</span><span>저장: 이 기기 브라우저</span><span class="ver" id="appVer" title="앱 버전"></span></div>
+<div class="status"><span id="stPage">1/1쪽</span><span id="stageTitle">계약체결 서류</span><span id="stAcc">산학협력단 회계 › 창업지원단 › 중앙구매(표준계약)</span><span>저장: 이 기기 브라우저</span></div>
 <div class="mdl" id="mailDlg" hidden role="dialog" aria-modal="true" aria-labelledby="mailTitle">
  <div class="mbox">
   <div class="mhd"><span id="mailTitle">용역사에 계약 서류 이메일 보내기</span><button type="button" id="mailClose" aria-label="닫기">✕</button></div>
@@ -691,7 +703,7 @@ const DOC_CSS=`
 .k-aacc h1{${f('hm',22,1)};letter-spacing:.1em}
 .k-aacc .hd{${f('hm',13,1)};letter-spacing:-.03em}.k-aacc .agree{${f('hm',13)};margin-top:18px}
 .k-aacc .al{padding-left:20px}.k-aacc .note{${f('hm',12)}}
-.doc .asig3{margin:10px 0 0 22%;line-height:2;${f('hm',12)}}.doc .asig3 .ind{display:inline-block;width:2em}.asig3 .r{display:flex;padding-left:2em}.asig3 .r .k{flex:none;width:7.2em;text-align:left!important;white-space:nowrap}.asig3 .r .cn{flex:none;margin:0 .4em}.asig3 .r .v{flex:1;min-width:0;text-align:left!important}.asig3>div{text-align:left!important}.asig2>div{padding-left:6.6em;text-indent:-6.6em}.asig2 .lb{text-indent:0}.asig>div{padding-left:5.2em;text-indent:-5.2em}
+.doc .asig3{margin:10px 0 0 22%;line-height:2;${f('hm',12)}}.doc .asig3 .ind{display:inline-block;width:2em}.asig3 .r{display:flex;padding-left:2em}.asig3 .r .k{flex:none;width:7.2em;text-align:left!important;white-space:nowrap}.asig3 .r .cn{flex:none;margin:0 .4em}.asig3 .r .v{flex:1;min-width:0;text-align:left!important}.asig3>div{text-align:left!important}.doc .kv{display:grid;grid-template-columns:max-content auto minmax(0,1fr);column-gap:.3em;row-gap:0;align-items:baseline}.kv>.k{white-space:nowrap}.kv>.v{text-align:left!important;min-width:0}.kv>.full{grid-column:1/-1}
 .k-acon,.k-acon td,.k-acon th,.k-acon p{${f('gc',12)}}
 .k-acon h1{${f('hm',15)};letter-spacing:.5em;font-size:20pt}
 .k-acon th{background:#fff;white-space:nowrap;letter-spacing:.15em}.k-acon .stmt{${f('gc',13)};letter-spacing:-.06em}
@@ -720,6 +732,8 @@ const DOC_CSS=`
 /* 앵커 매뉴얼 공통: 서식번호·귀하 */
 .k-aacc .formno,.k-acon .formno,.k-acc2 .formno,.k-aint .formno,.k-abond .formno,.k-atax .formno,.k-aseal .formno,.k-asd .formno,.k-aadv .formno,.k-ains .formno,.k-acs .formno{${f('hm',13)}}
 .doc.k-aint .to,.doc.k-abond .to,.doc.k-aseal .to,.doc.k-asd .to,.doc.k-aadv .to,.doc.k-acs .to,.doc.k-atax .to{${f('hyh',15,1)};letter-spacing:-.1em;text-align:left;padding-left:0;margin-top:40px}
+/* 앵커 매뉴얼: 귀하는 쪽 아래 */
+.doc.k-aint,.doc.k-abond,.doc.k-aseal,.doc.k-asd,.doc.k-aadv,.doc.k-acs,.doc.k-x26,.doc.k-x27,.doc.k-x39,.doc.k-x56,.doc.k-x34{display:flex;flex-direction:column;min-height:960px}.doc.k-aint>.to,.doc.k-abond>.to,.doc.k-aseal>.to,.doc.k-asd>.to,.doc.k-aadv>.to,.doc.k-acs>.to,.doc.k-x26>.to,.doc.k-x27>.to,.doc.k-x39>.to,.doc.k-x56>.to,.doc.k-x34>.to{margin-top:auto!important;padding-top:28px}
 /* 앵커 지출서식 추가 */
 .k-x26 .formno,.k-x27 .formno,.k-x36 .formno,.k-x39 .formno,.k-x41 .formno,.k-x56 .formno,.k-x57 .formno,.k-x33 .formno,.k-x34 .formno,.k-x35 .formno,.k-x51 .formno,.k-x52 .formno,.k-x53 .formno,.k-x54 .formno,.k-xck .formno{${f('hm',13)}}
 .doc.k-x26 .to,.doc.k-x27 .to,.doc.k-x39 .to,.doc.k-x56 .to,.doc.k-x34 .to,.doc.k-x51 .to{${f('hyh',15,1)};letter-spacing:-.1em;text-align:left;padding-left:0;margin-top:40px}
@@ -984,11 +998,12 @@ const aW=n=>n?`<span class="fv">금${kor(n)}원정(￦${won(n)})</span>`:'금 &n
 const aDate=v=>pd(v)?`<span class="fv">${dDot(v,false)}</span>`:'202&nbsp; .&nbsp;&nbsp;&nbsp; .&nbsp;&nbsp;&nbsp; .';
 const aTK=c=>fv(c.o.toK||'국립순천대학교 산단회계 분임계약관');
 const aTJ=c=>fv(c.o.toJ||'국립순천대학교 산단회계 분임재무관');
-const aSignDot=c=>`<div class="asig"><div>· 상호명 : ${blank(c.vName,14)}</div><div>· 사업자등록번호 : ${blank(c.vBiz,12)}</div><div>· 주 &nbsp;소 : ${blank(c.vAddr,20)}</div><div>· 대표자 : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
-const aSignBiz=c=>`<div class="asig2"><div><span class="lb">상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호</span> : ${blank(c.vName,14)}</div><div><span class="lb">사업자번호</span> : ${blank(c.vBiz,12)}</div><div><span class="lb">주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소</span> : ${blank(c.vAddr,20)}</div><div><span class="lb">대 &nbsp;표 &nbsp;자</span> : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
-const aSignOrg=c=>`<div class="asig2"><div><span class="lb">기 관 명</span> : ${blank(c.vName,14)}</div><div><span class="lb">주 &nbsp;&nbsp;&nbsp; 소</span> : ${blank(c.vAddr,20)}</div><div><span class="lb">대 표 자</span> : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
+const kvP=(t,cls='')=>`<div class="kv ${cls}">${t.split('<br>').map(x=>{const i=x.indexOf(' : ');return i<0?`<span class="full">${x}</span>`:`<span class="k">${x.slice(0,i)}</span><span class="cn">:</span><span class="v">${x.slice(i+3)}</span>`}).join('')}</div>`;
+const aSignDot=c=>`<div class="asig">${kvP(`· 상호명 : ${blank(c.vName,14)}<br>· 사업자등록번호 : ${blank(c.vBiz,12)}<br>· 주 &nbsp;소 : ${blank(c.vAddr,20)}<br>· 대표자 : ${blank(c.vRep,8)} <span class="in">(인)</span>`)}</div>`;
+const aSignBiz=c=>`<div class="asig2">${kvP(`상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호 : ${blank(c.vName,14)}<br>사업자번호 : ${blank(c.vBiz,12)}<br>주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소 : ${blank(c.vAddr,20)}<br>대 &nbsp;표 &nbsp;자 : ${blank(c.vRep,8)} <span class="in">(인)</span>`)}</div>`;
+const aSignOrg=c=>`<div class="asig2">${kvP(`기 관 명 : ${blank(c.vName,14)}<br>주 &nbsp;&nbsp;&nbsp; 소 : ${blank(c.vAddr,20)}<br>대 표 자 : ${blank(c.vRep,8)} <span class="in">(인)</span>`)}</div>`;
 const aAccSign=c=>{const R=(k,v,x='')=>`<div class="r"><span class="k">${k}</span><span class="cn">:</span><span class="v">${v}${x}</span></div>`;return `<div class="asig3"><div>1. &nbsp;계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}</div><div>2. &nbsp;계 약 상 대 자</div>${R('상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호',blank(c.vName,14))}${R('성 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 명',blank(c.vRep,8),' &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)')}${R('사업자등록번호',blank(c.vBiz,12))}${R('주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소',blank(c.vAddr,20))}${R('계 &nbsp;좌 &nbsp;번 &nbsp;호',fv([c.vBank,c.vAcct].filter(Boolean).join(' ')))}</div>`};
-const aHead4=(c,extra='')=>`<p>1. 용 역 명 : ${fv(c.cName)}<br>2. 계약기간 : ${hD(c.cStart,false)} ~ ${hD(c.cEnd,false)}<br>3. 계약금액 : ${aW(c.amt)}<br>4. 선금신청액 : ${aW(c.adv)}, 계약금액의 ${fv(c.advRate)}%${extra}</p>`;
+const aHead4=(c,extra='')=>`<div class="ah4">${kvP(`1. 용 역 명 : ${fv(c.cName)}<br>2. 계약기간 : ${hD(c.cStart,false)} ~ ${hD(c.cEnd,false)}<br>3. 계약금액 : ${aW(c.amt)}<br>4. 선금신청액 : ${aW(c.adv)}, 계약금액의 ${fv(c.advRate)}%${extra}`)}</div>`;
 const ADOCS={
 contract:[
  {id:'a_accept',frame:1,st:'k-aacc',t:c=>c.cType==='물품'?'승낙사항(물품구매 및 수리용)':'승낙사항(공사 및 용역용)',r:c=>{
@@ -1037,7 +1052,7 @@ contract:[
   <p>&nbsp;위 청렴계약이행서약은 상호신뢰를 바탕으로 한 약속으로서 반드시 지킬 것이며, 낙찰자로 결정될시 본 서약내용을 그대로 계약특수조건으로 계약하여 이행하고, 입찰참가자격제한, 계약해지 등 귀 교의 조치와 관련하여 당사가 귀 교를 상대로 손해배상을 청구하거나 당사를 배제하는 입찰에 관하여 민․형사상 이의를 제기하지 않을 것을 서약합니다.</p></div>
   <div class="date">${aDate(c.cDate)}</div>${aSignDot(c)}<div class="to">${aTK(c)} 귀하</div>`},
  {id:'a_bond',st:'k-abond',t:'계약보증금 지급각서',on:c=>c.amt>=5000000&&c.amt<20000000,r:c=>`${head(c)}<p class="formno">【서식 43】계약보증금 지급각서</p><h1>계약보증금 지급각서</h1>
-  <p class="items">1. 계 약 건 명 : ${fv(c.cName)}<br>2. 계 약 금 액 : ${aW(c.amt)}<br>3. 계약보증금 : ${aW(c.bond)}</p>
+  ${kvP(`1. 계 약 건 명 : ${fv(c.cName)}<br>2. 계 약 금 액 : ${aW(c.amt)}<br>3. 계약보증금 : ${aW(c.bond)}`,'items')}
   <p>&nbsp;&nbsp;귀 교와 계약을 체결함에 있어 국가를 당사자로 하는 계약에 관한 법률 시행령 제50조 제6항의 규정에 의거 계약보증금을 면제받았으나, 국가를 당사자로 하는 계약에 관한 법률 시행령 제51조 재4항의 규정에 의한 국고귀속 사유가 발생하였을 경우에는 현금으로 지급할 것을 확약하며 각서를 제출합니다.</p>
   <div class="date">${aDate(c.cDate)}</div>${aSignDot(c)}<div class="to">${aTK(c)} 귀하</div>`},
  {id:'a_tax',frame:1,st:'k-atax',t:'국세·지방세·4대 사회보험료 납입여부 확인서',def:c=>c.cMode==='중앙구매',r:c=>`${head(c)}<p class="formno">【서식 45】국세·지방세·4대 사회보험료 납입여부 확인서</p><h1>국세・지방세・4대 사회보험료 납입여부 확인서</h1>
@@ -1050,7 +1065,7 @@ contract:[
   <p>&nbsp;&nbsp;위의 인감을 ${fv(c.o.name)}(${fv(c.o.dept)})에서 시행하는 (${fv(c.cName)})에 있어 모든 권한을 수행하기 위하여 사용하는 인감임을 증명함</p>
   <div class="date">${aDate(c.cDate)}</div>${aSignBiz(c)}<div class="to">${aTJ(c)} 귀하</div>`},
  {id:'a_start',alt:1,st:'k-asd',t:'착수계(용역)',on:c=>c.cType!=='물품'&&c.cType!=='공사',r:c=>`${head(c)}<p class="formno">【서식 47】착수계(용역)</p><h1>착 &nbsp;&nbsp;&nbsp;&nbsp; 수 &nbsp;&nbsp;&nbsp;&nbsp; 계</h1>
-  <p class="items">용 &nbsp;&nbsp;&nbsp; 역 &nbsp;&nbsp;&nbsp; 명 : ${fv(c.cName)}<br>계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}<br>계 약 년 월 일 : ${hD(c.cDate,false)}<br>착 수 년 월 일 : ${hD(c.cStart,false)}<br>완료예정년월일 : ${hD(c.cEnd,false)}</p>
+  ${kvP(`용 &nbsp;&nbsp;&nbsp; 역 &nbsp;&nbsp;&nbsp; 명 : ${fv(c.cName)}<br>계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}<br>계 약 년 월 일 : ${hD(c.cDate,false)}<br>착 수 년 월 일 : ${hD(c.cStart,false)}<br>완료예정년월일 : ${hD(c.cEnd,false)}`,'items')}
   <p class="c">위와 같이 착수하였으므로 착수계를 제출합니다.</p>
   <div class="date">${aDate(c.cStart||c.cDate)}</div>${aSignBiz(c)}<div class="to">${aTJ(c)} 귀하</div>`}
 ],
@@ -1077,7 +1092,7 @@ advance:[
 ],
 balance:[
  {id:'a_done',alt:1,st:'k-asd',t:'완료계(용역)',on:c=>c.cType!=='물품'&&c.cType!=='공사',r:c=>`${head(c)}<p class="formno">【서식 48】완료계(용역)</p><h1>완 &nbsp;&nbsp;&nbsp;&nbsp; 료 &nbsp;&nbsp;&nbsp;&nbsp; 계</h1>
-  <p class="items">용 &nbsp;&nbsp;&nbsp; 역 &nbsp;&nbsp;&nbsp; 명 : ${fv(c.cName)}<br>계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}<br>계 약 년 월 일 : ${hD(c.cDate,false)}<br>착 수 년 월 일 : ${hD(c.cStart,false)}<br>완 료 년 월 일 : ${hD(c.doneDate||c.cEnd,false)}</p>
+  ${kvP(`용 &nbsp;&nbsp;&nbsp; 역 &nbsp;&nbsp;&nbsp; 명 : ${fv(c.cName)}<br>계 &nbsp;약 &nbsp;금 &nbsp;액 : ${aW(c.amt)}<br>계 약 년 월 일 : ${hD(c.cDate,false)}<br>착 수 년 월 일 : ${hD(c.cStart,false)}<br>완 료 년 월 일 : ${hD(c.doneDate||c.cEnd,false)}`,'items')}
   <p class="c">위와 같이 완료하였으므로 완료계를 제출합니다.</p>
   <div class="date">${aDate(c.doneDate||c.cEnd)}</div>${aSignBiz(c)}<div class="to">${aTJ(c)} 귀하</div>`},
  {id:'a_insp',st:'k-ains',t:'검수검사 조서(일반 지출용)',r:c=>{const rows=c.items.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${fv(r.n)}</td><td class="c">${fv(r.s)}</td><td class="c">${fv(r.u||'식')}</td><td class="c">${fv(r.q)}</td><td>${fv(c.cPlace)}</td></tr>`);for(let i=rows.length;i<10;i++)rows.push(`<tr><td class="c">${i+1}</td><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>`);
@@ -1089,12 +1104,12 @@ balance:[
   <p class="who">상기물품을 정히 검수함<br>${hK(c.inspDate||c.doneDate)}<br>소속 ${fv(c.i1Dept)} &nbsp;직위·성명 ${fv(c.i1Name)} &nbsp;(서명)</p>
   <!--PB--><p class="formno">붙임 &nbsp;검수․검사사진</p><h1>검수・검사 사진</h1><table><tr><td style="height:330px"></td></tr><tr><td class="c">제품명(수량)</td></tr><tr><td style="height:330px"></td></tr><tr><td class="c">제품명(수량)</td></tr></table>`}},
  {id:'a_warr',st:'k-abond',t:'하자보증금 지급각서',on:c=>c.amt>=5000000&&c.amt<20000000,r:c=>`${head(c)}<p class="formno">【서식 44】하자보증금 지급각서</p><h1 class="mc">하자보증금 지급각서</h1>
-  <p class="items">1. 계 약 건 명 : ${fv(c.cName)}<br>2. 계 약 금 액 : ${aW(c.amt)}<br>3. 하자보증금 : ${aW(Math.floor(c.amt*num(c.warRate)/100))}<br>4. 하자보증책임기간 : ${fv(String(c.warPeriod||'').replace(/[^0-9]/g,'')||'1')}년</p>
+  ${kvP(`1. 계 약 건 명 : ${fv(c.cName)}<br>2. 계 약 금 액 : ${aW(c.amt)}<br>3. 하자보증금 : ${aW(Math.floor(c.amt*num(c.warRate)/100))}<br>4. 하자보증책임기간 : ${fv(String(c.warPeriod||'').replace(/[^0-9]/g,'')||'1')}년`,'items')}
   <p>&nbsp;&nbsp;귀교와 계약을 체결하여 시공한 위 계약에 대하여 하자보증금을 국가를 당사자로 하는 계약에 관한 법률시행령 제62조 제1항 및 동법시행규칙 제72조 제2항의 규정에 의거 면제받았으나, 국가를 당사자로 하는 계약에 관한 법률시행령 제62조 제5항의 규정에 의한 국고귀속 사유가 발생하였을 경우에는 지체 없이 현금으로 지급할 것을 확약하며, 각서를 제출합니다.</p>
   <div class="date">${aDate(c.claimDate||c.doneDate)}</div>${aSignDot(c)}<div class="to">${aTK(c)} 귀하</div>`}
 ]};
 
-const aSignAddr=c=>`<div class="asig2"><div><span class="lb">주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소</span> : ${blank(c.vAddr,20)}</div><div><span class="lb">상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호</span> : ${blank(c.vName,14)}</div><div><span class="lb">사업자번호</span> : ${blank(c.vBiz,12)}</div><div><span class="lb">대 &nbsp;표 &nbsp;자</span> : ${blank(c.vRep,8)} <span class="in">(인)</span></div></div>`;
+const aSignAddr=c=>`<div class="asig2">${kvP(`주 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 소 : ${blank(c.vAddr,20)}<br>상 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 호 : ${blank(c.vName,14)}<br>사업자번호 : ${blank(c.vBiz,12)}<br>대 &nbsp;표 &nbsp;자 : ${blank(c.vRep,8)} <span class="in">(인)</span>`)}</div>`;
 const aYMD=v=>pd(v)?`<span class="fv">${dKor(v)}</span>`:'20&nbsp;&nbsp;&nbsp;년 &nbsp;&nbsp;월 &nbsp;&nbsp;&nbsp;일';
 const aIl=n=>n?`<span class="fv">일금${kor(n)}원정(￦${won(n)})</span>`:'일금 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 정(￦ &nbsp;&nbsp;&nbsp;&nbsp; 원정)';
 ADOCS.contract.splice(2,0,{id:'a_ccontract',alt:1,st:'k-acc2',t:'공사계약서',on:c=>c.cType==='공사',r:c=>{const war=Math.floor(c.amt*num(c.warRate)/100);return `${head(c)}<p class="formno">【서식 38】공사계약서</p><h1>공사계약서</h1>
@@ -1432,7 +1447,8 @@ function check(c){
   return miss;
 }
 const framed=h=>{const i=h.indexOf('<h1');if(i<0)return h;let j=h.lastIndexOf('<p class="note"');if(j<i)j=h.length;return h.slice(0,i)+'<table class="frm"><tr><td class="frm" style="height:860px"><div class="fbox">'+h.slice(i,j)+'</div></td></tr></table>'+h.slice(j)};
-const pages=(c,ids)=>docsNow(c).filter(d=>ids?ids.includes(d.id):isSel(d,c)).flatMap(d=>d.r(c).split('<!--PB-->').map(h=>({t:tt(d,c),id:d.id,st:d.st||'',h:d.frame?framed(h):h})));
+const pagesRaw=(c,ids)=>docsNow(c).filter(d=>ids?ids.includes(d.id):isSel(d,c)).flatMap(d=>d.r(c).split('<!--PB-->').map((h,i)=>({t:tt(d,c),id:d.id,k:d.id+'#'+i,st:d.st||'',h:d.frame?framed(h):h})));
+const pages=(c,ids)=>pagesRaw(c,ids).map(p=>{const e=S.edits&&S.edits[UK()+'|'+p.k];return e?{...p,h:e,ed:1}:p});
 let tm;
 function render(){
   if(isAnchor()){const c0=curCalc(),k=ANC_CAT(c0),a=c0.amt||0;if(a){const rec=ANC_CEN(c0)?'중앙구매':(k==='용역'||k==='공사')&&a>=5000000?'자체계약':'승낙사항';const key=k+':'+rec;if(S.akey!==key){if(S.akey&&S.f.cMode!==rec){S.f.cMode=rec;S.sel={};setTimeout(()=>toast(`앵커사업 기준에 따라 계약 방식을 '${ancModeLabels(c0)[rec]}'(으)로 바꿨습니다`),0)}S.akey=key}}}
@@ -1449,19 +1465,27 @@ function render(){
   {const un=UK().split(':')[1],an=S.acc==='univ'?'대학회계':'산학협력단 회계',md=(S.f.cMode||'중앙구매');$('modeSel').value=md;$('stAcc').textContent=`${an} › ${un} › ${MODE_NAME[md]||md}`;$('orgAccName').textContent=`${an} › ${un}`}
   const jo=ps.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.t)}</option>`).join('');if($('jump').dataset.o!==jo){$('jump').innerHTML=jo;$('jump').dataset.o=jo}
   if(ED.on){const cur=[...document.querySelectorAll('#pvw .pg')].map(g=>g.dataset.id).join();if(cur!==ps.map(p=>p.id).join()){toast('서류 목록이 바뀌어 편집을 마쳤습니다');edSet(false);return}}
-  if(!ED.on)$('pvw').innerHTML=ps.map(p=>`<div class="pg" data-id="${p.id}" data-st="${p.st}" data-t="${esc(p.t)}"><div class="doc ${p.st}">${p.h}</div></div>`).join('')||'<div style="padding:40px;text-align:center;color:#666;font-size:13px">출력할 서류가 선택되지 않았습니다.<br><br><button class="btn pri2" type="button" data-selall="1">이 단계 서류 모두 선택</button></div>';
+  if(!ED.on)$('pvw').innerHTML=ps.map(p=>`<div class="pg${p.ed?' eded':''}" data-k="${p.k||''}" data-id="${p.id}" data-st="${p.st}" data-t="${esc(p.t)}"><div class="doc ${p.st}">${p.h}</div></div>`).join('')||'<div style="padding:40px;text-align:center;color:#666;font-size:13px">출력할 서류가 선택되지 않았습니다.<br><br><button class="btn pri2" type="button" data-selall="1">이 단계 서류 모두 선택</button></div>';
   const m=check(c);$('checkMsg').textContent=m.length?'아직 비어 있거나 확인이 필요한 항목: '+m.join(', '):'필수 항목이 모두 채워졌습니다.';
   $('checkMsg').style.color=m.length?'var(--warn)':'var(--acc2)';
   fit();persist();
 }
 const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{render();flashVal()},180)};
 let ZS=1;
-function fit(){const w=$('pv').clientWidth-24,h=$('pv').clientHeight-24;const z=$('zoom').value,cv=$('cols').value,G=16,P=794,PH=1123;
+function fit(){if(typeof pnDraw==='function')pnDraw();const w=$('pv').clientWidth-24,h=$('pv').clientHeight-24;const z=$('zoom').value,cv=$('cols').value,G=16,P=794,PH=1123;
   let n=cv==='auto'?(z==='fit'||z==='page'?(w>=1500?3:w>=1000?2:1):Math.max(1,Math.floor((w+G*+z)/((P+G)*+z)))):+cv;
-  const W=n*P+(n-1)*G;let s=z==='fit'?Math.min(2,w/W):z==='page'?Math.min(2,w/W,h/(PH+16)):+z;ZS=s;const v=$('pvw');
+  const W=n*P+(n-1)*G;let s=z==='fit'?Math.min(1,w/W):z==='page'?Math.min(1,w/W,h/(PH+16)):+z;ZS=s;const v=$('pvw');
   v.classList.toggle('multi',n>1);v.style.setProperty('--cols',n);v.style.transform=`scale(${s})`;v.style.width=W+'px';v.style.marginLeft=`${Math.max(0,(w-W*s)/2)}px`;v.style.marginRight=`${-W*(1-s)}px`;v.style.marginBottom=`${-(v.scrollHeight*(1-s))}px`;trackPage()}
 function markMenu(){const tab=document.body.dataset.tab||'stage';document.querySelectorAll('.menu>button').forEach(b=>b.classList.toggle('on',tab==='stage'?b.dataset.stage===S.stage:b.dataset.tab===tab))}
-function trackPage(){const pgs=[...document.querySelectorAll('#pvw .pg')];if(!pgs.length){$('stPage').textContent='0쪽';return}const t=$('pv').scrollTop+60;let i=0;pgs.forEach((g,k)=>{if(g.offsetTop*ZS<=t)i=k});$('stPage').textContent=`${i+1}/${pgs.length}쪽`;if($('jump').value!==String(i))$('jump').value=String(i)}
+function pnDraw(){const pgs=[...document.querySelectorAll('#pvw .pg')];let last='';const it=[];pgs.forEach((g,i)=>{const id=g.dataset.id;if(id===last&&i)return;last=id;const tx=(g.querySelector('.formno')||{}).textContent||'';const m=tx.match(/【\s*(서식\s*\d+)\s*】/)||tx.match(/\[(별지\s*제?\s*\d+호\s*서식)\]/)||tx.match(/(별지\s*제?\s*\d+호\s*서식)/)||tx.match(/\[(별표\s*\d+)\]/);
+    it.push(`<li data-pi="${i}" title="${esc(g.dataset.t||'')}"><b>${m?esc(m[1].replace(/\s+/g,' ').replace('서식 ','')):'·'}</b><span>${esc(g.dataset.t||'')}</span></li>`)});
+  $('pnList').innerHTML=it.join('')||'<li style="color:#888;cursor:default">서류 없음</li>';$('pnCnt').textContent=it.length?it.length+'종':''}
+$('pnList').addEventListener('click',e=>{const li=e.target.closest('[data-pi]');if(!li)return;const g=document.querySelectorAll('#pvw .pg')[+li.dataset.pi];if(g)$('pv').scrollTo({top:g.offsetTop*ZS-8,behavior:'smooth'})});
+const pnSet=h=>{$('pnav').hidden=h;$('pnShow').hidden=!h;try{localStorage.setItem('contractDocsApp.pnav',h?'0':'1')}catch(e){}fit()};
+$('pnHide').addEventListener('click',()=>pnSet(true));$('pnShow').addEventListener('click',()=>pnSet(false));
+try{if(localStorage.getItem('contractDocsApp.pnav')==='0'){$('pnav').hidden=true;$('pnShow').hidden=false}}catch(e){}
+function trackPage(){const pgs=[...document.querySelectorAll('#pvw .pg')];if(!pgs.length){$('stPage').textContent='0쪽';return}const t=$('pv').scrollTop+60;let i=0;pgs.forEach((g,k)=>{if(g.offsetTop*ZS<=t)i=k});
+  {let on=null;document.querySelectorAll('#pnList [data-pi]').forEach(li=>{if(+li.dataset.pi<=i)on=li;li.classList.remove('on')});if(on){on.classList.add('on');const n=$('pnav'),r=on.offsetTop;if(r<n.scrollTop+30||r>n.scrollTop+n.clientHeight-30)n.scrollTop=r-n.clientHeight/2}}$('stPage').textContent=`${i+1}/${pgs.length}쪽`;if($('jump').value!==String(i))$('jump').value=String(i)}
 $('pv').addEventListener('scroll',trackPage,{passive:true});
 $('zoom').addEventListener('change',()=>{try{localStorage.setItem('contractDocsApp.view',JSON.stringify({z:$('zoom').value,c:$('cols').value}))}catch(e){}fit()});
 $('cols').addEventListener('change',()=>{$('zoom').dispatchEvent(new Event('change'))});
@@ -1738,15 +1762,20 @@ const ED={on:false,range:null,arm:0};
 function outPages(c,ids){if(!ED.on)return pages(c,ids);
   return [...document.querySelectorAll('#pvw .pg')].filter(g=>!ids||ids.includes(g.dataset.id)).map(g=>{const d=g.querySelector('.doc').cloneNode(true);d.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash'));return {t:g.dataset.t,id:g.dataset.id,st:g.dataset.st,h:d.innerHTML}})}
 function edSet(on){ED.on=on;document.body.classList.toggle('editing',on);document.querySelectorAll('#pvw .doc').forEach(d=>d.contentEditable=on?'true':'false');
-  ['edFont','edSize','edSpace'].forEach(i=>$(i).disabled=!on);
+  ['edFont','edSize','edSpace','edLine','edPad'].forEach(i=>$(i).disabled=!on);
   $('edToggle').querySelector('b').textContent=on?'편집 마침':'문서 편집';
   $('edHint').textContent=on?'오른쪽 서류를 직접 고치세요. 고친 내용 그대로 저장·인쇄됩니다. 편집 중에는 왼쪽 입력값이 서류에 반영되지 않습니다.':"'문서 편집'을 누르면 오른쪽 서류를 직접 고칠 수 있습니다.";
   if(!on)render()}
-['edFont','edSize','edSpace'].forEach(i=>$(i).disabled=true);
+['edFont','edSize','edSpace','edLine','edPad'].forEach(i=>$(i).disabled=true);
 $('edToggle').addEventListener('click',()=>{
-  if(!ED.on){edSet(true);try{document.execCommand('styleWithCSS',false,true)}catch(e){}toast('편집을 시작했습니다');return}
-  if(Date.now()-ED.arm>3000){ED.arm=Date.now();toast('한 번 더 누르면 편집을 마치고, 고친 내용은 지워진 채 입력값으로 다시 만듭니다');return}
-  ED.arm=0;edSet(false);toast('편집을 마쳤습니다')});
+  if(!ED.on){edSet(true);try{document.execCommand('styleWithCSS',false,true)}catch(e){}toast('편집을 시작했습니다 — 서식 글자·표도 모두 고칠 수 있습니다');return}
+  const raw={};pagesRaw(curCalc()).forEach(p=>raw[p.k]=p.h);S.edits=S.edits||{};let n=0;
+  document.querySelectorAll('#pvw .pg').forEach(g=>{const k=g.dataset.k;if(!k)return;const d=g.querySelector('.doc').cloneNode(true);d.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash'));d.removeAttribute('contenteditable');const h=d.innerHTML;const key=UK()+'|'+k;
+    const tmp=document.createElement('div');tmp.innerHTML=raw[k]||'';if(tmp.innerHTML!==h){S.edits[key]=h;n++}else delete S.edits[key]});
+  edSet(false);persist();toast(n?`고친 내용을 저장했습니다(${n}쪽). 고친 쪽은 입력값이 자동 반영되지 않습니다 — [원래 서식]으로 되돌릴 수 있습니다`:'편집을 마쳤습니다')});
+$('edReset').addEventListener('click',e=>{const b=e.currentTarget;const ks=Object.keys(S.edits||{}).filter(k=>k.startsWith(UK()+'|'));const vis=[...document.querySelectorAll('#pvw .pg.eded')].map(g=>UK()+'|'+g.dataset.k);
+  if(!vis.length&&!ED.on)return toast('직접 고친 서식이 없습니다');if(b.dataset.arm!=='1'){b.dataset.arm='1';setTimeout(()=>b.dataset.arm='',3000);return toast('한 번 더 누르면 지금 보이는 서류의 고친 내용을 지우고 원래 서식으로 되돌립니다')}
+  b.dataset.arm='';vis.forEach(k=>delete S.edits[k]);if(ED.on)edSet(false);else render();persist();toast('원래 서식으로 되돌렸습니다')});
 document.addEventListener('selectionchange',()=>{if(!ED.on)return;const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0);if($('pvw').contains(r.commonAncestorContainer))ED.range=r.cloneRange()});
 const edRestore=()=>{if(!ED.range)return false;const sel=getSelection();sel.removeAllRanges();sel.addRange(ED.range);return true};
 document.querySelectorAll('#fmt [data-cmd]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{edRestore();document.execCommand(b.dataset.cmd,false,null)})});
@@ -1756,6 +1785,34 @@ function edWrap(prop,val){if(!edRestore())return toast('먼저 바꿀 글자를 
 $('edFont').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v)edWrap('fontFamily',`'${v}'`)});
 $('edSize').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v)edWrap('fontSize',v+'pt')});
 $('edSpace').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v!=='')edWrap('letterSpacing',(+v/100)+'em')});
+const edBlk=()=>{if(!edRestore())return null;let n=getSelection().getRangeAt(0).startContainer;if(n.nodeType===3)n=n.parentElement;return n.closest('td,th,p,li,div:not(.doc)')};
+$('edLine').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(!v)return;if(!edRestore())return toast('줄 간격을 바꿀 곳을 먼저 누르거나 고르세요');const r=getSelection().getRangeAt(0);const doc=$('pvw');const bl=[...doc.querySelectorAll('p,li,td,th,div.kv,div.asig,div.asig2,div.asig3,div.abody>p')].filter(x=>r.intersectsNode(x)&&!x.querySelector('p,li,td,th'));(bl.length?bl:[edBlk()]).filter(Boolean).forEach(x=>x.style.lineHeight=v);toast('줄 간격 '+v+'배')});
+$('edPad').addEventListener('change',e=>{const v=e.target.value;e.target.value='';if(v==='')return;const b=edBlk();const t=b&&b.closest('table');if(!t)return toast('여백을 바꿀 표의 칸을 먼저 누르세요');t.querySelectorAll('td,th').forEach(c=>c.style.padding=v+'px '+Math.max(+v,2)+'px');toast('표 칸 여백 '+v+'px')});
+/* 표 칸 너비·높이 끌어서 조절(편집 중) */
+{const TR={m:null};const edge=e=>{const c=e.target.closest&&e.target.closest('#pvw td,#pvw th');if(!c)return null;const r=c.getBoundingClientRect();if(Math.abs(e.clientX-r.right)<=5)return {t:'c',c};if(Math.abs(e.clientY-r.bottom)<=4)return {t:'r',c};if(Math.abs(e.clientX-r.left)<=5&&c.cellIndex>0)return {t:'c',c:c.previousElementSibling||c};return null};
+ const fixCols=t=>{const tr=t.getBoundingClientRect();const xs=new Set([Math.round(tr.left)]);t.querySelectorAll('td,th').forEach(c=>{if(c.closest('table')===t)xs.add(Math.round(c.getBoundingClientRect().right))});const a=[...xs].sort((x,y)=>x-y).filter((x,i,arr)=>!i||x-arr[i-1]>2);
+   const ws=a.slice(1).map((x,i)=>(x-a[i])/ZS);t.querySelectorAll(':scope>colgroup').forEach(g=>g.remove());const g=document.createElement('colgroup');ws.forEach(w=>{const col=document.createElement('col');col.style.width=w+'px';g.appendChild(col)});t.insertBefore(g,t.firstChild);t.style.tableLayout='fixed';t.style.width=(ws.reduce((x,y)=>x+y,0))+'px';return {a,cols:[...g.children]}};
+ $('pvw').addEventListener('mousemove',e=>{if(!ED.on||TR.m)return;const h=edge(e);$('pvw').style.cursor=h?(h.t==='c'?'col-resize':'row-resize'):''});
+ $('pvw').addEventListener('mousedown',e=>{if(!ED.on)return;const h=edge(e);if(!h)return;e.preventDefault();const t=h.c.closest('table');
+   if(h.t==='c'){const F=fixCols(t);const x=Math.round(h.c.getBoundingClientRect().right);let k=0,bd=1e9;F.a.slice(1).forEach((v,i)=>{if(Math.abs(v-x)<bd){bd=Math.abs(v-x);k=i}});TR.m={t:'c',k,cols:F.cols,w0:F.cols.map(c=>parseFloat(c.style.width)),x0:e.clientX,tb:t,tw:parseFloat(t.style.width)}}
+   else{const row=h.c.parentElement;TR.m={t:'r',row,h0:row.getBoundingClientRect().height/ZS,y0:e.clientY}}
+   document.body.classList.add('rsz')});
+ addEventListener('mousemove',e=>{const m=TR.m;if(!m)return;if(m.t==='c'){const d=(e.clientX-m.x0)/ZS,k=m.k;let a=m.w0[k]+d;if(k<m.cols.length-1){let b=m.w0[k+1]-d;if(a<14){b-=14-a;a=14}if(b<14){a-=14-b;b=14}m.cols[k+1].style.width=b+'px';m.cols[k].style.width=a+'px'}else{a=Math.max(14,a);m.cols[k].style.width=a+'px';m.tb.style.width=(m.tw+a-m.w0[k])+'px'}}
+   else{const hh=Math.max(14,m.h0+(e.clientY-m.y0)/ZS);[...m.row.children].forEach(c=>c.style.height=hh+'px')}});
+ addEventListener('mouseup',()=>{if(TR.m){TR.m=null;document.body.classList.remove('rsz');$('pvw').style.cursor=''}});}
+/* 표 줄·칸 추가/삭제 */
+$('pvw').addEventListener('mousedown',e=>{if(ED.on){const c=e.target.closest&&e.target.closest('td,th');if(c)ED.cell=c}},true);
+function tGrid(t){const rows=[...t.rows].filter(r=>r.closest('table')===t),G=[];rows.forEach((r,ri)=>{G[ri]=G[ri]||[];let ci=0;[...r.cells].forEach(c=>{while(G[ri][ci])ci++;for(let a=0;a<c.rowSpan;a++)for(let b=0;b<c.colSpan;b++){(G[ri+a]=G[ri+a]||[])[ci+b]=c}ci+=c.colSpan})});return {rows,G}}
+function tblOp(op){const c=ED.cell;if(!ED.on||!c||!$('pvw').contains(c))return toast('먼저 표의 칸을 누르세요');const t=c.closest('table'),{rows,G}=tGrid(t),ri=rows.indexOf(c.parentElement),ci=G[ri].indexOf(c),blank=x=>{const n=document.createElement(x.tagName);n.className=x.className;n.style.cssText=x.style.cssText;n.innerHTML='&nbsp;';return n};
+  t.querySelectorAll(':scope>colgroup').forEach(g=>{if(op[0]==='c')g.remove()});if(op[0]==='c'){t.style.tableLayout='';t.style.width=''}
+  if(op==='rowA'||op==='rowB'){const at=op==='rowA'?ri:ri+c.rowSpan-1;const nr=document.createElement('tr');const seen=new Set();G[at].forEach(x=>{if(seen.has(x))return;seen.add(x);const top=rows.indexOf(x.parentElement),bot=top+x.rowSpan-1;
+      if(op==='rowA'?top<at:bot>at){x.rowSpan++;return}const n=blank(x);n.colSpan=x.colSpan;nr.appendChild(n)});rows[at].parentElement.insertBefore(nr,op==='rowA'?rows[at]:rows[at].nextSibling)}
+  else if(op==='rowD'){if(rows.length<2)return toast('표의 마지막 줄은 지울 수 없습니다');const seen=new Set();for(const x of G[ri]){if(seen.has(x))continue;seen.add(x);if(x.rowSpan>1){if(x.parentElement===rows[ri])return toast('합쳐진 칸이 있는 줄은 지울 수 없습니다');x.rowSpan--}}rows[ri].remove()}
+  else if(op==='colL'||op==='colR'){const at=op==='colL'?ci:ci+c.colSpan-1;const seen=new Set();G.forEach((row,r)=>{const x=row[at];if(!x||seen.has(x))return;seen.add(x);const st=G[rows.indexOf(x.parentElement)].indexOf(x),en=st+x.colSpan-1;
+      if(op==='colL'?st<at:en>at){x.colSpan++;return}const n=blank(x);n.rowSpan=x.rowSpan;x.parentElement.insertBefore(n,op==='colL'?x:x.nextSibling)})}
+  else if(op==='colD'){const seen=new Set();let only=true;G.forEach(row=>{if(row.some((x,i)=>i!==ci&&x))only=false});if(only)return toast('표의 마지막 칸은 지울 수 없습니다');G.forEach(row=>{const x=row[ci];if(!x||seen.has(x))return;seen.add(x);if(x.colSpan>1)x.colSpan--;else x.remove()})}
+  ED.cell=null}
+document.querySelectorAll('#fmt [data-tbl]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>tblOp(b.dataset.tbl))});
 $('edColor').addEventListener('input',e=>{$('fmt').style.setProperty('--fc',e.target.value);edRestore();document.execCommand('foreColor',false,e.target.value)});
 $('edHi').addEventListener('input',e=>{$('fmt').style.setProperty('--hc',e.target.value);edRestore();document.execCommand('hiliteColor',false,e.target.value)});
 document.querySelectorAll('#fmt label.ec').forEach(l=>l.addEventListener('mousedown',()=>{}));
@@ -1820,9 +1877,9 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.27.0',APP_DATE='2026.12.17';
-const APP_LOG=['1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
-$('appVer').textContent=`v${APP_VER}`;$('appVer').title=`앱 버전 ${APP_VER} (${APP_DATE})`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
+const APP_VER='1.30.0',APP_DATE='2026.12.17';
+const APP_LOG=['1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
 /* ===== 시작 ===== */
@@ -1839,7 +1896,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!standalon
 addEventListener('appinstalled',()=>{b.hidden=true;ev=null});
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))b.hidden=false;
 b.addEventListener('click',async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;b.hidden=true}else{const t=document.getElementById('toast');t.textContent='Safari 공유 버튼 → 홈 화면에 추가를 눌러 설치하세요';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4000)}});
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol==='https:'){let rl=0;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();setInterval(()=>r.update(),30*60*1000)}).catch(()=>{}))}
 }
 </script>
 </body>
