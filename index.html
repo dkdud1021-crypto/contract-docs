@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>계약서류 일괄생성기</title>
-<meta name="claude:search" content="계약명, 계약일자, 계약기간, 용역사 정보를 한 번 입력하면 계약체결·선금지급·잔금지급 단계별 계약 행정서류를 일괄 생성하는 업무자동화 도구입니다. 용역계약서, 수의계약 체결 제한 여부 확인서, 청렴계약이행서약서, 착수계, 완료계, 검수조서, 선금 서류 등을 A4로 미리 보고 Word·한글 편집용 파일과 인쇄용 파일로 내려받습니다. 엑셀로 여러 계약을 한꺼번에 만들 수 있으며 반투명 유리 카드 디자인입니다.">
+<meta name="claude:search" content="계약명, 계약일자, 계약기간, 용역사 정보를 한 번 입력하면 계약체결·선금지급·잔금지급 단계별 계약 행정서류를 일괄 생성하는 업무자동화 도구입니다. 용역계약서, 수의계약 체결 제한 여부 확인서, 청렴계약이행서약서, 착수계, 완료계, 검수조서, 선금 서류 등을 A4로 미리 보고 Word·한글 편집용 파일과 인쇄용 파일로 내려받습니다. 엑셀로 여러 계약을 한꺼번에 만들 수 있으며, 한글 프로그램처럼 메뉴줄·아이콘 도구상자·회색 작업 영역 위 A4 문서로 보이는 화면입니다.">
 <meta name="theme-color" content="#2f6bff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="계약서류">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Gothic+Coding&family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -27,85 +28,165 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 </head>
 <body>
-
 <style>
-header{max-width:1400px;margin:0 auto;padding:22px 16px 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
-header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.1}
-header p{margin:6px 0 0;color:var(--mute);font-size:15px}
-.seg{display:inline-flex;padding:4px;gap:4px;border-radius:16px}
-.seg button{border:0;background:transparent;padding:10px 16px;min-height:44px;border-radius:12px;cursor:pointer;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.stages{max-width:1400px;margin:8px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stages button{border:1px solid var(--line);background:#fff;color:var(--ink);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:14px;text-align:left;cursor:pointer;min-height:64px}
-.stages b{display:block;font-size:18px}.stages small{color:var(--mute);font-size:13px}
-.stages button[aria-pressed=true]{background:linear-gradient(135deg,rgba(47,107,255,.85),rgba(0,168,143,.8));color:#fff;border-color:transparent}
-.stages button[aria-pressed=true] small{color:rgba(255,255,255,.85)}
-@media(max-width:600px){.stages{gap:6px}.stages small{display:none}.stages b{font-size:15px;white-space:nowrap}.stages button{padding:10px 8px;min-height:52px;text-align:center}.stages .n{width:22px;height:22px;margin-right:4px}}
-.stages .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.35);margin-right:6px;font-size:14px}
-</style>
-<header>
-  <div>
-    <h1>계약서류 일괄생성기</h1>
-    <p>계약명·계약일자·계약기간·용역사 정보를 입력하면 단계별 서류가 한 번에 만들어집니다.</p>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-  <button class="btn pri" id="installBtn" type="button" hidden>앱 설치</button>
-  <div class="seg glass" role="group" aria-label="회계 구분">
-    <button id="accSanhak" data-acc="sanhak" aria-pressed="true">산학협력단 회계</button>
-    <button id="accUniv" data-acc="univ" aria-pressed="false">대학회계</button>
-  </div>
-  </div>
-</header>
-<nav class="stages" aria-label="업무 단계">
-  <button data-stage="contract" aria-pressed="true"><b><span class="n">1</span>계약체결</b><small>의뢰서·계약서·확인서·각서·서약서·착수계</small></button>
-  <button data-stage="advance" aria-pressed="false"><b><span class="n">2</span>선금지급</b><small>신청서·확약서·각서·계획서·사유서</small></button>
-  <button data-stage="balance" aria-pressed="false"><b><span class="n">3</span>잔금지급</b><small>완료계·검수조서·청구서·거래명세서</small></button>
-</nav>
-
-<style>
-main{max-width:1400px;margin:14px auto 40px;padding:0 16px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
-.card{padding:18px;margin-bottom:14px}
-.mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.mode button{border:1px solid var(--line);background:var(--field);border-radius:14px;padding:10px 12px;min-height:56px;cursor:pointer;text-align:left}
-.mode b{display:block;font-size:16px}.mode small{font-size:12.5px;color:var(--mute)}
-.mode button[aria-pressed=true]{background:var(--acc2);color:#fff;border-color:transparent}
-.mode button[aria-pressed=true] small{color:rgba(255,255,255,.88)}
-.card h2{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:8px;justify-content:space-between}
-.card h2 span{font-size:13px;color:var(--mute);font-weight:400}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+/* ===== 한글 프로그램 스타일 화면 ===== */
+body{font:13px/1.5 'Pretendard Variable',Pretendard,'맑은 고딕','Malgun Gothic',sans-serif;color:#333;background:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+body::before,body::after{display:none}
+.menu{display:flex;align-items:stretch;gap:2px;padding:0 8px;height:34px;border-bottom:1px solid #dcdcdc;background:#fff;flex:none}
+.menu .logo{display:flex;align-items:center;gap:6px;padding:0 10px 0 2px;font-weight:700;font-size:13px;color:#222;white-space:nowrap}
+.menu .logo img{width:18px;height:18px}
+.menu>button{border:0;background:none;padding:0 12px;font-size:13px;color:#333;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.menu>button:hover{background:#f2f5fa}
+.menu>button.on{color:#1b5fd1;border-bottom-color:#1b5fd1;font-weight:600}
+.menu .sp{flex:1}
+.menu .acc{display:flex;align-items:center;gap:0;margin:5px 0}
+.menu .acc button{border:1px solid #cfd4dc;background:#fff;font-size:12px;padding:2px 10px;height:24px;cursor:pointer;color:#444}
+.menu .acc button:first-child{border-radius:3px 0 0 3px}.menu .acc button:last-child{border-radius:0 3px 3px 0;border-left:0}
+.menu .acc button[aria-pressed=true]{background:#e8f0fe;border-color:#1b5fd1;color:#1b5fd1;font-weight:600}
+.menu #installBtn{margin:5px 0 5px 8px;border:1px solid #1b5fd1;background:#1b5fd1;color:#fff;font-size:12px;border-radius:3px;padding:0 10px;cursor:pointer}
+.ribbon{display:flex;align-items:stretch;min-height:78px;padding:4px 6px;background:#fff;border-bottom:1px solid #dcdcdc;overflow-x:auto;flex:none}
+.rp{display:none;align-items:stretch;gap:0}
+body[data-tab=stage] .rp-stage,body[data-tab=file] .rp-file,body[data-tab=batch] .rp-batch,body[data-tab=org] .rp-org{display:flex}
+.grp{display:flex;align-items:stretch;gap:2px;padding:0 6px;border-right:1px solid #e3e3e3}
+.grp:last-child{border-right:0}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;width:auto;min-width:58px;padding:4px 6px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer;font-size:12px;color:#333;line-height:1.25;text-align:center;white-space:nowrap}
+.big:hover{background:#eef3fb;border-color:#c9d8f0}
+.big[aria-pressed=true]{background:#dde8fb;border-color:#8fb0e8}
+.big svg{width:32px;height:32px;flex:none}
+label.big{color:#333}
+.docs{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:1px 10px;align-content:center;padding:0 4px}
+.docs label{display:flex;gap:5px;align-items:center;font-size:12px;color:#333;cursor:pointer;white-space:nowrap;line-height:1.6}
+.docs input{width:13px;height:13px;margin:0;accent-color:#1b5fd1}
+.docs em{font-style:normal;font-size:11px;color:#999}
+.rnote{display:flex;align-items:center;font-size:12px;color:#666;padding:0 10px;max-width:420px}
+.tool{display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;background:#f5f5f5;border-bottom:1px solid #dcdcdc;flex:none;font-size:12px;overflow-x:auto;white-space:nowrap}
+.tool select{height:24px;border:1px solid #c8c8c8;border-radius:2px;background:#fff;font-size:12px;padding:0 4px}
+.tool .sep{width:1px;height:18px;background:#d0d0d0;margin:0 4px}
+.tool .tb{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;border:1px solid transparent;border-radius:2px;background:none;cursor:pointer;font-size:12px}
+.tool .tb:hover{background:#e6eefb;border-color:#c9d8f0}
+.tool .tb svg{width:16px;height:16px}
+.tool #checkMsg{margin:0;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
+#left{border-right:1px solid #dcdcdc;background:#fafafa;overflow-y:auto;min-height:0}
+.panehd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;height:28px;padding:0 10px;background:#eef1f5;border-bottom:1px solid #dcdcdc;font-size:12px;font-weight:600;color:#444}
+.work{display:flex;flex-direction:column;min-height:0;background:#e9e9e9}
+.ruler{height:20px;flex:none;background:#f7f7f7 repeating-linear-gradient(90deg,#b5b5b5 0 1px,transparent 1px 37.8px) bottom/100% 6px no-repeat;border-bottom:1px solid #d6d6d6}
+.pv{flex:1;overflow:auto;padding:16px 12px;background:#e9e9e9;max-height:none!important;border-radius:0}
+.pvw{transform-origin:top left;margin:0 auto}
+.pg{width:794px;min-height:1123px;background:#fff;color:#000;margin:0 auto 16px;padding:64px 68px;box-shadow:0 0 0 1px #cfcfcf,0 2px 6px rgba(0,0,0,.12);position:relative}
+.pg::before,.pg::after{content:"";position:absolute;width:14px;height:14px;border:solid #b8b8b8;top:50px;left:54px;border-width:0 1px 1px 0}
+.pg::after{left:auto;right:54px;border-width:0 0 1px 1px}
+.status{display:flex;align-items:center;gap:0;height:24px;flex:none;background:#f0f0f0;border-top:1px solid #d6d6d6;font-size:12px;color:#444;overflow:hidden;white-space:nowrap}
+.status span{padding:0 10px;border-right:1px solid #d6d6d6}
+/* 작업 창 입력 */
+.card{background:#fff;border:0;border-bottom:1px solid #e3e3e3;border-radius:0;padding:10px 12px;margin:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.card h2{margin:0 0 8px;font-size:13px;font-weight:700;color:#1b3f7a;display:flex;justify-content:space-between;align-items:center}
+.card h2 span{font-size:11px;color:#888;font-weight:400}
+details.card summary{cursor:pointer;font-size:13px;font-weight:700;color:#1b3f7a;list-style:none;display:flex;justify-content:space-between}
+details.card summary::after{content:"▸";color:#888}
+details[open].card summary::after{content:"▾"}
+details.card[open] summary{margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
 .grid .full{grid-column:1/-1}
-label{display:block;font-size:13px;color:var(--mute)}
-label input,label select,label textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--field);min-height:44px}
-textarea{resize:vertical;min-height:80px}
-.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
-.kor{font-size:13px;color:var(--acc2);margin-top:4px;min-height:18px}
-details.card summary{cursor:pointer;font-size:17px;list-style:none;display:flex;justify-content:space-between;min-height:30px;align-items:center}
-details.card summary::after{content:"펼치기";font-size:13px;color:var(--mute)}
-details[open].card summary::after{content:"접기"}
-details.card[open] summary{margin-bottom:12px}
-.notice{padding:12px 14px;border-radius:14px;background:rgba(217,72,15,.12);border:1px solid rgba(217,72,15,.35);font-size:14px;margin-bottom:14px}
-.rows{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) 44px;gap:6px;align-items:end}
-.row.items{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,1.2fr) 44px}
-.row input{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field);min-height:44px;font-size:16px}
-.btn{border:1px solid var(--line);background:var(--field);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
-.btn.pri{background:var(--acc);color:#fff;border-color:transparent}
-.btn.ok{background:var(--acc2);color:#fff;border-color:transparent}
-.btn.x{padding:0;width:44px}
+label{display:block;font-size:11.5px;color:#555}
+label input,label select,label textarea{display:block;width:100%;margin-top:2px;padding:3px 6px;font-size:13px;border-radius:2px;border:1px solid #c8c8c8;background:#fff;min-height:26px;height:26px}
+label textarea{height:auto;min-height:56px;resize:vertical}
+label input:focus,label select:focus,label textarea:focus{outline:0;border-color:#1b5fd1;box-shadow:0 0 0 2px #dbe6fb}
+.hint{font-size:11.5px;color:#777;margin:6px 0 0}
+.kor{font-size:11.5px;color:#1b7a5a;margin-top:2px;min-height:0}
+.notice{margin:8px;padding:8px 10px;border:1px solid #f0b38f;background:#fff5ee;font-size:12px;border-radius:2px}
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) 26px;gap:4px}
+.row.items{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.6fr) minmax(0,.6fr) minmax(0,1.2fr) 26px}
+.row input{width:100%;padding:3px 5px;border-radius:2px;border:1px solid #c8c8c8;background:#fff;height:26px;font-size:13px}
+.btn{border:1px solid #c8c8c8;background:#fff;border-radius:2px;padding:2px 10px;height:26px;cursor:pointer;font-size:12px;color:#333}
+.btn:hover{background:#eef3fb;border-color:#9fb9e6}
+.btn.x{width:26px;padding:0}
 .stage-only{display:none}
 body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[data-stage=balance] .s-balance{display:block}
+#toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);padding:8px 14px;border-radius:3px;background:#333;color:#fff;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+#toast.on{opacity:1}
+:focus-visible{outline:2px solid #1b5fd1;outline-offset:1px}
+.menu>*,.rp,.grp,.big,.tool>*{flex:none}
+.menu .acc button{white-space:nowrap}
+@media(max-width:760px){
+ body{height:auto;overflow:auto}
+ .body{display:block}
+ #left{border-right:0;max-height:none}
+ .work{min-height:70vh}
+ .pv{max-height:80vh!important}
+ .menu{overflow-x:auto}
+ label input,label select,label textarea,.row input{font-size:16px;height:34px;min-height:34px}
+}
 </style>
-<main>
-<div id="left">
+<nav class="menu" aria-label="메뉴">
+  <span class="logo"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2f6bff"/><rect x="7" y="6" width="10" height="12" rx="1.5" fill="#fff"/><path d="M9 9.5h6M9 12h6M9 14.5h4" stroke="#2f6bff" stroke-width="1.4" stroke-linecap="round"/></svg>계약서류</span>
+  <button type="button" data-tab="file">파일</button>
+  <button type="button" data-stage="contract" aria-pressed="true">계약체결</button>
+  <button type="button" data-stage="advance" aria-pressed="false">선금지급</button>
+  <button type="button" data-stage="balance" aria-pressed="false">잔금지급</button>
+  <button type="button" data-tab="batch">일괄 생성</button>
+  <button type="button" data-tab="org">기관 설정</button>
+  <span class="sp"></span>
+  <span class="acc" role="group" aria-label="회계 구분">
+    <button id="accSanhak" type="button" data-acc="sanhak" aria-pressed="true">산학협력단 회계</button><button id="accUniv" type="button" data-acc="univ" aria-pressed="false">대학회계</button>
+  </span>
+  <button id="installBtn" type="button" hidden>앱 설치</button>
+</nav>
+
+<div class="ribbon">
+  <div class="rp rp-stage">
+    <div class="grp">
+      <button class="big" id="wordBtn" type="button"><svg viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#3b6fd8" stroke-width="1.5"/><path d="M20 3v6h6" fill="#dbe6fb" stroke="#3b6fd8" stroke-width="1.5"/><rect x="4" y="14" width="15" height="11" rx="1.5" fill="#3b6fd8"/><text x="11.5" y="22.5" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">DOC</text></svg>한글·Word<br>저장</button>
+      <button class="big" id="printBtn" type="button"><svg viewBox="0 0 32 32"><rect x="9" y="4" width="14" height="8" fill="#fff" stroke="#555" stroke-width="1.5"/><rect x="4" y="11" width="24" height="12" rx="2" fill="#7a8696"/><rect x="9" y="19" width="14" height="9" fill="#fff" stroke="#555" stroke-width="1.5"/><circle cx="24" cy="15" r="1.3" fill="#7ee08a"/></svg>인쇄·<br>PDF</button>
+      <button class="big" id="eachBtn" type="button"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="20" rx="2" fill="#f2b33d"/><path d="M4 11h24" stroke="#c98a12" stroke-width="1.5"/><path d="M16 7v18" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/><rect x="13.5" y="16" width="5" height="5" rx="1" fill="#fff" stroke="#c98a12"/></svg>서류별<br>ZIP 저장</button>
+    </div>
+    <div class="grp" role="group" aria-label="계약 방식">
+      <button class="big" type="button" data-mode="승낙사항" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 9h10M11 13h10M11 17h6" stroke="#999" stroke-width="1.5"/><circle cx="21" cy="23" r="5" fill="none" stroke="#d6402c" stroke-width="2"/><path d="M18.8 23l1.6 1.6 3-3" fill="none" stroke="#d6402c" stroke-width="1.8"/></svg>승낙사항<br>계약</button>
+      <button class="big" type="button" data-mode="중앙구매" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 8h10M11 12h10M11 16h10M11 20h6" stroke="#3b6fd8" stroke-width="1.5"/><path d="M19 27l7-7 2 2-7 7h-2z" fill="#3b6fd8"/></svg>중앙구매<br>표준계약서</button>
+    </div>
+    <div class="grp"><div class="docs" id="docList"></div></div>
+  </div>
+  <div class="rp rp-file">
+    <div class="grp">
+      <button class="big" id="resetBtn" type="button"><svg viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M20 3v6h6" fill="#eee" stroke="#555" stroke-width="1.5"/><path d="M16 14v8M12 18h8" stroke="#2e9e5b" stroke-width="2.2" stroke-linecap="round"/></svg>새 계약</button>
+      <button class="big" id="saveJson" type="button"><svg viewBox="0 0 32 32"><path d="M5 5h18l4 4v18H5z" fill="#3b6fd8"/><rect x="9" y="5" width="12" height="8" fill="#fff"/><rect x="9" y="18" width="14" height="9" fill="#dbe6fb"/></svg>입력값<br>저장</button>
+      <label class="big"><svg viewBox="0 0 32 32"><path d="M3 9h10l2 2h14v16H3z" fill="#f2b33d"/><path d="M3 13h26v14H3z" fill="#f7c95e"/></svg>입력값<br>불러오기<input type="file" id="loadJson" accept=".json" hidden></label>
+    </div>
+    <div class="rnote">입력한 계약·업체 정보는 이 기기 브라우저에만 저장됩니다. 다른 기기로 옮길 때 '입력값 저장' 파일을 쓰세요.</div>
+  </div>
+  <div class="rp rp-batch">
+    <div class="grp">
+      <button class="big" id="tplBtn" type="button"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="2" fill="#fff" stroke="#1f8a4c" stroke-width="1.5"/><path d="M4 11h24M4 18h24M13 4v24M21 4v24" stroke="#1f8a4c" stroke-width="1.2"/><rect x="4" y="4" width="24" height="7" fill="#1f8a4c"/></svg>엑셀<br>양식</button>
+      <label class="big"><svg viewBox="0 0 32 32"><rect x="4" y="10" width="24" height="18" rx="2" fill="#e5f4ea" stroke="#1f8a4c" stroke-width="1.5"/><path d="M16 22V4M10 10l6-6 6 6" fill="none" stroke="#1f8a4c" stroke-width="2"/></svg>엑셀·CSV<br>올리기<input type="file" id="batchFile" accept=".xlsx,.xls,.csv" hidden></label>
+      <button class="big" id="batchRun" type="button" hidden><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="20" rx="2" fill="#f2b33d"/><path d="M16 7v18" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/><path d="M22 3l6 6-6 6" fill="none" stroke="#1f8a4c" stroke-width="2"/></svg>ZIP<br>일괄 생성</button>
+    </div>
+    <div class="rnote" id="batchList">양식에 한 줄씩 계약을 채워 올리면, 지금 고른 단계의 서류가 계약별 파일로 ZIP 하나에 담깁니다. 비운 칸은 작업 창 값을 씁니다.</div>
+  </div>
+  <div class="rp rp-org">
+    <div class="grp"><button class="big" type="button" id="orgOpen"><svg viewBox="0 0 32 32"><rect x="6" y="5" width="20" height="23" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M10 10h4M18 10h4M10 15h4M18 15h4M10 20h4M18 20h4" stroke="#3b6fd8" stroke-width="2"/><rect x="13" y="23" width="6" height="5" fill="#3b6fd8"/></svg>발주기관<br>정보</button></div>
+    <div class="rnote">발주기관명, 담당자, 계약관, 서식 제출처를 작업 창 아래쪽 '발주기관 정보'에서 고칩니다. 회계 구분(산학협력단·대학회계)마다 따로 저장됩니다.</div>
+  </div>
+</div>
+
+<div class="tool">
+  <span>쪽 이동</span><select id="jump" aria-label="서류로 이동"></select>
+  <span class="sep"></span>
+  <span>보기</span><select id="zoom" aria-label="배율"><option value="fit">쪽 맞춤</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option></select>
+  <span class="sep"></span>
+  <span id="docCount"></span>
+  <span class="sep"></span>
+  <p id="checkMsg"></p>
+</div>
+
+<div class="body">
+<aside id="left" aria-label="입력 작업 창">
+  <div class="panehd"><span>입력 작업 창</span><span id="orgAccName" style="font-weight:400;color:#666">산학협력단 회계</span></div>
+
   <div id="univNotice" class="notice" hidden>대학회계 양식이 아직 등록되지 않았습니다. 지금은 산학협력단 서식에 대학회계 발주기관 정보만 바꿔 넣어 만들고, 모든 서류에 '양식 확인 필요' 표시가 붙습니다.</div>
 
   <section class="card glass">
     <h2>계약 기본정보 <span>모든 단계 공통</span></h2>
-    <div class="mode" role="group" aria-label="계약 방식">
-      <button type="button" data-mode="승낙사항" aria-pressed="false"><b>승낙사항 계약</b><small>1천만원 이하 · 계약서 대체</small></button>
-      <button type="button" data-mode="중앙구매" aria-pressed="true"><b>중앙구매</b><small>표준계약서 작성</small></button>
-    </div>
     <div class="grid">
       <label class="full">계약명(용역명)<input id="cName" data-k="cName"></label>
       <label>계약일자<input type="date" id="cDate" data-k="cDate"></label>
@@ -215,7 +296,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   </section>
 
   <details class="card glass" id="orgBox">
-    <summary>발주기관 정보 (<span id="orgAccName">산학협력단 회계</span>)</summary>
+    <summary>발주기관 정보</summary>
     <div class="grid">
       <label class="full">발주기관명<input data-o="name" id="oName"></label>
       <label>사업자등록번호<input data-o="biz" id="oBiz"></label>
@@ -235,54 +316,16 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
     </div>
   </details>
 
-  <details class="card glass" id="batchBox">
-    <summary>엑셀로 여러 계약 한꺼번에 만들기</summary>
-    <p class="hint" style="margin-top:0">양식을 내려받아 한 줄에 계약 하나씩 채운 뒤 올리면, 지금 고른 단계의 서류가 계약별 파일로 만들어져 ZIP 하나로 저장됩니다. 비운 칸은 화면에 입력한 값을 그대로 씁니다.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <button class="btn" id="tplBtn" type="button">엑셀 양식 내려받기</button>
-      <label class="btn" style="display:inline-flex;align-items:center;color:inherit;font-size:16px">엑셀·CSV 올리기<input type="file" id="batchFile" accept=".xlsx,.xls,.csv" hidden></label>
-    </div>
-    <div id="batchList" class="hint"></div>
-    <button class="btn ok" id="batchRun" type="button" hidden style="margin-top:10px">ZIP으로 일괄 생성</button>
-  </details>
 
-  <div style="display:flex;flex-wrap:wrap;gap:8px">
-    <button class="btn" id="saveJson" type="button">입력값 파일로 저장</button>
-    <label class="btn" style="display:inline-flex;align-items:center;color:inherit;font-size:16px">입력값 불러오기<input type="file" id="loadJson" accept=".json" hidden></label>
-    <button class="btn" id="resetBtn" type="button">새 계약(입력 비우기)</button>
-  </div>
+</aside>
+<section class="work">
+  <div class="ruler" aria-hidden="true"></div>
+  <div class="pv" id="pv"><div class="pvw" id="pvw"></div></div>
+</section>
 </div>
-
-<style>
-#right{position:sticky;top:12px}
-@media(max-width:960px){#right{position:static}}
-.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:12px}
-.docs label{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line);color:var(--ink);font-size:14px;min-height:44px;cursor:pointer}
-.docs input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--acc)}
-.docs em{font-style:normal;font-size:11px;color:var(--acc2);margin-left:auto;white-space:nowrap}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
-.pv{margin-top:14px;max-height:78vh;overflow:auto;border-radius:16px;padding:12px;background:#f1f3f6}
-@media(max-width:960px){.pv{max-height:none}}
-.pvw{transform-origin:top left}
-.pg{width:794px;min-height:1123px;background:#fff;color:#000;margin:0 auto 14px;padding:64px 68px;box-shadow:0 1px 6px rgba(0,0,0,.15);border:1px solid #e2e5ea}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:12px 18px;border-radius:14px;background:rgba(20,28,45,.92);color:#fff;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
-#toast.on{opacity:1}
-</style>
-<div id="right">
-  <section class="card glass">
-    <h2><span id="stageTitle" style="font-size:19px;color:var(--ink)">계약체결 서류</span><span id="docCount"></span></h2>
-    <div class="docs" id="docList"></div>
-    <div class="acts">
-      <button class="btn pri" id="wordBtn" type="button">한글·Word 편집용(.doc) 저장</button>
-      <button class="btn ok" id="printBtn" type="button">인쇄·PDF</button>
-      <button class="btn" id="eachBtn" type="button">서류별 파일로 저장(ZIP)</button>
-    </div>
-    <p class="hint" id="checkMsg"></p>
-    <div class="pv" id="pv"><div class="pvw" id="pvw"></div></div>
-  </section>
-</div>
-</main>
+<div class="status"><span id="stPage">1/1쪽</span><span id="stageTitle">계약체결 서류</span><span id="stAcc">산학협력단 회계</span><span id="stMode">중앙구매</span><span>저장: 이 기기 브라우저</span></div>
 <div id="toast" role="status"></div>
+
 
 <script>
 {
@@ -686,7 +729,7 @@ function syncHeader(){
   document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===S.stage)));
   $('univNotice').hidden=S.acc!=='univ';
   $('orgAccName').textContent=S.acc==='univ'?'대학회계':'산학협력단 회계';
-  $('stageTitle').textContent=STAGE_NAME[S.stage]+' 서류';
+  $('stageTitle').textContent=STAGE_NAME[S.stage]+' 서류';$('stAcc').textContent=S.acc==='univ'?'대학회계':'산학협력단 회계';markMenu();
 }
 function drawPlan(){
   $('planRows').innerHTML=S.plan.map((r,i)=>`<div class="row"><input aria-label="사용 항목" data-p="${i}" data-f="n" value="${esc(r.n)}" placeholder="사용 항목"><input aria-label="금액" data-p="${i}" data-f="a" value="${esc(r.a)}" placeholder="금액" inputmode="numeric"><input aria-label="사용 시기" data-p="${i}" data-f="w" value="${esc(r.w)}" placeholder="사용 시기"><button class="btn x" type="button" data-delp="${i}" aria-label="행 삭제">✕</button></div>`).join('');
@@ -720,15 +763,26 @@ function render(){
   $('planSum').textContent=S.plan.length?`계획 합계 ${won(c.planSum)}원 / 선금액 ${won(c.adv)}원`:'';
   drawDocList(c);
   const ps=pages(c);
-  $('docCount').textContent=`${ps.length}쪽`;
+  $('docCount').textContent=`전체 ${ps.length}쪽`;
+  $('stMode').textContent=(S.f.cMode||'중앙구매')==='승낙사항'?'승낙사항 계약':'중앙구매(표준계약서)';
+  const jo=ps.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.t)}</option>`).join('');if($('jump').dataset.o!==jo){$('jump').innerHTML=jo;$('jump').dataset.o=jo}
   $('pvw').innerHTML=ps.map(p=>`<div class="pg"><div class="doc ${p.st}">${p.h}</div></div>`).join('')||'<p class="hint" style="padding:20px">출력할 서류를 골라 주세요.</p>';
   const m=check(c);$('checkMsg').textContent=m.length?'아직 비어 있거나 확인이 필요한 항목: '+m.join(', '):'필수 항목이 모두 채워졌습니다.';
   $('checkMsg').style.color=m.length?'var(--warn)':'var(--acc2)';
   fit();persist();
 }
 const later=()=>{clearTimeout(tm);tm=setTimeout(render,180)};
-function fit(){const w=$('pv').clientWidth-24;const s=Math.min(1,w/794);const v=$('pvw');v.style.transform=`scale(${s})`;v.style.width=794+'px';v.parentElement.style.setProperty('--h','');v.style.marginBottom=`${-(v.scrollHeight*(1-s))}px`}
-const pvRO=new ResizeObserver(fit);pvRO.observe($('pv'));
+let ZS=1;
+function fit(){const w=$('pv').clientWidth-24;const z=$('zoom').value;const s=z==='fit'?Math.min(1,w/794):+z;ZS=s;const v=$('pvw');v.style.transform=`scale(${s})`;v.style.width='794px';v.style.marginLeft=`${Math.max(0,(w-794*s)/2)}px`;v.style.marginRight=`${-794*(1-s)}px`;v.style.marginBottom=`${-(v.scrollHeight*(1-s))}px`;trackPage()}
+function markMenu(){const tab=document.body.dataset.tab||'stage';document.querySelectorAll('.menu>button').forEach(b=>b.classList.toggle('on',tab==='stage'?b.dataset.stage===S.stage:b.dataset.tab===tab))}
+function trackPage(){const pgs=[...document.querySelectorAll('#pvw .pg')];if(!pgs.length){$('stPage').textContent='0쪽';return}const t=$('pv').scrollTop+60;let i=0;pgs.forEach((g,k)=>{if(g.offsetTop*ZS<=t)i=k});$('stPage').textContent=`${i+1}/${pgs.length}쪽`;if($('jump').value!==String(i))$('jump').value=String(i)}
+$('pv').addEventListener('scroll',trackPage,{passive:true});
+$('zoom').addEventListener('change',fit);
+$('jump').addEventListener('change',e=>{const g=document.querySelectorAll('#pvw .pg')[+e.target.value];if(g)$('pv').scrollTo({top:g.offsetTop*ZS-8})});
+document.body.dataset.tab='stage';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-stage]');if(!b)return;document.body.dataset.tab=b.dataset.tab||'stage';markMenu();if(b.dataset.tab==='org'){$('orgBox').open=true;$('orgBox').scrollIntoView({block:'start'})}});
+$('orgOpen').addEventListener('click',()=>{$('orgBox').open=true;$('orgBox').scrollIntoView({block:'start'})});
+const pvRO=new ResizeObserver(()=>fit());pvRO.observe($('pv'));
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
 
 /* ===== 파일 ===== */
