@@ -1,7 +1,7 @@
 // 계약서류 일괄생성기 서비스 워커
 // 화면 파일을 저장해 두어 인터넷이 느리거나 끊겨도 앱이 바로 열립니다.
 // index.html을 고친 뒤에는 아래 버전 숫자를 하나 올려 주세요 (예: v2 → v3).
-const CACHE = 'contract-docs-v44';
+const CACHE = 'contract-docs-v45';
 const SHELL = [
   './',
   './index.html',
