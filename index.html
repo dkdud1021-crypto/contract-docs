@@ -50,9 +50,16 @@ body::before,body::after{display:none}
 .menu #installBtn{margin:5px 0 5px 8px;border:1px solid #1b5fd1;background:#1b5fd1;color:#fff;font-size:12px;border-radius:3px;padding:0 10px;cursor:pointer}
 .ribbon{display:flex;align-items:stretch;min-height:78px;padding:4px 6px;background:#fff;border-bottom:1px solid #dcdcdc;overflow-x:auto;flex:none}
 .rp{display:none;align-items:stretch;gap:0}
-body[data-tab=stage] .rp-stage,body[data-tab=file] .rp-file,body[data-tab=batch] .rp-batch,body[data-tab=org] .rp-org{display:flex}
+body[data-tab=std] .rp-std,body[data-tab=stage] .rp-stage,body[data-tab=file] .rp-file,body[data-tab=batch] .rp-batch,body[data-tab=org] .rp-org{display:flex}
 .grp{display:flex;align-items:stretch;gap:2px;padding:0 6px;border-right:1px solid #e3e3e3}
 .grp:last-child{border-right:0}
+.grp.fields{flex-direction:column;justify-content:center;gap:3px;padding:0 10px}
+.grp.fields label{display:grid;grid-template-columns:64px 128px;align-items:center;gap:6px;font-size:12px;color:#444;white-space:nowrap}
+.grp.fields.wide label{grid-template-columns:72px 230px}
+.grp.fields select,.grp.fields input{height:22px;border:1px solid #c8c8c8;border-radius:2px;font-size:12px;padding:0 4px;background:#fff;width:100%;margin:0;min-height:0}
+.grp.fields .u{display:flex;align-items:center;gap:3px;color:#666}
+.grp.fields .ro{font-size:11.5px;color:#666}
+.menu .stdtab{font-weight:600}
 .big{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;width:auto;min-width:58px;padding:4px 6px;border:1px solid transparent;border-radius:3px;background:none;cursor:pointer;font-size:12px;color:#333;line-height:1.25;text-align:center;white-space:nowrap}
 .big:hover{background:#eef3fb;border-color:#c9d8f0}
 .big[aria-pressed=true]{background:#dde8fb;border-color:#8fb0e8}
@@ -155,12 +162,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 }
 </style>
 <nav class="menu" aria-label="메뉴">
-  <span class="logo"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2f6bff"/><rect x="7" y="6" width="10" height="12" rx="1.5" fill="#fff"/><path d="M9 9.5h6M9 12h6M9 14.5h4" stroke="#2f6bff" stroke-width="1.4" stroke-linecap="round"/></svg>계약서류</span>
-  <span class="acc" role="group" aria-label="회계 구분">
-    <button id="accSanhak" type="button" data-acc="sanhak" aria-pressed="true">산학협력단 회계</button><button id="accUniv" type="button" data-acc="univ" aria-pressed="false">대학회계</button>
-  </span>
-  <span class="unit">›<select id="unit" aria-label="사업단"></select>›<select id="modeSel" aria-label="계약 방식"><option value="승낙사항">승낙사항</option><option value="중앙구매">중앙구매(표준계약)</option></select></span>
-  <span class="msep"></span>
+  <button type="button" data-tab="std" class="stdtab">적용기준</button>
   <button type="button" data-tab="file">파일</button>
   <button type="button" data-stage="contract" aria-pressed="true">계약체결</button>
   <button type="button" data-stage="advance" aria-pressed="false">선금지급</button>
@@ -173,6 +175,27 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
 </nav>
 
 <div class="ribbon">
+  <div class="rp rp-std">
+    <div class="grp" role="group" aria-label="회계 구분">
+      <button class="big" id="accSanhak" type="button" data-acc="sanhak" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M4 13L16 5l12 8" fill="none" stroke="#3b6fd8" stroke-width="2"/><rect x="7" y="13" width="18" height="13" fill="#dbe6fb" stroke="#3b6fd8" stroke-width="1.5"/><path d="M11 17v6M16 17v6M21 17v6" stroke="#3b6fd8" stroke-width="2"/><path d="M4 27h24" stroke="#3b6fd8" stroke-width="2"/></svg>산학협력단<br>회계</button>
+      <button class="big" id="accUniv" type="button" data-acc="univ" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M3 12l13-6 13 6-13 6z" fill="#2e9e5b"/><path d="M9 15v7c3 3 11 3 14 0v-7" fill="none" stroke="#2e9e5b" stroke-width="2"/><path d="M28 12v8" stroke="#2e9e5b" stroke-width="2"/></svg>대학회계</button>
+    </div>
+    <div class="grp fields">
+      <label>사업단<select id="unit" aria-label="사업단"></select></label>
+      <label>계약 방식<select id="modeSel" aria-label="계약 방식"><option value="승낙사항">승낙사항</option><option value="중앙구매">중앙구매(표준계약)</option></select></label>
+      <label>계약 구분<select data-k="cType" aria-label="계약 구분"><option>용역</option><option>물품</option><option>공사</option><option>기타</option></select></label>
+    </div>
+    <div class="grp fields">
+      <label>계약 방법<select data-k="cMethod" aria-label="계약 방법"><option>수의계약</option><option>일반경쟁</option><option>제한경쟁</option></select></label>
+      <label>부가세<select data-k="cVat" aria-label="부가세"><option>부가세포함</option><option>부가세 면세</option></select></label>
+      <label>지체상금률<span class="u"><input data-k="lateRate" inputmode="decimal" aria-label="지체상금률">/1000</span></label>
+    </div>
+    <div class="grp fields wide">
+      <label>계약보증금률<span class="u"><input data-k="bondRate" inputmode="decimal" aria-label="계약보증금률">%</span></label>
+      <label>적용 예규<input data-k="cStd" aria-label="적용 예규"></label>
+      <label>기준 문서<span class="ro">연구비 중앙구매 기준 개정안(2026.12)</span></label>
+    </div>
+  </div>
   <div class="rp rp-stage">
     <div class="grp">
       <button class="big" id="wordBtn" type="button"><svg viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#3b6fd8" stroke-width="1.5"/><path d="M20 3v6h6" fill="#dbe6fb" stroke="#3b6fd8" stroke-width="1.5"/><rect x="4" y="14" width="15" height="11" rx="1.5" fill="#3b6fd8"/><text x="11.5" y="22.5" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">DOC</text></svg>한글·Word<br>저장</button>
@@ -895,6 +918,7 @@ function render(){
   drawDocList(c);
   const ps=pages(c);
   $('docCount').textContent=`전체 ${ps.length}쪽`;
+  document.querySelectorAll('[data-k=lateRate]').forEach(x=>x.placeholder='자동 '+c.late);document.querySelectorAll('[data-k=cStd]').forEach(x=>x.placeholder=c.std);document.querySelectorAll('[data-k=cEtc]').forEach(x=>x.placeholder=c.etc);
   {const un=UK().split(':')[1],an=S.acc==='univ'?'대학회계':'산학협력단 회계',md=(S.f.cMode||'중앙구매');$('modeSel').value=md;$('stAcc').textContent=`${an} › ${un} › ${md==='승낙사항'?'승낙사항':'중앙구매(표준계약)'}`;$('orgAccName').textContent=`${an} › ${un}`}
   const jo=ps.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.t)}</option>`).join('');if($('jump').dataset.o!==jo){$('jump').innerHTML=jo;$('jump').dataset.o=jo}
   if(ED.on){const cur=[...document.querySelectorAll('#pvw .pg')].map(g=>g.dataset.id).join();if(cur!==ps.map(p=>p.id).join()){toast('서류 목록이 바뀌어 편집을 마쳤습니다');edSet(false);return}}
@@ -915,7 +939,7 @@ function pickMode(m){S.f.cMode=m;S.sel={};S.stage='contract';document.body.datas
   if(m==='승낙사항'&&curCalc().supply>20000000)toast('공급가액이 2천만원을 넘습니다. 중앙구매로 진행해 주세요');else toast((m==='승낙사항'?'승낙사항':'중앙구매(표준계약)')+' 서류를 모두 선택했습니다')}
 $('modeSel').addEventListener('change',e=>pickMode(e.target.value));
 $('jump').addEventListener('change',e=>{const g=document.querySelectorAll('#pvw .pg')[+e.target.value];if(g)$('pv').scrollTo({top:g.offsetTop*ZS-8})});
-document.body.dataset.tab='stage';
+document.body.dataset.tab='std';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-stage]');if(!b)return;document.body.dataset.tab=b.dataset.tab||'stage';markMenu();if(b.dataset.tab==='org'){$('orgBox').open=true;$('orgBox').scrollIntoView({block:'start'})}});
 
 {const sp=$('split'),bd=document.querySelector('.body'),LK='contractDocsApp.lw';
@@ -975,12 +999,12 @@ const toISO=v=>{if(v==null||v==='')return '';if(typeof v==='number'){const d=new
 /* ===== 이벤트 ===== */
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.k){if(ED.on&&!ED.warned){ED.warned=1;toast('편집 중에는 입력값이 서류에 반영되지 않습니다. 편집을 마치면 다시 만들어집니다')}S.f[t.dataset.k]=t.value;if(t.type!=='date'||t.value)lastVal=t.type==='date'?dDot(t.value,false):t.value;later()}
+  if(t.dataset.k){document.querySelectorAll(`[data-k="${t.dataset.k}"]`).forEach(x=>{if(x!==t)x.value=t.value});if(ED.on&&!ED.warned){ED.warned=1;toast('편집 중에는 입력값이 서류에 반영되지 않습니다. 편집을 마치면 다시 만들어집니다')}S.f[t.dataset.k]=t.value;if(t.type!=='date'||t.value)lastVal=t.type==='date'?dDot(t.value,false):t.value;later()}
   else if(t.dataset.o){ORG()[t.dataset.o]=t.value;later()}
   else if(t.dataset.p){S.plan[+t.dataset.p][t.dataset.f]=t.value;later()}
   else if(t.dataset.it){S.items[+t.dataset.it][t.dataset.f]=t.value;later()}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.doc){S.sel[t.dataset.doc]=t.checked;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.k&&t.tagName==='SELECT'){document.querySelectorAll(`[data-k="${t.dataset.k}"]`).forEach(x=>{if(x!==t)x.value=t.value});S.f[t.dataset.k]=t.value;render()}if(t.dataset.doc){S.sel[t.dataset.doc]=t.checked;render()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.acc){S.acc=b.dataset.acc;S.unit=UNITS[S.acc][0];S.sel={};fillForm();render()}
