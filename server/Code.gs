@@ -4,11 +4,39 @@
  * 사용자 등록: 각자 이름과 숫자 4자리 비밀번호를 직접 정해 등록합니다. 처음 등록한 사람이 '총괄관리자'가 됩니다.
  * 여러 명을 미리 넣을 때는 '담당자' 시트에 이름과 '처음 비밀번호'(숫자 4자리)만 적으면 됩니다.
  * 로그인하지 않아도 앱의 모든 작업은 됩니다. 로그인은 본인 계약서를 저장·불러오기 위한 것입니다.
+ * 공급자(용역사) 목록은 '공급자' 시트에 저장되며 로그인 없이 모두 함께 씁니다.
  * 배포: 배포 > 새 배포 > 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한: 모든 사용자
  */
 const U_HEAD = ['이름', '처음 비밀번호(숫자 4자리)', '권한', '사용', '등록일', '비밀번호(암호화)', '로그인 토큰'];
 const D_HEAD = ['ID', '담당자', '내선번호', '제목', '회계·사업단', '단계', '계약금액', '공급자', '수정일', '조각수', '데이터'];
 const CHUNK = 45000;
+const S_HEAD = ['키', '상호', '대표자', '사업자등록번호', '전화번호', '주소', '계좌 수', '수정한 사람', '수정일', '데이터'];
+function supKey_(o) { const b = String(o.vBiz || '').replace(/\D/g, ''); return b || String(o.vName || '').replace(/\s|주식회사|\(주\)|㈜|\(유\)|유한회사/g, '').toLowerCase(); }
+/* 공급자 목록: 로그인 없이 모두 공유 */
+function supplier_(q) {
+  const s = sheet_('공급자', S_HEAD);
+  if (q.action === 'supList') {
+    const v = s.getDataRange().getValues().slice(1).filter(r => r[0]);
+    return { ok: true, items: v.map(r => { let o = {}; try { o = JSON.parse(r[9] || '{}'); } catch (e) { } o._by = r[7]; o._at = r[8] instanceof Date ? r[8].getTime() : 0; return o; }) };
+  }
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const v = s.getDataRange().getValues();
+    if (q.action === 'supSave') {
+      const o = q.item || {}; const k = supKey_(o); if (!k) throw new Error('상호나 사업자등록번호가 필요합니다');
+      delete o._by; delete o._at;
+      const row = [k, o.vName || '', o.vRep || '', o.vBiz || '', o.vTel || o.vMobile || '', o.vAddr || '', (o.vAccts || []).length, String(q.by || '(로그인 안 함)'), new Date(), JSON.stringify(o)];
+      const i = v.findIndex((r, n) => n && r[0] === k);
+      if (i > 0) s.getRange(i + 1, 1, 1, row.length).setValues([row]); else s.appendRow(row);
+      return { ok: true, key: k, updated: i > 0 };
+    }
+    if (q.action === 'supDel') {
+      const i = v.findIndex((r, n) => n && r[0] === String(q.key || ''));
+      if (i > 0) s.deleteRow(i + 1);
+      return { ok: true };
+    }
+  } finally { lock.releaseLock(); }
+}
 
 function book_() {
   const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
@@ -75,6 +103,7 @@ function docs_() {
 function canEdit_(u, r) { return u.role === '총괄관리자' || r[1] === u.name; }
 
 function route_(q) {
+  if (/^sup/.test(q.action || '')) return supplier_(q);
   if (q.action === 'register') return { ok: true, user: register_(q) };
   const u = auth_(q), admin = u.role === '총괄관리자';
   const me = { name: u.name, ext: u.ext, role: u.role, token: u.token, initPw: !u.hash };

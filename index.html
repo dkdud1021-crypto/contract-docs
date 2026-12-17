@@ -391,7 +391,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
       <label>예금주<input id="vHolder" data-k="vHolder"></label>
       <label class="full">계좌번호(선금·잔금 청구서에 표기)<input id="vAcct" data-k="vAcct" autocomplete="off"></label>
     </div>
-    <p class="hint">이 칸들과 저장한 공급자 목록은 이 기기 브라우저에만 저장되며 어디에도 전송되지 않습니다.</p>
+    <p class="hint">저장한 공급자 목록(계좌 포함)은 공용 구글 시트에 올라가 로그인 없이 모든 직원이 함께 씁니다.</p>
   </section>
 
   <details class="card glass stage-only s-contract" open>
@@ -1874,12 +1874,22 @@ $('accDel').addEventListener('click',e=>{const L=accList();if(S.f.vAi<0)return;c
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k!=='vBank'&&k!=='vHolder'&&k!=='vAcct')return;const L=accList();if(S.f.vAi>=0&&L[S.f.vAi]){L[S.f.vAi]=accOf();accDraw()}});
 function sDraw(){const q=$('vsQ').value.trim(),qn=sNorm(q),qd=sNum(q),a=sLoad();
   const hit=a.map((o,i)=>({o,i})).filter(({o})=>!q||sNorm(o.vName).includes(qn)||sNorm(o.vRep).includes(qn)||(qd.length>=3&&sNum(o.vBiz).includes(qd)));
-  const L=$('vsList');L.innerHTML=hit.length?hit.map(({o,i})=>`<div class="it" data-sopen="${i}"><span><b>${esc(o.vName||'(상호 없음)')}</b><small>${esc([o.vRep,o.vBiz,o.vTel,(o.vAccts&&o.vAccts.length)?'계좌 '+o.vAccts.length+'개':''].filter(Boolean).join(' · '))||'&nbsp;'}</small></span><button type="button" data-sdel="${i}">삭제</button></div>`).join(''):`<div class="none">${a.length?'검색 결과가 없습니다':'저장된 공급자가 없습니다. 정보를 입력하고 \'공급자 저장\'을 누르세요'}</div>`;L.hidden=false}
-$('vsQ').addEventListener('focus',sDraw);$('vsQ').addEventListener('input',sDraw);
+  const L=$('vsList');L.innerHTML=hit.length?hit.map(({o,i})=>`<div class="it" data-sopen="${i}"><span><b>${esc(o.vName||'(상호 없음)')}</b><small>${esc([o.vRep,o.vBiz,o.vTel,(o.vAccts&&o.vAccts.length)?'계좌 '+o.vAccts.length+'개':'',o._by&&o._by!=='(로그인 안 함)'?'저장: '+o._by:''].filter(Boolean).join(' · '))||'&nbsp;'}</small></span><button type="button" data-sdel="${i}">삭제</button></div>`).join(''):`<div class="none">${a.length?'검색 결과가 없습니다':'저장된 공급자가 없습니다. 정보를 입력하고 \'공급자 저장\'을 누르세요'}</div>`;L.hidden=false}
+/* 공급자 목록 공유(구글 시트, 로그인 불필요) */
+async function supPub(action,extra={}){const r=await fetch(SV_URL,{method:'POST',body:JSON.stringify({action,...extra})});const j=await r.json();if(!j.ok)throw new Error(j.error||'서버 오류');return j}
+function supPush(o){const it={...o};delete it.at;supPub('supSave',{item:it,by:(typeof SV!=='undefined'&&SV.user?.name)||''}).catch(()=>toast('공용 공급자 목록에 올리지 못했습니다(인터넷 확인). 이 PC에는 저장되었습니다'))}
+const SUP={t:0,busy:false};
+async function supSync(force){if(SUP.busy||(!force&&Date.now()-SUP.t<60000))return;SUP.busy=true;
+  try{const j=await supPub('supList');const srv=j.items.filter(x=>x.vName||x.vBiz);const keys=new Set(srv.map(sKey));const loc=sLoad();
+    const up=loc.filter(x=>!keys.has(sKey(x)));up.forEach(supPush);
+    const merged=[...srv.sort((a,b)=>(b._at||0)-(a._at||0)).map(x=>{const d=x._at?new Date(x._at):null;const o={...x,at:d?`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`:''};delete o._at;return o}),...up];
+    sStore(merged);SUP.t=Date.now();if(!$('vsList').hidden)sDraw();sState()}catch(e){}finally{SUP.busy=false}}
+setTimeout(()=>supSync(true),600);
+$('vsQ').addEventListener('focus',()=>{sDraw();supSync()});$('vsQ').addEventListener('input',sDraw);
 $('vsQ').addEventListener('keydown',e=>{if(e.key==='Escape'){$('vsList').hidden=true;e.target.blur()}if(e.key==='Enter'){e.preventDefault();$('vsList').querySelector('[data-sopen]')?.click()}});
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.vsq'))$('vsList').hidden=true});
 $('vsList').addEventListener('click',e=>{const x=e.target.closest('[data-sdel]'),o=e.target.closest('[data-sopen]');const a=sLoad();
-  if(x){e.stopPropagation();if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='정말 삭제';setTimeout(()=>{x.dataset.arm='';x.textContent='삭제'},3000);return}a.splice(+x.dataset.sdel,1);sStore(a);sDraw();sState();toast('삭제했습니다');return}
+  if(x){e.stopPropagation();if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='정말 삭제';setTimeout(()=>{x.dataset.arm='';x.textContent='삭제'},3000);return}const gone=a.splice(+x.dataset.sdel,1)[0];sStore(a);sDraw();sState();if(gone)supPub('supDel',{key:sKey(gone)}).catch(()=>toast('공용 목록에서 지우지 못했습니다(인터넷 확인)'));toast('삭제했습니다');return}
   if(o){const v=a[+o.dataset.sopen];if(!v)return;sApply(v);VS.key=sKey(v);sState();$('vsList').hidden=true;$('vsQ').value='';toast(`'${v.vName||'공급자'}' 정보를 불러왔습니다`)}});
 const sCur=()=>{const o={};VKEYS.forEach(k=>o[k]=String(S.f[k]||'').trim());const L=accList();o.vAccts=JSON.parse(JSON.stringify(L));if(!L.length&&o.vAcct)o.vAccts=[accOf()];return o};
 const sFind=(a,o)=>{let i=VS.key?a.findIndex(x=>sKey(x)===VS.key):-1;if(i<0)i=a.findIndex(x=>(o.vBiz&&sNum(x.vBiz)===sNum(o.vBiz))||(!o.vBiz&&o.vName&&sNorm(x.vName)===sNorm(o.vName)));return i};
@@ -1887,9 +1897,9 @@ const sKey=x=>sNum(x.vBiz)||sNorm(x.vName);const VS={key:''};
 function sState(){const a=sLoad(),o=sCur(),i=sFind(a,o);$('vsEdit').disabled=i<0;$('vsState').textContent=i>=0?`저장된 공급자: ${a[i].vName||a[i].vBiz}`:'공급자 정보 (저장 안 됨)'}
 $('vsSave').addEventListener('click',()=>{const o=sCur();if(!o.vName&&!o.vBiz)return toast('상호나 사업자등록번호를 먼저 입력해 주세요');
   const a=sLoad();if(a.some(x=>(o.vBiz&&sNum(x.vBiz)===sNum(o.vBiz))||(!o.vBiz&&sNorm(x.vName)===sNorm(o.vName)))){sState();return toast('이미 저장된 공급자입니다. 바뀐 내용은 [수정]을 눌러 반영하세요')}
-  const d=new Date();o.at=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;a.unshift(o);if(sStore(a)){VS.key=sKey(o);sState();toast(`'${o.vName||o.vBiz}'을(를) 저장했습니다 (${a.length}곳)`)}});
+  const d=new Date();o.at=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;a.unshift(o);if(sStore(a)){VS.key=sKey(o);sState();supPush(o);toast(`'${o.vName||o.vBiz}'을(를) 모두가 쓰는 공급자 목록에 저장했습니다 (${a.length}곳)`)}});
 $('vsEdit').addEventListener('click',()=>{const o=sCur();const a=sLoad(),i=sFind(a,o);if(i<0)return toast('수정할 저장된 공급자가 없습니다. 먼저 [저장]하세요');
-  const d=new Date();o.at=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;a.splice(i,1);a.unshift(o);if(sStore(a)){VS.key=sKey(o);sState();toast(`'${o.vName||o.vBiz}' 정보를 수정했습니다`)}});
+  const d=new Date();o.at=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;a.splice(i,1);a.unshift(o);if(sStore(a)){VS.key=sKey(o);sState();supPush(o);toast(`'${o.vName||o.vBiz}' 정보를 수정했습니다`)}});
 document.addEventListener('input',e=>{if(VKEYS.includes(e.target.dataset?.k))setTimeout(sState,0)});document.addEventListener('change',e=>{if(VKEYS.includes(e.target.dataset?.k))setTimeout(sState,0)});
 $('vsNew').addEventListener('click',()=>{sApply({vAccts:[]});VS.key='';sState();toast('공급자 칸을 비웠습니다')});
 
@@ -2056,8 +2066,8 @@ $('mSend').addEventListener('click',()=>{const b=$('mSend');const to=mailAddrs($
   b.dataset.arm='';b.textContent='바로 보내기';mailCall('send_message')});
 
 /* ===== 버전 ===== */
-const APP_VER='1.36.1',APP_DATE='2026.12.17';
-const APP_LOG=['1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+const APP_VER='1.37.0',APP_DATE='2026.12.17';
+const APP_LOG=['1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
