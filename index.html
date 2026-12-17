@@ -616,7 +616,7 @@ contract:[
  <p>&nbsp;「산업안전보건법, 중대재해처벌법」등 관련 법규를 준수하겠습니다.</p><p class="c">: 예 ( &nbsp;&nbsp;&nbsp;&nbsp; ) &nbsp;&nbsp;:아니오 ( &nbsp;&nbsp;&nbsp;&nbsp; )</p>
  <p style="margin-top:24px">&nbsp;(${blank(c.vName,10)})는 본 ${c.cType==='기타'?'공사/용역/물품':esc(c.cType)}을 수행함에 있어 위에 언급한 내용대로 계약을 성실히 이행할 것이며, 만일 이를 이행하지 않을 경우 계약해지, 입찰참가자격 제한조치 등 불이익 처분을 받더라도 하등의 이의를 제기하지 아니할 것을 확약하고 안전보건관리 준수 서약서를 제출합니다.</p>
  <div class="date" style="margin-top:40px">${dKor(c.cDate)}</div><div class="sign">주 &nbsp;소: ${blank(c.vAddr,24)}<br>업체명: ${blank(c.vName,16)}<br>대표자: ${blank(c.vRep,8)} &nbsp;&nbsp;(인)</div><div class="to">${esc(c.o.to)} 귀하</div>`},
- {id:'bond',frame:1,st:'k-bd',t:'계약보증금 지급각서',def:c=>!c.big,r:c=>`${head(c)}<p class="formno">[별지 제15호서식] 계약보증금 지급각서</p><h1>계약보증금 지급각서</h1>
+ {id:'bond',frame:1,st:'k-bd',t:'계약보증금 지급각서',def:c=>c.cMode==='승낙사항'||!c.big,r:c=>`${head(c)}<p class="formno">[별지 제15호서식] 계약보증금 지급각서</p><h1>계약보증금 지급각서</h1>
  <p style="margin-top:30px">1. 계 약 명: ${esc(c.cName)}<br>2. 계약기간: ${dDot(c.cStart,false)} ~ ${dDot(c.cEnd,false)}<br>3. 계약금액: 금 ${won(c.amt)}원정, ${c.cVat==='부가세포함'?'부가가치세 포함':'부가가치세 면세'}<br>4. 계약보증금: 금 ${won(c.bond)}원정, (계약금액의 ${esc(c.bondRate)}%)</p>
  <p style="margin-top:20px">&nbsp;상기 계약을 체결함에 있어 국가를 당사자로하는 계약에 관한법률 제12조 제1항 동법률시행령 제50조 제6항 단서에 의하여 계약보증금을 면제함에 있어 동법률 제12조 제3항 및 동법률 시행령 제51조 제1항의 규정에 의한 국고귀속사유가 발생시에는 위 계약보증금을 지체없이 현금으로 납부할 것을 각서합니다.</p>
  <div class="date" style="margin-top:40px">${dKor(c.cDate)}</div><div class="sign" style="text-align:left;margin-left:30%">계 약 자 &nbsp;&nbsp; 주 &nbsp;소: ${blank(c.vAddr,20)}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 상 &nbsp;호: ${blank(c.vName,14)}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 대표자: ${blank(c.vRep,8)} &nbsp;&nbsp;(인)</div><div class="to">${esc(c.o.to)} 귀하</div><p class="note">※ 계약보증금을 지급각서로 대체하는 경우 사용</p>`},
@@ -751,10 +751,12 @@ function drawPlan(){
 function drawItems(){
   $('itemRows').innerHTML=S.items.map((r,i)=>`<div class="row items"><input aria-label="품명" data-it="${i}" data-f="n" value="${esc(r.n)}" placeholder="품명"><input aria-label="규격" data-it="${i}" data-f="s" value="${esc(r.s)}" placeholder="규격"><input aria-label="단위" data-it="${i}" data-f="u" value="${esc(r.u||'')}" placeholder="단위"><input aria-label="수량" data-it="${i}" data-f="q" value="${esc(r.q)}" placeholder="수량" inputmode="numeric"><input aria-label="단가" data-it="${i}" data-f="p" value="${esc(r.p)}" placeholder="단가" inputmode="numeric"><button class="btn x" type="button" data-deli="${i}" aria-label="행 삭제">✕</button></div>`).join('')||'<p class="hint">행을 추가하지 않으면 계약명 1식, 계약금액 그대로 들어갑니다.</p>';
 }
-const docsNow=c=>DOCS[S.stage].filter(d=>!d.on||d.on(c));
+const ACC_SET=['accept','integrity','conflict','pledge','safety','bond'];
+const visible=(d,c)=>S.stage!=='contract'?true:(c.cMode==='승낙사항'?ACC_SET.includes(d.id):d.mode!=='승낙사항');
+const docsNow=c=>DOCS[S.stage].filter(d=>visible(d,c)&&(!d.on||d.on(c)));
 const isSel=(d,c)=>S.sel[d.id]??(typeof d.def==='function'?d.def(c):d.def!==false);
 function drawDocList(c){
-  const all=DOCS[S.stage].filter(d=>!d.mode||d.mode===(c.cMode||'중앙구매'));
+  const all=DOCS[S.stage].filter(d=>visible(d,c));
   $('docList').innerHTML=all.map(d=>{const ok=!d.on||d.on(c);return `<label${ok?'':' style="opacity:.45"'}><input type="checkbox" data-doc="${d.id}" ${ok&&isSel(d,c)?'checked':''} ${ok?'':'disabled'}>${tt(d,c)}${!ok?'<em>해당 없음</em>':''}</label>`}).join('');
 }
 function check(c){
