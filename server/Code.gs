@@ -5,7 +5,7 @@
  * 여러 명을 미리 넣을 때는 '담당자' 시트에 이름과 '처음 비밀번호'(숫자 4자리)만 적으면 됩니다.
  * 로그인하지 않아도 앱의 모든 작업은 됩니다. 로그인은 본인 계약서를 저장·불러오기 위한 것입니다.
  * 공급자(용역사) 목록은 '공급자' 시트에 저장되며 로그인 없이 모두 함께 씁니다.
- * 이메일 보내기: 로그인한 담당자가 앱에서 [바로 보내기]를 누르면 이 웹앱을 배포한 계정의 Gmail로 발송되고, 회신은 기관 설정의 담당자 이메일로 갑니다. '메일 기록' 시트에 남습니다.
+ * 이메일 보내기: 앱에서 [보내기]를 누르면(로그인 없이도 가능) 이 웹앱을 배포한 계정의 Gmail로 발송되고, 회신은 기관 설정의 담당자 이메일로 갑니다. '메일 기록' 시트에 남습니다.
  * 배포: 배포 > 새 배포 > 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한: 모든 사용자
  */
 const U_HEAD = ['이름', '처음 비밀번호(숫자 4자리)', '권한', '사용', '등록일', '비밀번호(암호화)', '로그인 토큰'];
@@ -104,8 +104,23 @@ function docs_() {
 }
 function canEdit_(u, r) { return u.role === '총괄관리자' || r[1] === u.name; }
 
+function mail_(q, who) {
+      const ok = x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(x));
+      const to = [].concat(q.to || []).map(String).filter(ok), cc = [].concat(q.cc || []).map(String).filter(ok);
+      if (!to.length) throw new Error('받는 사람 이메일을 넣어 주세요');
+      if (MailApp.getRemainingDailyQuota() < to.length + cc.length) throw new Error('오늘 보낼 수 있는 메일 수를 넘었습니다. 내일 다시 보내 주세요');
+      const atts = (q.attachments || []).map(a => Utilities.newBlob(Utilities.base64Decode(a.content), a.mimeType || 'application/octet-stream', a.filename));
+      const opt = { name: String(q.fromName || who).slice(0, 80), attachments: atts };
+      if (cc.length) opt.cc = cc.join(',');
+      if (ok(q.replyTo || '')) opt.replyTo = String(q.replyTo);
+      MailApp.sendEmail(to.join(','), String(q.subject || '(제목 없음)'), String(q.body || ''), opt);
+      sheet_('메일 기록', M_HEAD).appendRow([new Date(), who, to.join(', '), cc.join(', '), String(q.subject || ''), atts.length]);
+      return { ok: true, quota: MailApp.getRemainingDailyQuota() };
+}
+
 function route_(q) {
   if (/^sup/.test(q.action || '')) return supplier_(q);
+  if (q.action === 'mail') { let who = String(q.sender || '(로그인 안 함)'); if (q.token) { try { who = auth_(q).name; } catch (e) { } } return mail_(q, who); }
   if (q.action === 'register') return { ok: true, user: register_(q) };
   const u = auth_(q), admin = u.role === '총괄관리자';
   const me = { name: u.name, ext: u.ext, role: u.role, token: u.token, initPw: !u.hash };
@@ -204,19 +219,6 @@ function route_(q) {
       return { ok: true };
     }
 
-    case 'mail': {
-      const ok = x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(x));
-      const to = [].concat(q.to || []).map(String).filter(ok), cc = [].concat(q.cc || []).map(String).filter(ok);
-      if (!to.length) throw new Error('받는 사람 이메일을 넣어 주세요');
-      if (MailApp.getRemainingDailyQuota() < to.length + cc.length) throw new Error('오늘 보낼 수 있는 메일 수를 넘었습니다. 내일 다시 보내 주세요');
-      const atts = (q.attachments || []).map(a => Utilities.newBlob(Utilities.base64Decode(a.content), a.mimeType || 'application/octet-stream', a.filename));
-      const opt = { name: String(q.fromName || u.name).slice(0, 80), attachments: atts };
-      if (cc.length) opt.cc = cc.join(',');
-      if (ok(q.replyTo || '')) opt.replyTo = String(q.replyTo);
-      MailApp.sendEmail(to.join(','), String(q.subject || '(제목 없음)'), String(q.body || ''), opt);
-      sheet_('메일 기록', M_HEAD).appendRow([new Date(), u.name, to.join(', '), cc.join(', '), String(q.subject || ''), atts.length]);
-      return { ok: true, quota: MailApp.getRemainingDailyQuota() };
-    }
   }
   throw new Error('알 수 없는 요청입니다');
 }
