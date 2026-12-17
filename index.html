@@ -80,6 +80,17 @@ label.big{color:#333}
 .pg::after{left:auto;right:54px;border-width:0 0 1px 1px}
 .status{display:flex;align-items:center;gap:0;height:24px;flex:none;background:#f0f0f0;border-top:1px solid #d6d6d6;font-size:12px;color:#444;overflow:hidden;white-space:nowrap}
 .status span{padding:0 10px;border-right:1px solid #d6d6d6}
+/* 과업지시서 자동 작성 */
+.drop{border:1px dashed #9fb9e6;background:#f5f8fe;border-radius:3px;padding:8px;margin-bottom:8px;display:grid;gap:6px;font-size:12px;color:#444}
+.drop.over{background:#e3edfd;border-color:#1b5fd1}
+.drop b{color:#1b3f7a}
+.drop .lnk{display:inline;color:#1b5fd1;text-decoration:underline;cursor:pointer;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #cfd8e6;border-radius:2px;padding:1px 6px;font-size:11.5px;max-width:100%}
+.chips button{border:0;background:none;cursor:pointer;color:#888;padding:0 2px;font-size:12px}
+.btn.pri2{background:#1b5fd1;color:#fff;border-color:#1b5fd1}
+.btn.pri2:disabled{background:#9db5e0;border-color:#9db5e0;cursor:default}
+#twRaw{width:100%;font-size:12px;border:1px solid #c8c8c8;border-radius:2px;padding:4px}
 /* 작업 창 입력 */
 .card{background:#fff;border:0;border-bottom:1px solid #e3e3e3;border-radius:0;padding:10px 12px;margin:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .card h2{margin:0 0 8px;font-size:13px;font-weight:700;color:#1b3f7a;display:flex;justify-content:space-between;align-items:center}
@@ -223,6 +234,28 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
     <p class="hint">이 칸들은 이 기기 브라우저에만 저장되며 어디에도 전송되지 않습니다.</p>
   </section>
 
+  <details class="card glass stage-only s-contract" open>
+    <summary>과업지시서</summary>
+    <div class="drop" id="twDrop" tabindex="0" aria-label="관련 문서 올리기 또는 캡처 붙여넣기">
+      <b>관련 문서로 자동 작성</b>
+      <span>견적서·계획서·공문 등을 끌어다 놓거나 <label class="lnk">파일 선택<input type="file" id="twFiles" multiple accept=".pdf,.hwpx,.docx,.txt,.md,.csv,image/*" hidden></label>, 캡처는 여기를 누르고 Ctrl+V</span>
+      <div id="twList" class="chips"></div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="btn pri2" type="button" id="twRun" disabled>핵심 과업 자동 작성</button><button class="btn" type="button" id="twStop" hidden>중지</button><span id="twMsg" class="hint" style="margin:0"></span></div>
+      <textarea id="twRaw" readonly hidden rows="5" aria-label="문서에서 뽑은 글자"></textarea>
+    </div>
+    <div class="grid">
+      <label class="full">부제(대상·규격 한 줄)<input id="twSub" data-k="twSub"></label>
+      <label class="full">관련사업<input id="twBiz" data-k="twBiz" placeholder="예: ANCHOR 기술창업 집중트랙"></label>
+      <label class="full">재원<input id="twFund" data-k="twFund"></label>
+      <label class="full">과업 세부 내용 (한 줄에 '항목: 내용')<textarea id="twSpec" data-k="twSpec" rows="5" placeholder="수량: 5,000개&#10;재질: 튜브 PE / 캡 PP"></textarea></label>
+      <label class="full">수행 절차<textarea id="twProc" data-k="twProc"></textarea></label>
+      <label class="full">검수 기준<textarea id="twCheck" data-k="twCheck"></textarea></label>
+      <label class="full">제출 서류<textarea id="twDocs" data-k="twDocs"></textarea></label>
+      <label class="full">기타<textarea id="twEtc" data-k="twEtc"></textarea></label>
+    </div>
+    <p class="hint">과업명·발주기관·수행기관·기간·금액·납품 장소는 위 계약 정보에서 자동으로 들어갑니다.</p>
+  </details>
+
   <section class="card glass stage-only s-contract">
     <h2>계약체결 조건</h2>
     <div class="grid">
@@ -338,7 +371,7 @@ const ORG_DEF={
   univ:{name:'국립순천대학교',biz:'',rep:'',dept:'창업지원단',mgr:'',tel:'061-750-5433',fax:'061-750-5439',mail:'',addr:'(57922) 전라남도 순천시 중앙로 255',party:'국립순천대학교 대학회계 계약관',signerName:'',officer:'',to:'국립순천대학교 총장',toDept:'국립순천대학교 창업지원단장'}
 };
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const F_DEF={cMode:'중앙구매',cName:'',cDate:today(),cNo:'',cStart:'',cEnd:'',cAmt:'',cVat:'부가세포함',cType:'용역',cMethod:'수의계약',
+const F_DEF={twSub:'',twBiz:'',twFund:'',twSpec:'',twProc:'착수 협의 → 과업 수행 → 중간 점검 → 결과물 제출 → 검수',twCheck:'과업지시서 및 견적서 대비 수행 내용, 결과물의 품질·수량 확인',twDocs:'견적서(산출내역서), 수행 일정표, 결과보고서, 거래명세서',twEtc:'과업 결과물의 권리는 발주기관에 귀속되며, 과업 외 사용 및 외부 유출을 금지함',cMode:'중앙구매',cName:'',cDate:today(),cNo:'',cStart:'',cEnd:'',cAmt:'',cVat:'부가세포함',cType:'용역',cMethod:'수의계약',
   cReason:'추정가격이 2천만원 이하인 물품의 제조ㆍ구매ㆍ임차계약 또는 용역계약',cPlace:'국립순천대학교 창업지원단 지정 장소',
   vName:'',vRep:'',vBiz:'',vKind:'법인',vTel:'',vMobile:'',vMail:'',vAddr:'',vBank:'',vHolder:'',vAcct:'',
   bondRate:'10',lateRate:'',cNotice:'-',acceptStart:'',pNo:'',cStd:'',cEtc:'',ssType:'',ssText:'',
@@ -386,7 +419,7 @@ function calc(f,org){
 }
 
 /* ===== 서식 공통 ===== */
-const FF={hm:"'휴먼명조','HumanMyeongjo','Nanum Myeongjo',serif",hg:"'휴먼고딕','HumanGothic','Nanum Gothic',sans-serif",hb:"'함초롬바탕','HCR Batang','Nanum Myeongjo',serif",dt:"'돋움','Dotum','Nanum Gothic',sans-serif",dtc:"'돋움체','DotumChe','Nanum Gothic Coding',monospace",gl:"'굴림','Gulim','Nanum Gothic',sans-serif",hyg:"'HY견고딕','HYGothic-Extra','한양견고딕','Nanum Gothic',sans-serif",hsm:"'한양신명조','HYSinMyeongJo-Medium','Nanum Myeongjo',serif",mg:"'맑은 고딕','Malgun Gothic','Nanum Gothic',sans-serif"};
+const FF={hm:"'휴먼명조','HumanMyeongjo','Nanum Myeongjo',serif",hg:"'휴먼고딕','HumanGothic','Nanum Gothic',sans-serif",hb:"'함초롬바탕','HCR Batang','Nanum Myeongjo',serif",dt:"'돋움','Dotum','Nanum Gothic',sans-serif",dtc:"'돋움체','DotumChe','Nanum Gothic Coding',monospace",gl:"'굴림','Gulim','Nanum Gothic',sans-serif",hyg:"'HY견고딕','HYGothic-Extra','한양견고딕','Nanum Gothic',sans-serif",hsm:"'한양신명조','HYSinMyeongJo-Medium','Nanum Myeongjo',serif",mg:"'맑은 고딕','Malgun Gothic','Nanum Gothic',sans-serif",hyh:"'HY헤드라인M','HYHeadLine-Medium','Nanum Gothic',sans-serif"};
 const f=(k,pt,b)=>`font-family:${FF[k]};font-size:${pt}pt;font-weight:${b?700:400}`;
 const DOC_CSS=`
 .doc{color:#000;line-height:1.6;${f('dt',11)}}
@@ -486,6 +519,13 @@ const DOC_CSS=`
 .k-sd .sign{${f('hm',13)}}
 .k-sd .sign b{font-weight:700}
 .k-sd .to{${f('hm',20,1)}}
+/* 과업지시서 (실무 양식) */
+.k-tw,.k-tw td,.k-tw th,.k-tw p{${f('mg',10)}}
+.k-tw th{${f('mg',10,1)};width:17%}
+.k-tw h1{${f('hyh',18)};margin-bottom:4px}
+.k-tw .sub{${f('hyh',12)};text-align:center;margin:0 0 14px}
+.k-tw .sec{${f('hyh',12)};margin:14px 0 4px}
+.k-tw .foot{${f('mg',9)};margin-top:18px;border-top:1px solid #999;padding-top:6px}
 /* 검수ㆍ검사 조서 */
 .k-ins,.k-ins td,.k-ins p{${f('gl',11)}}
 .k-ins th{${f('gl',11,1)}}
@@ -584,6 +624,15 @@ contract:[
   ${!g&&c.amt>10000000?'<p class="stampbox r">(정부수입인지)</p>':''}</td></tr>
   <tr><td class="frm att">붙임서류 &nbsp;1. 사업자등록증 사본 1부.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. 통장사본 1부.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3. 견적서${k?' 및 시방서, 도면 등 각':''} 1부. &nbsp;끝</td></tr></table>
   <p class="note">${g?'※ 제2호의 지체상금률: 물품의 제조․구매(1천분의 0.75), 물품의 수리․대여(1천분의 1.25)<br>':''}※ 승낙사항은 계약서를 별도로 작성하지 않는 경우 작성하며, 계약금액 100만원 이하의 경우 계약관계를 확인할 서류(공급자 날인된 견적서, 납품서 등)를 구비 시 공급자 날인을 생략할 수 있음</p>`}},
+ {id:'task',st:'k-tw',t:'과업지시서',r:c=>{
+  const br=t=>esc(t).replace(/\n/g,'<br>');
+  const spec=(c.twSpec||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^([^:：|]+)[:：|](.*)$/);return m?[m[1].trim(),m[2].trim()]:['',l]});
+  const T=(rows)=>`<table>${rows.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</table>`;
+  return `${head(c)}<h1>${esc(c.cName)||'과업'} 과업지시서</h1>${c.twSub?`<p class="sub">${esc(c.twSub)}</p>`:'<p class="sub">&nbsp;</p>'}
+  <p class="sec">1. 과업 개요</p>${T([['과업명',esc(c.cName)],['관련사업',br(c.twBiz)],['발주기관',`${esc(c.o.name)}<br>(${esc(c.o.dept)})`],['수행기관',esc(c.vName)],['과업기간',`${dDot(c.cStart,false)} ~ ${dDot(c.cEnd,false)}`],['계약금액',`금 ${won(c.amt)}원(${c.cVat==='부가세포함'?'VAT 포함':'VAT 면세'})${c.twFund?'<br>재원: '+esc(c.twFund):''}`]])}
+  <p class="sec">2. 과업 세부 내용</p>${T(spec.length?spec.map(([a,b])=>[esc(a),esc(b)]):[['세부 내용','&nbsp;<br>&nbsp;<br>&nbsp;']])}
+  <p class="sec">3. 과업 수행 및 납품</p>${T([['수행 절차',br(c.twProc)],['납품 장소',esc(c.cPlace)],['검수 기준',br(c.twCheck)],['제출 서류',br(c.twDocs)],['기타',br(c.twEtc)]])}
+  <p class="foot">담당: ${esc(c.o.name)} ${esc(c.o.dept)} ${esc(c.o.mgr)} &nbsp;|&nbsp; ${esc(c.o.tel)} &nbsp;|&nbsp; ${esc(c.o.mail)}</p>`}},
  {id:'integrity',frame:1,st:'k-int',t:'청렴계약이행 서약서',r:c=>{const o=esc(c.o.name);return `${head(c)}<p class="formno">[별지 제11호서식] 청렴계약이행 서약서</p><h1>청렴계약이행 서약서</h1>
  <p class="lead">&nbsp;&nbsp;당사는 부패없는 투명한 기업경영과 공정한 행정이 사회발전과 국가 경쟁력에 중요한 관건이 됨을 깊이 인식하며, 청렴계약제 시행취지에 적극 호응하여 ${o}에서 시행하는 물품, 용역, 공사입찰에 참여함에 있어 당사 임직원과 대리인은</p>
  <p>1. 입찰가격의 유지나 특정인의 낙찰을 위한 담합을 하거나 다른 업체와 협정, 결의, 합의하여 입찰의 자유경쟁을 부당하게 저해하는 일체의 불공정한 행위를 않겠습니다.<br>&nbsp;이를 위반하여 경쟁 입찰에 있어서 특정인의 낙찰을 위하여 담합을 주도한 것이 사실로 드러날 경우, ${o}에서 발주하는 입찰에 입찰참가자격제한 처분을 받은 날로부터 3년 동안 참가하지 않겠으며, 경쟁 입찰에 있어서 입찰자간에 서로 상의하여 미리 입찰가격을 협정하거나 특정인의 낙찰을 위하여 담합을 한 사실이 드러날 경우, ${o}에서 발주하는 입찰에 입찰참가자격제한처분을 받은 날로부터 2년 동안 참여하지 않고, 위와 같이 담합 등 불공정행위를 한 사실이 드러날 경우, 독점규제 및 공정거래에 관한 법률에 따라 공정거래위원회에 발주관서가 고발하여 과징금 등을 부과토록 하는데 이의를 제기하지 않겠습니다.</p>
@@ -751,8 +800,8 @@ function drawPlan(){
 function drawItems(){
   $('itemRows').innerHTML=S.items.map((r,i)=>`<div class="row items"><input aria-label="품명" data-it="${i}" data-f="n" value="${esc(r.n)}" placeholder="품명"><input aria-label="규격" data-it="${i}" data-f="s" value="${esc(r.s)}" placeholder="규격"><input aria-label="단위" data-it="${i}" data-f="u" value="${esc(r.u||'')}" placeholder="단위"><input aria-label="수량" data-it="${i}" data-f="q" value="${esc(r.q)}" placeholder="수량" inputmode="numeric"><input aria-label="단가" data-it="${i}" data-f="p" value="${esc(r.p)}" placeholder="단가" inputmode="numeric"><button class="btn x" type="button" data-deli="${i}" aria-label="행 삭제">✕</button></div>`).join('')||'<p class="hint">행을 추가하지 않으면 계약명 1식, 계약금액 그대로 들어갑니다.</p>';
 }
-const ACC_SET=['accept','integrity','conflict','pledge','safety','bond'];
-const CEN_SET=['contract','integrity','conflict','pledge','safety','bond'];
+const ACC_SET=['accept','task','integrity','conflict','pledge','safety','bond'];
+const CEN_SET=['contract','task','integrity','conflict','pledge','safety','bond'];
 const visible=(d,c)=>S.stage!=='contract'?true:(c.cMode==='승낙사항'?ACC_SET:CEN_SET).includes(d.id);
 const docsNow=c=>DOCS[S.stage].filter(d=>visible(d,c)&&(!d.on||d.on(c)));
 const isSel=(d,c)=>S.sel[d.id]??(typeof d.def==='function'?d.def(c):d.def!==false);
@@ -875,6 +924,68 @@ $('batchFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{con
   $('batchRun').hidden=!batch.length}catch(err){toast('파일을 읽지 못했습니다: '+err.message)}e.target.value=''};
 $('batchRun').onclick=async()=>{try{const Z=await needZip(),z=new Z();let n=0;for(const o of batch){const f={...S.f,...o};const c=calc(f,ORG());const sel=docsNow(c).filter(d=>isSel(d,c)).map(d=>d.id);const ps=pages(c,sel);if(!ps.length)continue;z.file(`${String(++n).padStart(2,'0')}_${safe(c.vName)}_${STAGE_NAME[S.stage]}.doc`,wordDoc(ps))}
   if(!n)return toast('만들 서류가 없습니다');saveBlob(safe(`${STAGE_NAME[S.stage]}_일괄_${n}건`)+'.zip',await z.generateAsync({type:'blob'}))}catch(err){toast(err.message)}};
+
+/* ===== 과업지시서 자동 작성 ===== */
+const TW={files:[],ctl:null,sample:null,lim:null};
+try{window.claude?.use?.('sample')?.then(async x=>{TW.sample=x;try{TW.lim=x?await x.limits():null}catch(e){}twDraw()}).catch(()=>{})}catch(e){}
+const twImg=f=>/^image\//.test(f.type);
+function twDraw(){
+  $('twList').innerHTML=TW.files.map((f,i)=>`<span>${twImg(f)?'🖼':'📄'} ${esc(f.name||'붙여넣은 캡처')}<button type="button" data-twdel="${i}" aria-label="빼기">✕</button></span>`).join('');
+  $('twRun').disabled=!TW.files.length;
+  $('twRun').textContent=TW.sample?'핵심 과업 자동 작성':'문서 글자 뽑기';
+}
+function twAdd(list){for(const f of list){if(/\.hwp$/i.test(f.name||'')){toast('HWP 파일은 읽을 수 없습니다. 한글에서 PDF나 HWPX로 저장하거나 캡처해 붙여넣어 주세요');continue}TW.files.push(f)}twDraw()}
+$('twFiles').addEventListener('change',e=>{twAdd([...e.target.files]);e.target.value=''});
+const dz=$('twDrop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');twAdd([...e.dataTransfer.files])});
+document.addEventListener('paste',e=>{const t=e.target;if(t!==dz&&!dz.contains(t)&&/INPUT|TEXTAREA|SELECT/.test(t.tagName||''))return;const fs=[...(e.clipboardData?.files||[])].filter(twImg);if(!fs.length)return;e.preventDefault();fs.forEach((f,i)=>{try{Object.defineProperty(f,'name',{value:`캡처_${TW.files.length+i+1}.png`})}catch(_){}});twAdd(fs);toast('캡처를 붙였습니다')});
+$('twList').addEventListener('click',e=>{const b=e.target.closest('[data-twdel]');if(!b)return;TW.files.splice(+b.dataset.twdel,1);twDraw()});
+async function zipText(f,re){const Z=await needZip();const z=await Z.loadAsync(await f.arrayBuffer());const names=Object.keys(z.files).filter(n=>re.test(n)).sort();let out='';for(const n of names){const x=await z.file(n).async('string');out+=x.replace(/<\/(hp:p|w:p)>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"')+'\n'}return out}
+async function pdfText(f){if(!window.pdfjsLib){await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')}
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let out='';for(let i=1;i<=Math.min(doc.numPages,30);i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();out+=tc.items.map(t=>t.str+(t.hasEOL?'\n':' ')).join('')+'\n'}return out}
+async function fileText(f){const n=(f.name||'').toLowerCase();
+  if(n.endsWith('.hwpx'))return zipText(f,/^Contents\/section\d+\.xml$/);
+  if(n.endsWith('.docx'))return zipText(f,/^word\/document\.xml$/);
+  if(n.endsWith('.pdf')||f.type==='application/pdf')return pdfText(f);
+  return f.text()}
+$('twStop').addEventListener('click',()=>TW.ctl?.abort());
+$('twRun').addEventListener('click',async()=>{
+  const run=$('twRun'),msg=$('twMsg');run.disabled=true;msg.style.color='';msg.textContent='문서를 읽는 중…';
+  try{
+    const docs=TW.files.filter(f=>!twImg(f)),imgs=TW.files.filter(twImg);let text='';
+    for(const f of docs){try{text+=`\n[${f.name}]\n`+(await fileText(f)).replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n')}catch(e){toast(`${f.name} 파일을 읽지 못했습니다`)}}
+    text=text.slice(0,60000);
+    if(!TW.sample){$('twRaw').hidden=false;$('twRaw').value=text||'(이미지에서는 글자를 뽑을 수 없습니다)';msg.textContent='이 화면에서는 자동 작성이 되지 않아 문서 글자만 뽑았습니다. Claude 화면의 앱에서 자동 작성할 수 있습니다.';return}
+    const maxI=TW.lim?.images?.maxCount||0;const useImgs=maxI?imgs.slice(0,maxI):[];
+    if(imgs.length&&!maxI)toast('이 화면에서는 캡처 이미지를 보낼 수 없어 문서 글자만 사용합니다');
+    if(!text.trim()&&!useImgs.length){msg.textContent='읽을 수 있는 내용이 없습니다.';return}
+    const c=curCalc();
+    const prompt=`당신은 국립대학교 산학협력단의 계약 담당자입니다. 아래 관련 문서${useImgs.length?'(첨부 이미지 포함)':''}를 읽고, 용역·구매 계약에 쓸 "과업지시서"의 핵심 과업을 한국어 공문서 말투(간결한 명사형 종결)로 뽑아 주세요.
+문서에 없는 내용은 지어내지 말고 빈 문자열로 두세요. 금액·수량·규격·일정은 문서에 적힌 그대로 쓰세요.
+
+[계약 정보]
+계약명: ${c.cName||'(미정)'} / 계약 구분: ${c.cType} / 공급자: ${c.vName||'(미정)'} / 기간: ${c.cStart||''} ~ ${c.cEnd||''} / 금액: ${c.amt?won(c.amt)+'원':'(미정)'}
+
+[관련 문서 글자]
+${text||'(글자 없음 — 이미지 참고)'}
+
+JSON 하나로만 답하세요. 형식:
+{"sub":"과업 대상·규격을 한 줄로","biz":"관련 사업명","fund":"재원(문서에 있으면)","spec":[{"item":"항목명(예: 수량, 규격, 주요 내용)","content":"내용"}],"proc":"수행 절차(→로 연결)","check":"검수 기준","docs":"제출 서류(쉼표로 구분)","etc":"기타 특기사항"}
+spec은 핵심 과업과 사양을 4~10개로 정리하세요.`;
+    TW.ctl=new AbortController();$('twStop').hidden=false;msg.textContent='Claude가 핵심 과업을 정리하는 중… (30초~1분)';
+    const r=await TW.sample.json(prompt,{signal:TW.ctl.signal,images:useImgs.length?useImgs:undefined});
+    const set=(k,v)=>{v=String(v??'').trim();if(!v)return;S.f[k]=v;const el=$(k);if(el)el.value=v};
+    set('twSub',r.sub);set('twBiz',r.biz);set('twFund',r.fund);set('twProc',r.proc);set('twCheck',r.check);set('twDocs',r.docs);set('twEtc',r.etc);
+    if(Array.isArray(r.spec)&&r.spec.length)set('twSpec',r.spec.filter(x=>x&&(x.item||x.content)).map(x=>`${String(x.item||'').replace(/[:：]/g,' ').trim()}: ${String(x.content||'').replace(/\n/g,' ').trim()}`).join('\n'));
+    render();msg.style.color='#1b7a5a';msg.textContent='과업지시서 칸을 채웠습니다. 내용을 확인하고 필요하면 고쳐 주세요.';
+  }catch(e){
+    const code=e?.code;msg.style.color='#d9480f';
+    msg.textContent=code==='cancelled'?'중지했습니다.':code==='not_granted'||code==='sampling_disabled'?'Claude 사용이 허용되지 않아 자동 작성을 할 수 없습니다.':code==='rate_limited'?'요청이 많습니다. 잠시 뒤 다시 눌러 주세요.':code==='invalid_json'?'결과를 정리하지 못했습니다. 다시 눌러 주세요.':code==='prompt_too_large'?'문서가 너무 깁니다. 필요한 부분만 올려 주세요.':'자동 작성에 실패했습니다. 다시 눌러 주세요.';
+  }finally{run.disabled=!TW.files.length;$('twStop').hidden=true;TW.ctl=null}
+});
+twDraw();
 
 /* ===== 시작 ===== */
 function start(d){if(d&&d.f){let acct='';try{acct=JSON.parse(localStorage.getItem(KEY)||'{}').f?.vAcct||''}catch(e){}restore(d);if(!S.f.vAcct)S.f.vAcct=acct}else{try{restore(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}}fillForm();render()}
