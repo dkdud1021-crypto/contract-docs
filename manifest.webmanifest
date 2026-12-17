@@ -1,0 +1,17 @@
+{
+  "name": "계약서류 일괄생성기",
+  "short_name": "계약서류",
+  "description": "국립순천대학교 창업지원단 계약체결·선금·잔금 서류 일괄 생성",
+  "lang": "ko",
+  "id": "/contract-docs/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dfe7f2",
+  "theme_color": "#2f6bff",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
