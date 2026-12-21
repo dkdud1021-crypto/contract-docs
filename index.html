@@ -29,10 +29,31 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <div class="updbar" id="updBar" hidden role="status"><span id="updTxt">새 버전이 나왔습니다.</span><button type="button" id="updGo">지금 업데이트</button><button type="button" id="updLog" hidden>업데이트 내역</button><button type="button" id="updX" aria-label="나중에">나중에</button></div>
+<div class="mdl" id="exDlg" hidden role="dialog" aria-modal="true" aria-labelledby="exTitle"><div class="mbox" style="width:min(820px,96vw)"><div class="mhd"><span id="exTitle">외부 계약 등록 — 앱으로 만들지 않은 계약 저장</span><button type="button" id="exClose" aria-label="닫기">✕</button></div>
+<div class="mbd" style="overflow:auto;max-height:76vh">
+<div class="drop" id="exDrop" tabindex="0" aria-label="계약서 파일 올리기"><b>1. 계약서 파일 올리기 (선택)</b><span>체결된 계약서(PDF·HWPX·DOCX·스캔 이미지)를 끌어다 놓거나 <label class="lnk">파일 선택<input type="file" id="exFiles" multiple accept=".pdf,.hwpx,.docx,.txt,image/*" hidden></label>. 파일 없이 아래 칸만 채워도 됩니다.</span><div id="exList" class="chips"></div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="btn pri2" type="button" id="exRead" disabled>계약 정보 읽어서 채우기</button><button class="btn" type="button" id="exStop" hidden>중지</button><span id="exRMsg" class="hint" style="margin:0"></span></div></div>
+<b style="display:block;margin:10px 0 6px;font-size:13px">2. 계약 정보 확인·입력</b>
+<div class="grid exg">
+<label class="full">계약명<input id="ex_cName"></label>
+<label>계약 구분<select id="ex_cType"><option>용역</option><option>물품</option><option>공사</option></select></label>
+<label>계약 방법<select id="ex_cMethod"><option>수의계약</option><option>일반경쟁</option><option>제한경쟁</option></select></label>
+<label>계약일자<input type="date" id="ex_cDate"></label><label>계약번호<input id="ex_cNo"></label>
+<label>계약기간 시작<input type="date" id="ex_cStart"></label><label>계약기간 종료<input type="date" id="ex_cEnd"></label>
+<label>계약금액(원)<input id="ex_cAmt" inputmode="numeric"></label><label>부가세<select id="ex_cVat"><option>부가세포함</option><option>부가세면세</option><option>부가세별도</option></select></label>
+<label>상호(계약상대자)<input id="ex_vName"></label><label>대표자<input id="ex_vRep"></label>
+<label>사업자등록번호<input id="ex_vBiz"></label><label>전화번호<input id="ex_vTel"></label>
+<label class="full">주소<input id="ex_vAddr"></label>
+</div>
+<b style="display:block;margin:10px 0 6px;font-size:13px">3. 저장할 곳</b>
+<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;align-items:center"><label style="display:flex;gap:5px;align-items:center;margin:0"><input type="checkbox" id="exToV" checked style="width:auto;margin:0">이 기기 보관함</label><label style="display:flex;gap:5px;align-items:center;margin:0"><input type="checkbox" id="exToS" style="width:auto;margin:0"><span id="exToSL">공용 보관함(서버)</span></label><label style="display:flex;gap:5px;align-items:center;margin:0"><input type="checkbox" id="exKeepF" checked style="width:auto;margin:0">원본 파일도 함께 저장</label></div>
+<p class="hint" style="margin:6px 0 0">지금 고른 회계·사업단(<span id="exUnit"></span>)으로 저장됩니다. 저장한 계약은 [선금지급]·[잔금지급]의 계약 불러오기 목록에 나옵니다.</p>
+</div>
+<div class="mft"><span id="exMsg" style="flex:1"></span><button class="btn" type="button" id="exSave">저장</button><button class="btn pri2" type="button" id="exSaveGo">저장하고 바로 불러오기</button></div></div></div>
 <div class="mdl" id="pkDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="mbox" style="width:min(760px,95vw)"><div class="mhd"><span id="pkTitle">계약 불러오기</span><button type="button" id="pkClose" aria-label="닫기">✕</button></div>
 <div class="mbd"><p id="pkLead" style="margin:0 0 8px;font-size:13px;color:#555"></p><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="pkQ" placeholder="계약명·업체명 검색" style="flex:1"><label style="font-size:12px;display:flex;gap:4px;align-items:center;white-space:nowrap;margin:0"><input type="checkbox" id="pkAll" style="width:auto;margin:0">계약체결 외 단계도 보기</label></div>
 <div id="pkList" class="pklist"></div><div id="pkNote" style="font-size:12px;color:#888;margin-top:8px"></div></div>
-<div class="mft"><span id="pkMsg" style="flex:1"></span><button class="btn" type="button" id="pkKeep">지금 입력된 내용으로 계속</button></div></div></div>
+<div class="mft"><span id="pkMsg" style="flex:1"></span><button class="btn" type="button" id="pkExt">+ 외부 계약 등록</button><button class="btn" type="button" id="pkKeep">지금 입력된 내용으로 계속</button></div></div></div>
 <div class="mdl" id="mcDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="mcTitle" style="z-index:2600"><div class="mbox" style="width:min(460px,92vw)"><div class="mhd"><span id="mcTitle">메일을 발송하시겠습니까?</span></div><div class="mbd"><div id="mcInfo" class="mcinfo"></div></div><div class="mft"><button class="btn" type="button" id="mcNo">취소</button><button class="btn pri2" type="button" id="mcGo">발송</button></div></div></div>
 <div class="mdl" id="fbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="fbTitle"><div class="mbox"><div class="mhd"><span id="fbTitle">수정요청 — 고칠 곳을 표시하고 메모를 남겨 주세요</span><button type="button" id="fbClose" aria-label="닫기">✕</button></div>
 <div class="mbd" style="overflow:auto"><div class="ftools"><button type="button" data-tool="box" class="on">▭ 네모</button><button type="button" data-tool="pen">✎ 펜</button><button type="button" data-tool="arrow">➜ 화살표</button><button type="button" id="fbUndo">↶ 되돌리기</button><button type="button" id="fbClear">모두 지우기</button><span style="font-size:12px;color:#888">캡처 화면 위를 끌어서 표시합니다</span></div>
@@ -142,6 +163,7 @@ label.big{color:#333}
 .mchk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
 .mchk label{display:flex;gap:6px;align-items:center;font-size:12.5px;color:#333}
 .mchk input,.mfs input[type=checkbox]{margin:0;width:14px;height:14px;min-height:0;display:inline-block;flex:none}
+.exg{grid-template-columns:1fr 1fr}.pklist .pi .src.ex{background:#fff1db;color:#a35d00}
 .pklist{max-height:52vh;overflow:auto;border:1px solid #e3e6ea;border-radius:6px}.pklist .pi{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #eef0f3;cursor:pointer}.pklist .pi:hover{background:#f3f7ff}.pklist .pi:last-child{border-bottom:0}
 .pklist .pi .pt{flex:1;min-width:0}.pklist .pi .pt b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pklist .pi .pt small{color:#777;font-size:12px}.pklist .pi .src{flex:none;font-size:11px;border-radius:9px;padding:1px 8px;background:#eef0f3;color:#555}.pklist .pi .src.sv{background:#e7f0ff;color:#1b5fd1}.pklist .pi button{flex:none}.pklist .p0{padding:18px;text-align:center;color:#888;font-size:13px}
 .mcinfo table{width:100%;border-collapse:collapse;font-size:13px}.mcinfo th{width:84px;text-align:left;color:#666;font-weight:600;padding:5px 6px;vertical-align:top;white-space:nowrap}.mcinfo td{padding:5px 6px;word-break:break-all}.mcinfo td small{color:#888}
@@ -330,6 +352,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
       <button class="big" id="vaultSave" type="button"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="21" rx="2" fill="#7a5bd6"/><rect x="8" y="10" width="16" height="9" rx="1" fill="#fff"/><path d="M12 14.5l3 3 5-6" fill="none" stroke="#7a5bd6" stroke-width="2"/><rect x="12" y="22" width="8" height="2" rx="1" fill="#fff"/></svg>보관함<br>저장</button>
       <button class="big" id="mailOpen" type="button"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="18" rx="2" fill="#fff" stroke="#d6402c" stroke-width="1.6"/><path d="M3 9l13 9 13-9" fill="none" stroke="#d6402c" stroke-width="1.8"/><path d="M20 21l8 0M24 17l4 4-4 4" stroke="#2e9e5b" stroke-width="2" fill="none"/></svg>용역사에<br>이메일</button>
     </div>
+    <div class="grp" id="exOrigG" hidden><button class="big" id="exOrig" type="button" title="불러온 계약의 원본 파일 내려받기"><svg viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#f08c00" stroke-width="1.6"/><path d="M16 12v10M12 18l4 4 4-4" stroke="#f08c00" stroke-width="2" fill="none"/></svg>원본<br>계약서</button></div>
     <div class="grp stage-only s-advance s-balance"><button class="big" id="pkOpen" type="button" title="계약체결 때 저장한 계약을 불러와 선금·잔금 서류를 만듭니다"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="21" rx="2" fill="#fff" stroke="#3b6fd8" stroke-width="1.6"/><path d="M9 12h14M9 16h14M9 20h9" stroke="#3b6fd8" stroke-width="1.6"/><circle cx="24" cy="23" r="5" fill="#1b7a5a"/><path d="M24 20v6M21.5 23.5l2.5 2.5 2.5-2.5" stroke="#fff" stroke-width="1.6" fill="none"/></svg>계약<br>불러오기</button></div>
     <div class="grp" role="group" aria-label="계약 방식">
       <button class="big" type="button" data-mode="승낙사항" aria-pressed="false" title="직접구매 · 공급가액 2천만원 이하 시 계약서 대체"><svg viewBox="0 0 32 32"><path d="M7 3h18v26H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M11 9h10M11 13h10M11 17h6" stroke="#999" stroke-width="1.5"/><circle cx="21" cy="23" r="5" fill="none" stroke="#d6402c" stroke-width="2"/><path d="M18.8 23l1.6 1.6 3-3" fill="none" stroke="#d6402c" stroke-width="1.8"/></svg>승낙사항<br>계약</button>
@@ -341,6 +364,7 @@ body[data-stage=contract] .s-contract,body[data-stage=advance] .s-advance,body[d
   </div>
   <div class="rp rp-file">
     <div class="grp">
+      <button class="big" id="exOpen" type="button" title="이 앱으로 만들지 않은 계약(한글·PDF·스캔본)을 등록해 두고 선금·잔금 때 불러옵니다"><svg viewBox="0 0 32 32"><path d="M6 3h13l6 6v20H6z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M19 3v6h6" fill="#eee" stroke="#555" stroke-width="1.5"/><path d="M10 14h10M10 18h10M10 22h6" stroke="#888" stroke-width="1.4"/><circle cx="24" cy="24" r="6" fill="#f08c00"/><path d="M24 21v6M21 24h6" stroke="#fff" stroke-width="1.8"/></svg>외부 계약<br>등록</button>
       <button class="big" id="resetBtn" type="button"><svg viewBox="0 0 32 32"><path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M20 3v6h6" fill="#eee" stroke="#555" stroke-width="1.5"/><path d="M16 14v8M12 18h8" stroke="#2e9e5b" stroke-width="2.2" stroke-linecap="round"/></svg>새 계약</button>
       <button class="big" id="saveJson" type="button"><svg viewBox="0 0 32 32"><path d="M5 5h18l4 4v18H5z" fill="#3b6fd8"/><rect x="9" y="5" width="12" height="8" fill="#fff"/><rect x="9" y="18" width="14" height="9" fill="#dbe6fb"/></svg>입력값<br>저장</button>
       <label class="big"><svg viewBox="0 0 32 32"><path d="M3 9h10l2 2h14v16H3z" fill="#f2b33d"/><path d="M3 13h26v14H3z" fill="#f7c95e"/></svg>입력값<br>불러오기<input type="file" id="loadJson" accept=".json" hidden></label>
@@ -1965,7 +1989,7 @@ $('svList').addEventListener('click',async e=>{const o=e.target.closest('[data-s
   if(d){const v=SV.items[+d.dataset.svd];if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='정말 삭제';setTimeout(()=>{d.dataset.arm='';d.textContent='삭제'},3000);return}
     try{await svCall('delete',{id:v.id});if(SV.cur===v.id)SV.cur='';toast('삭제했습니다');svList()}catch(err){toast(err.message)}return}
   if(o){const v=SV.items[+o.dataset.svo];toast('불러오는 중…');
-    try{const j=await svCall('load',{id:v.id});const x=JSON.parse(j.data);if(ED.on)edSet(false);restore(x.S);fillForm();render();
+    try{const j=await svCall('load',{id:v.id});const x=JSON.parse(j.data);if(ED.on)edSet(false);restore(x.S);typeof exSetOrig==='function'&&exSetOrig(x.file||null);fillForm();render();
       if(x.edited){ED.on=true;$('pvw').innerHTML=x.edited.map(p=>`<div class="pg" data-id="${esc(p.id)}" data-st="${esc(p.st)}" data-t="${esc(p.t)}"><div class="doc ${esc(p.st)}">${p.h}</div></div>`).join('');edSet(true);fit()}
       SV.cur=v.id;svList();toast(`'${v.title}'을(를) 불러왔습니다`)}catch(err){toast(err.message)}}});
 /* 총괄관리자: 담당자 관리 */
@@ -2007,23 +2031,86 @@ $('menuLog').addEventListener('click',logPaneDraw);
 const PK={rows:[],skip:false};
 async function pkOpen(){const st=STAGE_NAME[S.stage]||'';$('pkTitle').textContent=`${st} — 계약 불러오기`;$('pkLead').textContent=`계약체결 때 저장해 둔 계약을 고르면 계약 정보·업체·금액이 그대로 들어가고 ${st} 서류가 만들어집니다.`;$('pkMsg').textContent='';$('pkQ').value='';$('pkDlg').hidden=false;
   $('pkList').innerHTML='<div class="p0">불러오는 중…</div>';const rows=[];
-  vLoad().forEach((v,i)=>rows.push({src:'vault',i,title:v.title,at:v.at,stage:(v.S&&STAGE_NAME[v.S.stage])||'',name:v.S?.f?.cName||'',vendor:v.S?.f?.vName||''}));
-  let note='';if(SV.user){try{const j=await svCall('list',{all:false});(j.items||[]).forEach(v=>rows.push({src:'sv',id:v.id,title:v.title,at:v.at,stage:v.stage||(String(v.title).split(' / ')[2]||''),name:String(v.title).split(' / ')[0],vendor:v.vendor||String(v.title).split(' / ')[1]||''}))}catch(e){note='공용 보관함을 불러오지 못했습니다: '+e.message}}
+  vLoad().forEach((v,i)=>rows.push({src:'vault',i,title:v.title,at:v.at,stage:(v.S&&STAGE_NAME[v.S.stage])||'',name:v.S?.f?.cName||'',vendor:v.S?.f?.vName||'',file:!!v.file}));
+  let note='';if(SV.user){try{const j=await svCall('list',{all:false});(j.items||[]).forEach(v=>rows.push({src:'sv',id:v.id,title:v.title,at:v.at,stage:v.stage||(String(v.title).split(' / ')[2]||''),name:String(v.title).split(' / ')[0].replace(/^\[외부\]\s*/,''),vendor:v.vendor||String(v.title).split(' / ')[1]||''}))}catch(e){note='공용 보관함을 불러오지 못했습니다: '+e.message}}
   else note='사용자 등록·로그인하면 공용 보관함(서버)에 저장한 내 계약도 여기에 나옵니다. 지금은 이 기기 보관함만 보입니다.';
   PK.rows=rows;$('pkNote').innerHTML=esc(note)+(SV.user?'':' <button type="button" class="btn" id="pkLogin" style="margin-left:6px;padding:2px 8px;font-size:12px">로그인</button>');pkDraw();setTimeout(()=>$('pkQ').focus(),30)}
 function pkDraw(){const q=$('pkQ').value.trim().toLowerCase(),all=$('pkAll').checked;
   const r=PK.rows.filter(x=>(all||!x.stage||x.stage==='계약체결')&&(!q||`${x.title} ${x.name} ${x.vendor}`.toLowerCase().includes(q)));
-  $('pkList').innerHTML=r.length?r.map(x=>`<div class="pi" data-src="${x.src}" data-k="${esc(x.src==='sv'?x.id:String(x.i))}"><span class="src${x.src==='sv'?' sv':''}">${x.src==='sv'?'공용 보관함':'이 기기'}</span><div class="pt"><b>${esc(x.name||x.title)}</b><small>${esc(x.vendor||'-')} · ${esc(x.stage||'')} · 저장 ${esc(x.at||'')}</small></div><button type="button" class="btn pri2" style="padding:3px 12px;font-size:12px">불러오기</button></div>`).join('')
+  $('pkList').innerHTML=r.length?r.map(x=>`<div class="pi" data-src="${x.src}" data-k="${esc(x.src==='sv'?x.id:String(x.i))}"><span class="src${x.src==='sv'?' sv':''}">${x.src==='sv'?'공용 보관함':'이 기기'}</span>${/^\[외부\]/.test(x.title)?'<span class="src ex">외부 계약</span>':''}<div class="pt"><b>${esc(x.name||x.title)}</b><small>${esc(x.vendor||'-')} · ${esc(x.stage||'')} · 저장 ${esc(x.at||'')}</small></div><button type="button" class="btn pri2" style="padding:3px 12px;font-size:12px">불러오기</button></div>`).join('')
    :`<div class="p0">${PK.rows.length?'조건에 맞는 계약이 없습니다.':'저장된 계약이 없습니다. 계약체결 때 [보관함 저장]이나 [파일 → 서버에 저장]으로 저장해 두면 여기서 불러올 수 있습니다.'}</div>`}
 async function pkLoad(src,k){const tgt=S.stage;$('pkMsg').textContent='불러오는 중…';let d=null;
-  try{if(src==='sv'){const j=await svCall('load',{id:k});d=JSON.parse(j.data).S;SV.cur=''}else{const v=vLoad()[+k];d=v&&v.S}
-    if(!d)throw new Error('계약을 찾을 수 없습니다');if(ED.on)edSet(false);restore(d);S.stage=tgt;S.sel={};fillForm();syncHeader();render();$('pv').scrollTop=0;$('pkDlg').hidden=true;
+  let file=null;try{if(src==='sv'){const j=await svCall('load',{id:k});const x=JSON.parse(j.data);d=x.S;file=x.file||null;SV.cur=''}else{const v=vLoad()[+k];d=v&&v.S;file=v&&v.file||null}
+    if(!d)throw new Error('계약을 찾을 수 없습니다');if(ED.on)edSet(false);restore(d);exSetOrig(file);S.stage=tgt;S.sel={};fillForm();syncHeader();render();$('pv').scrollTop=0;$('pkDlg').hidden=true;
     toast(`'${S.f.cName||'계약'}'을(를) 불러왔습니다 — ${STAGE_NAME[tgt]} 정보를 입력하세요`)}catch(e){$('pkMsg').style.color='#d9480f';$('pkMsg').textContent=e.message}}
 $('pkList').addEventListener('click',e=>{const it=e.target.closest('.pi');if(it)pkLoad(it.dataset.src,it.dataset.k)});
 $('pkQ').addEventListener('input',pkDraw);$('pkAll').addEventListener('change',pkDraw);
 $('pkClose').addEventListener('click',()=>$('pkDlg').hidden=true);$('pkKeep').addEventListener('click',()=>$('pkDlg').hidden=true);
 $('pkNote').addEventListener('click',e=>{if(e.target.id==='pkLogin'){$('pkDlg').hidden=true;svOpenLogin()}});
 $('pkOpen').addEventListener('click',pkOpen);
+$('pkExt').addEventListener('click',()=>{$('pkDlg').hidden=true;exOpen(true)});
+/* ===== 외부 계약 등록 ===== */
+const EX={files:[],ctl:null,orig:null,back:false};const EXK=['cName','cType','cMethod','cDate','cNo','cStart','cEnd','cAmt','cVat','vName','vRep','vBiz','vTel','vAddr'];
+function exSetOrig(f){EX.orig=f||null;$('exOrigG').hidden=!EX.orig;if(EX.orig)$('exOrig').title=`원본 파일 내려받기: ${EX.orig.name}`}
+$('exOrig').addEventListener('click',()=>{const f=EX.orig;if(!f)return;const bin=atob(f.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);saveBlob(f.name,new Blob([u],{type:f.mime||'application/octet-stream'}))});
+function exOpen(back){EX.back=!!back;EX.files=[];exDraw();EXK.forEach(k=>{const el=$('ex_'+k);el.value=k==='cType'?'용역':k==='cMethod'?'수의계약':k==='cVat'?'부가세포함':''});
+  $('exToS').disabled=!SV.user;$('exToS').checked=!!SV.user;$('exToSL').textContent=SV.user?'공용 보관함(서버)':'공용 보관함(서버) — 로그인하면 사용';$('exUnit').textContent=UK().replace(':',' › ').replace('sanhak','산학협력단').replace('univ','대학회계');
+  $('exMsg').textContent='';$('exRMsg').textContent='';$('exDlg').hidden=false}
+function exDraw(){$('exList').innerHTML=EX.files.map((f,i)=>`<span>${twImg(f)?'🖼':'📄'} ${esc(f.name||'캡처')}<button type="button" data-exdel="${i}" aria-label="빼기">✕</button></span>`).join('');$('exRead').disabled=!EX.files.length}
+function exAdd(list){for(const f of list){if(/\.hwp$/i.test(f.name||'')){toast('HWP 파일은 읽을 수 없습니다. 한글에서 PDF나 HWPX로 저장해 올려 주세요. (원본 보관용으로는 그대로 저장됩니다)')}EX.files.push(f)}exDraw()}
+$('exFiles').addEventListener('change',e=>{exAdd([...e.target.files]);e.target.value=''});
+{const z=$('exDrop');z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});z.addEventListener('dragleave',()=>z.classList.remove('over'));z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');exAdd([...e.dataTransfer.files])})}
+$('exList').addEventListener('click',e=>{const b=e.target.closest('[data-exdel]');if(!b)return;EX.files.splice(+b.dataset.exdel,1);exDraw()});
+$('exClose').addEventListener('click',()=>{$('exDlg').hidden=true;if(EX.back)pkOpen()});$('exStop').addEventListener('click',()=>EX.ctl?.abort());
+const exD=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function exGuess(t0){const o={},t=t0.replace(/[ \t]+/g,' ');const OWN=['416-82-14326','416-83-00101'];
+  const nm=t.match(/(?:용\s*역\s*명|계\s*약\s*명|공\s*사\s*명|물\s*품\s*명|건\s*명)\s*[:：]?\s*([^\n]{3,60})/);if(nm)o.cName=nm[1].replace(/\s*(계약금액|계약기간).*$/,'').trim();
+  if(/공사도급|공\s*사\s*명/.test(t))o.cType='공사';else if(/물품구매|물\s*품\s*명/.test(t))o.cType='물품';else if(/용역/.test(t))o.cType='용역';
+  const am=t.match(/(?:계약금액|금\s*액)[^\n\d]{0,20}?(?:금\s*)?([\d,]{5,})\s*원/)||t.match(/[￦₩]\s*([\d,]{5,})/);if(am)o.cAmt=am[1].replace(/,/g,'');
+  if(/면세/.test(t))o.cVat='부가세면세';
+  const pr=t.match(/(\d{4})\s*[.\-년]\s*(\d{1,2})\s*[.\-월]\s*(\d{1,2})\s*일?\.?\s*(?:\([^)]*\))?\s*[~∼～\-]\s*(\d{4})\s*[.\-년]\s*(\d{1,2})\s*[.\-월]\s*(\d{1,2})/);if(pr){o.cStart=exD(pr[1],pr[2],pr[3]);o.cEnd=exD(pr[4],pr[5],pr[6])}
+  const no=t.match(/계\s*약\s*번\s*호\s*[:：]?\s*(제?\s*[\w\-]{4,}\s*호?)/);if(no)o.cNo=no[1].trim();
+  const ds=[...t.matchAll(/(\d{4})\s*[.년]\s*(\d{1,2})\s*[.월]\s*(\d{1,2})\s*[.일]?/g)].map(m=>exD(m[1],m[2],m[3]));if(ds.length)o.cDate=ds[ds.length-1];
+  const bzs=[...t.matchAll(/\b(\d{3})\s*-\s*(\d{2})\s*-\s*(\d{5})\b/g)].map(m=>`${m[1]}-${m[2]}-${m[3]}`).filter(b=>!OWN.includes(b));if(bzs.length)o.vBiz=bzs[0];
+  const vn=t.match(/(?:상\s*호(?:명)?|계약상대자|업\s*체\s*명)\s*[:：]?\s*([^\n:：]{2,30}?)(?=\s{2,}|\n|대표|사업자|$)/);if(vn&&!/순천대/.test(vn[1]))o.vName=vn[1].trim();
+  const rp=t.match(/대\s*표\s*자?\s*(?:성\s*명)?\s*[:：]?\s*([가-힣]{2,4})/);if(rp)o.vRep=rp[1];
+  const tl=t.match(/\b0(?:2|[3-6]\d|70)-\d{3,4}-\d{4}\b/g);if(tl){const x=tl.find(v=>!/^061-750/.test(v));if(x)o.vTel=x}
+  const ad=t.match(/주\s*소\s*[:：]\s*([^\n]{5,80})/g);if(ad){const x=ad.map(a=>a.replace(/^주\s*소\s*[:：]\s*/,'').trim()).find(a=>!/중앙로\s*255|순천대/.test(a));if(x)o.vAddr=x}
+  return o}
+function exFill(o){const done=[];EXK.forEach(k=>{let v=o[k];if(v==null||v==='')return;v=String(v).trim();if(k==='cAmt')v=v.replace(/[^\d]/g,'');if(/^c(Date|Start|End)$/.test(k)){const m=v.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);if(!m)return;v=exD(m[1],m[2],m[3])}
+  const el=$('ex_'+k);if(el.tagName==='SELECT'&&![...el.options].some(x=>x.value===v))return;el.value=v;done.push(k)});return done}
+$('exRead').addEventListener('click',async()=>{const run=$('exRead'),msg=$('exRMsg');run.disabled=true;msg.style.color='';msg.textContent='계약서를 읽는 중…';
+  try{const docs=EX.files.filter(f=>!twImg(f)&&!/\.hwp$/i.test(f.name||'')),imgs=EX.files.filter(twImg);let text='';
+    for(const f of docs){try{text+=`\n[${f.name}]\n`+(await fileText(f))}catch(e){toast(`${f.name} 파일을 읽지 못했습니다`)}}text=text.slice(0,30000);
+    if(!TW.sample){const d=exFill(exGuess(text));msg.textContent=d.length?`글자에서 찾은 ${d.length}개 항목을 채웠습니다. 계약서와 맞는지 꼭 확인해 주세요.`:(imgs.length?'이 화면에서는 이미지(스캔본)를 읽을 수 없습니다. 아래 칸을 직접 채워 주세요.':'찾은 정보가 없습니다. 아래 칸을 직접 채워 주세요.');return}
+    const maxI=TW.lim?.images?.maxCount||0,useImgs=maxI?imgs.slice(0,maxI):[];if(!text.trim()&&!useImgs.length){msg.textContent='읽을 수 있는 내용이 없습니다. 아래 칸을 직접 채워 주세요.';return}
+    const prompt=`아래는 체결된 계약서(또는 관련 서류)입니다${useImgs.length?'(첨부 이미지 포함)':''}. 발주처는 국립순천대학교(산학협력단)이고, 계약상대자(업체) 정보와 계약 정보를 뽑아 주세요. 서류에 없는 값은 빈 문자열로 두고 지어내지 마세요.
+날짜는 YYYY-MM-DD, 금액은 숫자만(원 단위, 부가세 포함 총액), cType은 "용역|물품|공사" 중 하나, cMethod는 "수의계약|일반경쟁|제한경쟁" 중 하나(모르면 빈 값), cVat는 "부가세포함|부가세면세|부가세별도" 중 하나. 사업자등록번호는 000-00-00000 형식. 국립순천대학교의 사업자번호·주소·전화는 업체 정보가 아닙니다.
+
+[서류 글자]
+${text||'(글자 없음 — 이미지 참고)'}
+
+JSON 하나로만 답하세요: {"cName":"계약명","cType":"","cMethod":"","cDate":"계약일","cNo":"계약번호","cStart":"시작일","cEnd":"종료일","cAmt":"","cVat":"","vName":"상호","vRep":"대표자","vBiz":"","vTel":"","vAddr":""}`;
+    EX.ctl=new AbortController();$('exStop').hidden=false;msg.textContent='Claude가 계약서를 읽는 중… (20~40초)';
+    const r=await TW.sample.json(prompt,{signal:EX.ctl.signal,images:useImgs.length?useImgs:undefined,modelTier:'default'});const d=exFill(r||{});
+    msg.style.color='#1b7a5a';msg.textContent=d.length?`${d.length}개 항목을 채웠습니다. 계약서와 맞는지 확인해 주세요.`:'계약 정보를 찾지 못했습니다. 아래 칸을 직접 채워 주세요.'}
+  catch(e){const code=e?.code;msg.style.color='#d9480f';msg.textContent=code==='cancelled'?'중지했습니다.':code==='rate_limited'?'요청이 많습니다. 잠시 뒤 다시 눌러 주세요.':'읽기에 실패했습니다. 아래 칸을 직접 채워 주세요.'}
+  finally{run.disabled=!EX.files.length;$('exStop').hidden=true;EX.ctl=null}});
+async function exFileObj(maxB){const f=EX.files.find(x=>!twImg(x))||EX.files[0];if(!f||!$('exKeepF').checked)return null;if(f.size>maxB)return {skip:f.name};const b64=await blob64(f);return {name:f.name,mime:f.type||'application/octet-stream',b64,size:f.size}}
+async function exSave(go){const v={};EXK.forEach(k=>v[k]=$('ex_'+k).value.trim());const m=$('exMsg');m.style.color='#d9480f';
+  if(!v.cName){m.textContent='계약명을 넣어 주세요.';$('ex_cName').focus();return}if(!v.vName){m.textContent='상호(계약상대자)를 넣어 주세요.';$('ex_vName').focus();return}
+  const toV=$('exToV').checked,toS=$('exToS').checked&&!!SV.user;if(!toV&&!toS){m.textContent='저장할 곳을 하나 이상 골라 주세요.';return}
+  const st=JSON.parse(JSON.stringify(S));st.f={...F_DEF,...st.f,...Object.fromEntries(EXK.map(k=>[k,v[k]])),vMobile:'',vMail:'',vBank:'',vHolder:'',vAcct:'',vKind:st.f.vKind||'법인'};st.stage='contract';st.sel={};st.plan=[];st.items=[];st.ext=1;
+  const title=`[외부] ${v.cName} / ${v.vName} / 계약체결`,d=new Date(),at=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  m.style.color='#666';m.textContent='저장하는 중…';const notes=[];let fileS=null,fileV=null,vi=-1,sid='';
+  try{if(toV){fileV=await exFileObj(1.5*1048576);if(fileV&&fileV.skip){notes.push(`원본(${fileV.skip})이 1.5MB가 넘어 이 기기 보관함에는 정보만 저장`);fileV=null}
+      const a=vLoad();a.unshift({at,title,S:st,edited:null,file:fileV});if(!vSave(a)){a[0].file=null;if(!vSave(a))throw new Error('이 기기 보관함 공간이 부족합니다');notes.push('공간이 부족해 이 기기 보관함에는 원본 파일 없이 저장')}vi=0;vDraw()}
+    if(toS){fileS=await exFileObj(8*1048576);if(fileS&&fileS.skip){notes.push(`원본(${fileS.skip})이 8MB가 넘어 공용 보관함에는 정보만 저장`);fileS=null}
+      const j=await svCall('save',{id:'',title,unit:UK().replace(':',' › ').replace('sanhak','산학협력단').replace('univ','대학회계'),stage:'계약체결',amt:v.cAmt||'',vendor:v.vName,data:JSON.stringify({S:st,edited:null,file:fileS})});sid=j.id}
+    toast(`외부 계약을 저장했습니다${notes.length?' ('+notes.join(', ')+')':''}`);$('exDlg').hidden=true;
+    if(go){const tgt=S.stage;if(ED.on)edSet(false);restore(st);exSetOrig(fileS||fileV);S.stage=tgt;S.sel={};fillForm();syncHeader();render();toast(`'${v.cName}'을(를) 불러왔습니다`)}else if(EX.back)pkOpen()}
+  catch(e){m.style.color='#d9480f';m.textContent=e.message}}
+$('exSave').addEventListener('click',()=>exSave(false));$('exSaveGo').addEventListener('click',()=>exSave(true));$('exOpen').addEventListener('click',()=>exOpen(false));
 /* ===== 수정요청(화면 캡처 + 메모) ===== */
 const FB={base:null,shapes:[],tool:'box',draw:null,items:[],at:0};
 function fbPageName(){const tb=document.querySelector('.menu>button.on');const pj=$('pgJump')||document.querySelector('.ribtools select');const pv=pj&&pj.selectedOptions&&pj.selectedOptions[0]?pj.selectedOptions[0].textContent:'';return [tb?tb.textContent.replace(/\d+$/,'').trim():'',pv].filter(Boolean).join(' · ')}
@@ -2270,7 +2357,7 @@ $('vaultSave').addEventListener('click',()=>{const c=curCalc();const ps=outPages
   const a=vLoad();a.unshift(item);if(vSave(a)){vDraw();toast('보관함에 저장했습니다 (파일 메뉴에서 다시 열 수 있습니다)')}});
 $('vaultList').addEventListener('click',e=>{const o=e.target.closest('[data-vopen]'),x=e.target.closest('[data-vdel]');const a=vLoad();
   if(x){const i=+x.dataset.vdel;if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='정말 삭제';setTimeout(()=>{x.dataset.arm='';x.textContent='삭제'},3000);return}a.splice(i,1);vSave(a);vDraw();toast('삭제했습니다');return}
-  if(o){const v=a[+o.dataset.vopen];if(!v)return;if(ED.on)edSet(false);restore(v.S);fillForm();render();
+  if(o){const v=a[+o.dataset.vopen];if(!v)return;if(ED.on)edSet(false);restore(v.S);exSetOrig(v.file||null);fillForm();render();
     if(v.edited){ED.on=true;$('pvw').innerHTML=v.edited.map(p=>`<div class="pg" data-id="${esc(p.id)}" data-st="${esc(p.st)}" data-t="${esc(p.t)}"><div class="doc ${esc(p.st)}">${p.h}</div></div>`).join('');edSet(true);fit()}
     document.body.dataset.tab='stage';markMenu();toast('보관함에서 불러왔습니다'+(v.edited?' (직접 고친 내용 포함, 편집 상태)':''))}});
 vDraw();
@@ -2296,7 +2383,7 @@ $('mailOpen').addEventListener('click',()=>{const c=curCalc();const ps=outPages(
 ['mDocs','mReq'].forEach(i=>$(i).addEventListener('change',mailFill));$('mEtc').addEventListener('input',mailFill);$('mDue').addEventListener('change',mailFill);
 const mClose=()=>{$('mailDlg').hidden=true;$('mSend').dataset.arm='';$('mSend').textContent='보내기'};
 $('mailClose').addEventListener('click',mClose);$('mailDlg').addEventListener('click',e=>{if(e.target.id==='mailDlg')mClose()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pkDlg').hidden){$('pkDlg').hidden=true;return}if(!$('mcDlg').hidden){$('mcDlg').hidden=true;return}if(!$('mailDlg').hidden)mClose()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('exDlg').hidden){$('exDlg').hidden=true;return}if(!$('pkDlg').hidden){$('pkDlg').hidden=true;return}if(!$('mcDlg').hidden){$('mcDlg').hidden=true;return}if(!$('mailDlg').hidden)mClose()});
 function mailMode(){const gm=!!MAIL.gm&&!MAIL_URL,m=$('mailMsg');m.style.color='#666';
   $('mDraft').textContent=gm?'Gmail 임시보관함에 만들기':'Gmail에서 직접 쓰기';$('mDraft').className=gm?'btn pri2':'btn';$('mDraft').disabled=false;$('mDraft').hidden=!gm;
   $('mSend').textContent='보내기';$('mSend').className='btn pri2';$('mSend').style.cssText='';$('mSend').disabled=!gm&&!SV_URL;
@@ -2472,8 +2559,8 @@ async function pdfBuild(ps){await hxLoad('https://cdnjs.cloudflare.com/ajax/libs
   return pdf.output('blob')}
 
 /* ===== 버전 ===== */
-const APP_VER='1.42.0',APP_DATE='2026.12.21';
-const APP_LOG=['1.42 [선금지급]·[잔금지급]을 누르면 내가 저장한 계약 목록(공용 보관함·이 기기 보관함)이 떠서 골라 불러오기, [계약 불러오기] 버튼','1.41.7 회신 확인: 다른 메일(네이버 등)에서 보낸 답장·스팸함에 들어간 답장도 찾기','1.41.6 서명란 정렬: 안전보건관리 서약서·승낙사항 주소가 길어도 값 위치에 맞춰 줄바꿈, 한글 파일에서 계약보증금 지급각서 대표자·(인)이 어긋나던 문제 수정','1.41.5 업데이트 알림은 "업데이트되었습니다" 문구만 표시','1.41.4 [보내기]를 누르면 "메일을 발송하시겠습니까?" 확인 창 후 [발송], 보내고 나면 이메일 창 자동으로 닫힘','1.41.2 이메일 창 정리: [Gmail에서 직접 쓰기] 버튼 없앰, 보내기 확인 문구를 짧게(받는 사람은 왼쪽에 표시)','1.41 한글(HWPX) 저장 시 화면처럼 서식 1장이 한 쪽에 들어가도록 개선(표가 다음 쪽으로 밀리던 문제), [수정요청] 메뉴: 화면을 캡처해 고칠 곳을 네모·펜·화살표로 표시하고 메모로 남기기, 요청 목록·처리 상태(총괄관리자)','1.40.1 [보낸 메일·회신] 메뉴를 [업데이트 내역] 오른쪽으로 이동','1.40 [보낸 메일·회신] 메뉴: 앱에서 보낸 메일에 용역사 회신이 왔는지 확인, 새 회신 알림(빨간 숫자), 회신 첨부파일 바로 내려받기','1.39.7 이메일을 학교 계정(@scnu.ac.kr)으로 발송','1.39.6 학교 구글 계정으로 메일 보내기 준비(메일 전용 서버 연결)','1.39.5 이메일을 앱 안에서 바로 보내기(첨부 파일 포함, 로그인 불필요, 회신은 담당자 이메일로)','1.39.4 [업데이트 내역]을 누르면 문서가 보이는 영역에 내역을 표시','1.39.3 업데이트 내역을 [파일] 메뉴에서 위쪽 메뉴줄 [업데이트 내역]으로 옮김(새 내용이 있으면 빨간 점 표시)','1.39.1 산학 [별지 17] 비조달 구매 사유서·[별지 18] 기자재 활용 계획서 추가','1.39 한글(HWPX)·PDF 파일 저장, 앱에서 이메일 보내기(Gmail 쓰기 창·서버 발송), 산학 서식 원본 대조(별지8 공사도급 계약서 등), 미리보기 떨림 수정','1.38 새 버전 알림 배너(지금 업데이트)','1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
+const APP_VER='1.43.0',APP_DATE='2026.12.21';
+const APP_LOG=['1.43 [외부 계약 등록]: 앱으로 만들지 않은 계약서(PDF·HWPX·스캔본)를 올려 계약 정보를 읽어 저장, 원본 파일 보관, 선금·잔금 때 불러오기','1.42 [선금지급]·[잔금지급]을 누르면 내가 저장한 계약 목록(공용 보관함·이 기기 보관함)이 떠서 골라 불러오기, [계약 불러오기] 버튼','1.41.7 회신 확인: 다른 메일(네이버 등)에서 보낸 답장·스팸함에 들어간 답장도 찾기','1.41.6 서명란 정렬: 안전보건관리 서약서·승낙사항 주소가 길어도 값 위치에 맞춰 줄바꿈, 한글 파일에서 계약보증금 지급각서 대표자·(인)이 어긋나던 문제 수정','1.41.5 업데이트 알림은 "업데이트되었습니다" 문구만 표시','1.41.4 [보내기]를 누르면 "메일을 발송하시겠습니까?" 확인 창 후 [발송], 보내고 나면 이메일 창 자동으로 닫힘','1.41.2 이메일 창 정리: [Gmail에서 직접 쓰기] 버튼 없앰, 보내기 확인 문구를 짧게(받는 사람은 왼쪽에 표시)','1.41 한글(HWPX) 저장 시 화면처럼 서식 1장이 한 쪽에 들어가도록 개선(표가 다음 쪽으로 밀리던 문제), [수정요청] 메뉴: 화면을 캡처해 고칠 곳을 네모·펜·화살표로 표시하고 메모로 남기기, 요청 목록·처리 상태(총괄관리자)','1.40.1 [보낸 메일·회신] 메뉴를 [업데이트 내역] 오른쪽으로 이동','1.40 [보낸 메일·회신] 메뉴: 앱에서 보낸 메일에 용역사 회신이 왔는지 확인, 새 회신 알림(빨간 숫자), 회신 첨부파일 바로 내려받기','1.39.7 이메일을 학교 계정(@scnu.ac.kr)으로 발송','1.39.6 학교 구글 계정으로 메일 보내기 준비(메일 전용 서버 연결)','1.39.5 이메일을 앱 안에서 바로 보내기(첨부 파일 포함, 로그인 불필요, 회신은 담당자 이메일로)','1.39.4 [업데이트 내역]을 누르면 문서가 보이는 영역에 내역을 표시','1.39.3 업데이트 내역을 [파일] 메뉴에서 위쪽 메뉴줄 [업데이트 내역]으로 옮김(새 내용이 있으면 빨간 점 표시)','1.39.1 산학 [별지 17] 비조달 구매 사유서·[별지 18] 기자재 활용 계획서 추가','1.39 한글(HWPX)·PDF 파일 저장, 앱에서 이메일 보내기(Gmail 쓰기 창·서버 발송), 산학 서식 원본 대조(별지8 공사도급 계약서 등), 미리보기 떨림 수정','1.38 새 버전 알림 배너(지금 업데이트)','1.37 공급자 목록 모든 직원 공유(로그인 불필요)','1.36 사용자 등록(이름·숫자 4자리 비밀번호)·로그인 시 본인 계약서 저장·불러오기, 비밀번호 변경','1.34 담당자 로그인(이름·내선번호)·공용 보관함(구글 시트)·총괄관리자 담당자 관리','1.33 쪽 이동·보기·문서 편집 도구를 위쪽 메뉴로, 표 칸 조절 안정화','1.32 글로컬대학사업(대학회계) 집행 매뉴얼 기준·서식 반영','1.31 입력 창 왼쪽 인덱스 탭(항목 바로가기)','1.30 버전을 창 제목에 표시, 설치 앱 자동 업데이트','1.29 문서 편집: 표 칸 너비·높이 끌어서 조절, 줄 간격, 칸 여백','1.28 미리보기 왼쪽 서식 목록(서식번호·명칭, 눌러서 이동)','1.27 미리보기 확대·축소, 두 쪽 나란히·여러 쪽 보기','1.26 공급자별 여러 계좌 등록·선택','1.25 공급자 저장·수정 버튼','1.24 앵커 지출서식 16종 추가·중앙구매 구비서류 확인표(매뉴얼 3-③④⑤)','1.23 앵커사업 매뉴얼 반영: 구매대상별 중앙구매 기준·서식 모양(테두리·귀하)','1.22 공급자 저장·검색해서 불러오기','1.21 앵커사업 계약보증금 15%·지체상금률 용역 2.5, 공사계약서·착공계·준공계 추가','1.20 앵커사업 전용 서식·금액 기준(승낙사항·자체계약·중앙구매, 선금 서식 58)','1.19 버전 표시','1.18 보관함 저장·용역사 이메일(제출 서류 선택)','1.17 [적용기준] 메뉴','1.16 생성 서류 직접 편집(글꼴·크기·자간·색·밑줄)','1.15 서명란·귀하 위치 원 서식대로','1.14 공급자 서류 자동 입력·작업 창 너비 조절','1.13 서류 자동 선택·입력값 강조','1.12 과업지시서 자동 작성'];
 document.title=`계약서류 일괄생성기 v${APP_VER}`;$('appVer2').textContent=`v${APP_VER} · ${APP_DATE}`;
 $('appLog').innerHTML=APP_LOG.map(x=>`<li>${esc(x)}</li>`).join('');
 
