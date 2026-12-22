@@ -171,7 +171,11 @@ function route_(q) {
     case 'list': {
       const { v } = docs_();
       const items = v.slice(1).filter(r => r[0] && ((admin && q.all) || r[1] === u.name))
-        .map(r => ({ id: r[0], owner: r[1], ext: ext_(r[2]), title: r[3], unit: r[4], stage: r[5], amt: r[6], vendor: r[7], at: r[8] instanceof Date ? Utilities.formatDate(r[8], 'Asia/Seoul', 'yyyy.MM.dd HH:mm') : r[8] }));
+        .map(r => {
+          const o = { id: r[0], owner: r[1], ext: ext_(r[2]), title: r[3], unit: r[4], stage: r[5], amt: r[6], vendor: r[7], at: r[8] instanceof Date ? Utilities.formatDate(r[8], 'Asia/Seoul', 'yyyy.MM.dd HH:mm') : r[8] };
+          if (q.meta) { try { const f = (JSON.parse(r.slice(10, 10 + (+r[9] || 1)).join('')).S || {}).f || {}; o.meta = { cStart: f.cStart || '', cEnd: f.cEnd || '', amt: +f.cAmt || 0, advRate: f.advRate || '', advPaid: f.advPaid || '', doneDate: f.doneDate || '', cDate: f.cDate || '' }; } catch (e) { } }
+          return o;
+        });
       items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
       return { ok: true, user: me, items };
     }
