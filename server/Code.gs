@@ -6,6 +6,7 @@
  * 로그인하지 않아도 앱의 모든 작업은 됩니다. 로그인은 본인 계약서를 저장·불러오기 위한 것입니다.
  * 공급자(용역사) 목록은 '공급자' 시트에 저장되며 로그인 없이 모두 함께 씁니다.
  * 수정요청: 앱의 [수정요청] 메뉴로 화면 캡처와 메모를 남기면 '수정요청' 시트와 내 드라이브 '계약서류 수정요청 캡처' 폴더에 저장됩니다.
+ * 날인 서류: 계약 현황에서 올린 날인본은 내 드라이브 '계약서류 날인본' 폴더와 '날인서류' 시트에 보관됩니다(로그인 필요).
  * 이메일 보내기: 앱에서 [보내기]를 누르면(로그인 없이도 가능) 이 웹앱을 배포한 계정의 Gmail로 발송되고, 회신은 기관 설정의 담당자 이메일로 갑니다. '메일 기록' 시트에 남습니다.
  * 배포: 배포 > 새 배포 > 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한: 모든 사용자
  */
@@ -147,6 +148,46 @@ function feedback_(q) {
   }
 }
 
+/* 날인 서류 보관: 내 드라이브 '계약서류 날인본' 폴더 + '날인서류' 시트 */
+const G_HEAD = ['키', '계약명', '단계', '서류', '파일명', '파일ID', '크기', '올린 사람', '올린 때'];
+function sigFolder_() {
+  const p = PropertiesService.getScriptProperties(); let id = p.getProperty('SIG_FOLDER'), f = null;
+  if (id) { try { f = DriveApp.getFolderById(id); } catch (e) { f = null; } }
+  if (!f) { f = DriveApp.createFolder('계약서류 날인본'); p.setProperty('SIG_FOLDER', f.getId()); }
+  return f;
+}
+function sig_(q, u, admin) {
+  const s = sheet_('날인서류', G_HEAD);
+  const rows = () => s.getDataRange().getValues();
+  const item = r => ({ key: r[0], name: r[1], stage: r[2], doc: r[3], file: r[4], id: r[5], size: +r[6] || 0, by: r[7], at: r[8] instanceof Date ? Utilities.formatDate(r[8], 'Asia/Seoul', 'yyyy.MM.dd HH:mm') : r[8] });
+  if (q.action === 'sigList') {
+    const keys = [].concat(q.keys || q.key || []).map(String);
+    return { ok: true, items: rows().slice(1).filter(r => r[0] && keys.indexOf(String(r[0])) >= 0).map(item) };
+  }
+  if (q.action === 'sigUp') {
+    if (!q.content) throw new Error('파일이 비어 있습니다');
+    const b = Utilities.newBlob(Utilities.base64Decode(q.content), q.mime || 'application/octet-stream', String(q.file || '날인서류'));
+    const f = sigFolder_().createFile(b);
+    f.setDescription(`${q.cname || ''} / ${q.stage || ''} / ${q.doc || ''}`);
+    const r = [String(q.key), String(q.cname || ''), String(q.stage || ''), String(q.doc || '기타'), f.getName(), f.getId(), b.getBytes().length, u.name, new Date()];
+    s.appendRow(r); return { ok: true, item: item(r) };
+  }
+  const v = rows(), i = v.findIndex((r, n) => n && r[5] === q.id);
+  if (i < 0) throw new Error('파일을 찾을 수 없습니다');
+  if (q.action === 'sigGet') {
+    const f = DriveApp.getFileById(q.id), b = f.getBlob();
+    if (b.getBytes().length > 25 * 1024 * 1024) throw new Error('25MB가 넘는 파일은 드라이브에서 직접 열어 주세요');
+    return { ok: true, name: f.getName(), mime: b.getContentType(), content: Utilities.base64Encode(b.getBytes()) };
+  }
+  if (q.action === 'sigSet') { s.getRange(i + 1, 4).setValue(String(q.doc || '기타')); return { ok: true }; }
+  if (q.action === 'sigDel') {
+    if (!admin && v[i][7] !== u.name) throw new Error('본인이 올린 파일만 지울 수 있습니다');
+    try { DriveApp.getFileById(q.id).setTrashed(true); } catch (e) { }
+    s.deleteRow(i + 1); return { ok: true };
+  }
+  throw new Error('알 수 없는 요청입니다');
+}
+
 function route_(q) {
   if (/^sup/.test(q.action || '')) return supplier_(q);
   if (q.action === 'fbList' || q.action === 'fbSave') return feedback_(q);
@@ -240,6 +281,8 @@ function route_(q) {
         return { ok: true, added: add.length, skipped: skip };
       } finally { lock.releaseLock(); }
     }
+
+    case 'sigList': case 'sigUp': case 'sigGet': case 'sigSet': case 'sigDel': return sig_(q, u, admin);
 
     case 'fbSet': {
       if (!admin) throw new Error('총괄관리자만 상태를 바꿀 수 있습니다');
